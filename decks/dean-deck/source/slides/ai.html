@@ -1,0 +1,37 @@
+<section id="ai" data-transition="fade">
+<div class="top">
+<p class="eyebrow">4 · WHERE THE AI IS</p>
+<h2>Six kinds of AI, each with a proof.</h2>
+</div>
+<table class="t rise" style="--i:0">
+<tr class="hdr"><th style="width:34%">Kind of AI</th><th style="width:35%">What it does here</th><th style="width:31%">How we prove it</th></tr>
+<tr><td class="kcell">Document AI (fine-tuned transformer)</td><td>Reads layouts it has never seen</td><td>Scored on held-out layouts</td></tr>
+<tr class="alt"><td class="kcell">ML matching (LightGBM)</td><td>Scores if two records are one trade</td><td>Wrong-match rate</td></tr>
+<tr><td class="kcell">Error limit (conformal prediction)</td><td>Caps wrong matches by design</td><td>Limit checked on unseen data</td></tr>
+<tr class="alt"><td class="kcell">Break classifier (with SHAP)</td><td>Names the break and shows why</td><td>Accuracy for each break type</td></tr>
+<tr><td class="kcell">AI agents with MCP tools</td><td>Investigate, check and draft</td><td>Marked on causes we planted</td></tr>
+<tr class="alt"><td class="kcell">Learning from people</td><td>Improves with every correction</td><td>Accuracy against labels given</td></tr>
+</table>
+<div class="strip">
+<div class="stripbox rise" style="--i:1"><p class="stk">NOT JUST A CHATBOT</p><p class="stv">The language model is one row of six. Matching and the error limit use none.</p></div>
+<div class="stripbox rise" style="--i:2"><p class="stk">PLAIN CODE ON PURPOSE</p><p class="stv">Arithmetic, deadlines, sending and the record. Same answer every time.</p></div>
+<div class="stripbox amber rise" style="--i:3"><p class="stk">PROTOTYPE COST</p><p class="stv">$0. Free, open-source models running on our own laptops.</p></div>
+</div>
+<div class="foot"><p class="ft">Every score is measured against a simpler method, on data the model never saw</p><p class="pn"></p></div>
+<aside>SCRIPT (about 1 minute)
+
+A fair question is: where exactly is the AI? Here it is. Six kinds, each doing a different job, and each with a proof.
+
+One. Document AI, a transformer model we fine-tune ourselves, reads layouts it has never seen.
+Two. A machine-learning model, LightGBM, scores whether two records are the same trade.
+Three. Conformal prediction puts a stated limit on wrong matches. Anything outside the limit becomes "not sure".
+Four. A classifier names the type of break and shows why.
+Five. AI agents investigate, check and draft, using tools.
+Six. The system learns from every human correction.
+
+[Point to the right-hand column.] Notice the last column. Every row has a proof. We do not only show a demo. We show a score against a simpler method, on data the model never saw.
+
+[Bottom strip.] This is not a chatbot on documents. The language model is one row of six. And the prototype costs nothing: free, open-source models on our own laptops.
+
+IF ASKED what conformal prediction is: "a statistical method that turns a model's score into a promise about its error rate."</aside>
+</section>

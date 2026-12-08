@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Case view: one break</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500;600&family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#0E1A2B}
+a{color:#ECE8DC}a:hover{color:#FFFFFF}
+button{font:inherit;cursor:pointer}
+input::placeholder{color:#8C9BB3}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #ECE8DC;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; background: #0E1A2B; color: #ECE8DC; font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif; font-size: 13px; line-height: 1.4">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 8px 20px; border-bottom: 1px solid #2B405E">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; color: #ECE8DC">
+<svg width="30" height="20" viewBox="0 0 30 20" aria-hidden="true"><rect x="1" y="2" width="8" height="16" rx="1.5" fill="none" stroke="#ECE8DC" stroke-width="1.6"/><path d="M12 2.5v15" stroke="#ECE8DC" stroke-width="1.6" stroke-dasharray="0.1 3.4" stroke-linecap="round"/><rect x="15" y="2" width="14" height="16" rx="1.5" fill="#ECE8DC"/></svg>
+<span style="font-size: 17px; font-weight: 700; letter-spacing: -0.01em">Counterfoil</span>
+</a>
+<span style="border: 1px solid #3B5478; border-radius: 3px; padding: 4px 8px; font-size: 12px; color: #B3BFD0">Shadow mode: nothing is sent</span>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; justify-content: center">
+<label for="cf-command-case" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap">Command or question</label>
+<input id="cf-command-case" type="text" placeholder="Type a command or ask, for example: why 4821" style="width: 100%; max-width: 560px; box-sizing: border-box; height: 44px; padding: 0 12px; background: #132238; border: 1px solid #3B5478; border-radius: 3px; color: #ECE8DC; font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 13px">
+</div>
+<a href="Main.dc.html" style="display: flex; align-items: center; min-height: 44px; text-underline-offset: 3px">Back to the day view</a>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; padding: 12px 20px; border-bottom: 1px solid #2B405E">
+<h1 style="margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.01em">Case 4821</h1>
+<span style="display: flex; align-items: center; gap: 6px; padding: 3px 9px; border: 1px solid #FF7468; border-radius: 3px; color: #FF7468; font-weight: 600"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h8M3 9h8M9.5 2.5l-5 9"/></svg><span>Price break</span></span>
+<span style="color: #B3BFD0">GBPUSD, buy 5.00 lots, with Provider B</span>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px 28px">
+<div><span style="color: #8C9BB3">At risk </span><span style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-weight: 600">2,700.00 USD</span></div>
+<div><span style="color: #8C9BB3">Due in </span><span style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-weight: 600">{{dueIn}}</span></div>
+<div><span style="color: #8C9BB3">Found at </span><span style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-weight: 600">13:41:07</span></div>
+</div>
+</div>
+
+<div style="flex: 1; display: flex; flex-wrap: wrap; align-items: stretch">
+
+<section aria-label="The two records" style="flex: 1 1 430px; min-width: 0; box-sizing: border-box; padding: 16px 20px 18px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 16px">
+<div>
+<h2 style="margin: 0; font-size: 15px; font-weight: 700">The two records</h2>
+<div style="margin-top: 2px; color: #8C9BB3; font-size: 12px">Every field is compared. A tick means the two sides agree.</div>
+</div>
+<div aria-label="Answer: break, price" style="flex: none; transform: rotate(-3deg); padding: 5px 12px; border: 4px double #FF7468; border-radius: 4px; color: #FF7468; font-size: 15px; font-weight: 700; letter-spacing: 0.1em">BREAK: PRICE</div>
+</div>
+
+<div style="margin-top: 14px; overflow-x: auto">
+<div style="min-width: 380px">
+<div style="display: grid; grid-template-columns: 96px minmax(0, 1fr) 26px minmax(0, 1fr); align-items: end; padding-bottom: 8px; border-bottom: 1px solid #2B405E">
+<div></div>
+<div><div style="font-weight: 700">Our record</div><div style="color: #8C9BB3; font-size: 12px">Trading platform</div></div>
+<div></div>
+<div style="padding-left: 14px; border-left: 3px dotted #4A6690"><div style="font-weight: 700">Their record</div><div style="color: #8C9BB3; font-size: 12px">Provider B statement</div></div>
+</div>
+<sc-for list="{{ fields }}" as="f" hint-placeholder-count="9">
+<div style="display: grid; grid-template-columns: 96px minmax(0, 1fr) 26px minmax(0, 1fr); align-items: stretch; min-height: 36px; border-bottom: 1px solid #1D3049; background: {{f.bg}}">
+<div style="display: flex; align-items: center; color: #B3BFD0">{{f.name}}</div>
+<div style="display: flex; align-items: center; font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-weight: {{f.weight}}">{{f.ours}}</div>
+<div style="display: flex; align-items: center; justify-content: center; color: {{f.fg}}">
+<sc-if value="{{ f.same }}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Agrees"><path d="M2.5 7.5l3 3 6-7"/></svg></sc-if>
+<sc-if value="{{ f.differs }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Differs"><path d="M3 5h8M3 9h8M9.5 2.5l-5 9"/></svg></sc-if>
+</div>
+<div style="display: flex; align-items: center; padding-left: 14px; border-left: 3px dotted #4A6690; font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-weight: {{f.weight}}">{{f.theirs}}</div>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="margin-top: 16px">
+<div style="color: #8C9BB3; font-size: 12px">The money, worked out by code</div>
+<div style="margin-top: 3px; font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 15px; font-weight: 600">0.0054 x 500,000 GBP = 2,700.00 USD</div>
+<div style="margin-top: 3px; color: #B3BFD0">1.2671 less 1.2617 is 0.0054. Five lots are 500,000 pounds.</div>
+</div>
+
+<div role="img" aria-label="Price line. Their price 1.2617 sits 54 pips below the market price 1.2670. Our price 1.2671 sits on the market." style="margin-top: 18px">
+<div style="color: #8C9BB3; font-size: 12px">Both prices against the market at 14:03:22</div>
+<div style="position: relative; height: 74px; margin-top: 6px">
+<div style="position: absolute; left: 0; right: 0; top: 36px; height: 1px; background: #3B5478"></div>
+<div style="position: absolute; left: 10%; width: 76%; top: 33px; height: 7px; background: rgba(255, 116, 104, 0.3)"></div>
+<div style="position: absolute; left: 10%; top: 28px; width: 2px; height: 17px; background: #FF7468"></div>
+<div style="position: absolute; left: 86%; top: 28px; width: 2px; height: 17px; background: #7CC8FF"></div>
+<div style="position: absolute; left: 10%; top: 0; transform: translateX(-12px); white-space: nowrap"><span style="color: #FF7468; font-weight: 600">Theirs</span> <span style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace">1.2617</span></div>
+<div style="position: absolute; right: 0; top: 0; white-space: nowrap; text-align: right"><span style="color: #7CC8FF; font-weight: 600">Ours</span> <span style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace">1.2671</span>, market <span style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace">1.2670</span></div>
+<div style="position: absolute; left: 10%; width: 76%; top: 50px; text-align: center; color: #B3BFD0">54 pips apart</div>
+</div>
+</div>
+</section>
+
+<section aria-label="Their document" style="flex: 1 1 350px; min-width: 0; box-sizing: border-box; padding: 16px 20px 18px; border-left: 1px solid #2B405E">
+<h2 style="margin: 0; font-size: 15px; font-weight: 700">Their document</h2>
+<div style="margin-top: 2px; color: #8C9BB3; font-size: 12px">Statement page as received, with the fields the reader found.</div>
+
+<div style="margin-top: 14px; padding: 16px 16px 18px; background: #F8F9F5; color: #0E1A2B; border-radius: 2px; font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px; overflow-x: auto">
+<div style="display: flex; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 2px solid #0E1A2B; font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif">
+<div><div style="font-size: 14px; font-weight: 700">Provider B</div><div style="color: #44536A">Daily statement, 24 Nov 2026</div></div>
+<div style="color: #44536A; text-align: right">Page 3 of 7</div>
+</div>
+<div style="min-width: 330px">
+<div style="display: grid; grid-template-columns: 34px 62px 60px 34px 44px minmax(0, 1fr); column-gap: 8px; padding: 7px 0 5px; color: #44536A; border-bottom: 1px solid #9AA79A">
+<div>Line</div><div>Time</div><div>Symbol</div><div>Side</div><div style="text-align: right">Lots</div><div style="text-align: right">Price</div>
+</div>
+<div style="display: grid; grid-template-columns: 34px 62px 60px 34px 44px minmax(0, 1fr); column-gap: 8px; padding: 6px 0; border-bottom: 1px solid #C5CEC2">
+<div>410</div><div>13:58:41</div><div>EURUSD</div><div>Sell</div><div style="text-align: right">2.00</div><div style="text-align: right">1.0839</div>
+</div>
+<div style="display: grid; grid-template-columns: 34px 62px 60px 34px 44px minmax(0, 1fr); column-gap: 8px; padding: 6px 0; border-bottom: 1px solid #C5CEC2">
+<div>411</div><div>14:01:07</div><div>USDJPY</div><div>Buy</div><div style="text-align: right">1.00</div><div style="text-align: right">151.31</div>
+</div>
+<div style="display: grid; grid-template-columns: 34px 62px 60px 34px 44px minmax(0, 1fr); column-gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px solid #C5CEC2; background: #FAD9D2; font-weight: 600">
+<div>412</div><div>14:03:22</div><div><span style="padding: 1px 2px; outline: 1.5px solid #1B5AAE">GBPUSD</span></div><div>Buy</div><div style="text-align: right"><span style="padding: 1px 2px; outline: 1.5px solid #1B5AAE">5.00</span></div><div style="text-align: right"><span style="padding: 1px 2px; outline: 2px solid #A93222">1.2617</span></div>
+</div>
+<div style="display: grid; grid-template-columns: 34px 62px 60px 34px 44px minmax(0, 1fr); column-gap: 8px; padding: 6px 0; border-bottom: 1px solid #C5CEC2">
+<div>413</div><div>14:05:50</div><div>XAUUSD</div><div>Sell</div><div style="text-align: right">0.50</div><div style="text-align: right">2,918.10</div>
+</div>
+<div style="display: grid; grid-template-columns: 34px 62px 60px 34px 44px minmax(0, 1fr); column-gap: 8px; padding: 6px 0">
+<div>414</div><div>14:09:13</div><div>EURGBP</div><div>Buy</div><div style="text-align: right">10.00</div><div style="text-align: right">0.8557</div>
+</div>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 7px; margin-top: 14px">
+<div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #B3BFD0">Symbol read as</span><span style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace">GBPUSD, 99% sure</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #B3BFD0">Lots read as</span><span style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace">5.00, 99% sure</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #B3BFD0">Price read as</span><span style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace">1.2617, 99% sure</span></div>
+</div>
+<p style="margin: 14px 0 0; color: #B3BFD0">The reader read the page correctly. The mistake is on the page itself.</p>
+
+<div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid #2B405E">
+<h2 style="margin: 0; font-size: 15px; font-weight: 700">Evidence pack</h2>
+<div style="margin-top: 2px; color: #8C9BB3; font-size: 12px">Four items, attached to the message and kept in the record.</div>
+<ul style="list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+<li style="display: flex; justify-content: space-between; gap: 12px"><span>Our trade record</span><span style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; color: #B3BFD0">T-88213</span></li>
+<li style="display: flex; justify-content: space-between; gap: 12px"><span>Their statement page</span><span style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; color: #B3BFD0">page 3, line 412</span></li>
+<li style="display: flex; justify-content: space-between; gap: 12px"><span>Their execution report</span><span style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; color: #B3BFD0">report 2211</span></li>
+<li style="display: flex; justify-content: space-between; gap: 12px"><span>Market price at the trade time</span><span style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; color: #B3BFD0">14:03:22 UTC</span></li>
+</ul>
+</div>
+</section>
+
+<aside aria-label="What the agent did" style="flex: 1 1 400px; min-width: 0; box-sizing: border-box; padding: 16px 20px 18px 22px; border-left: 3px dotted #4A6690; background: #132238; display: flex; flex-direction: column; gap: 14px">
+
+<section aria-label="Steps">
+<h2 style="margin: 0; font-size: 15px; font-weight: 700">What the agent did</h2>
+<ol style="list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{ steps }}" as="s" hint-placeholder-count="6">
+<li style="display: grid; grid-template-columns: 16px minmax(0, 1fr); column-gap: 10px">
+<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#7CC8FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top: 2px"><path d="M2.5 7.5l3 3 6-7"/></svg>
+<div><span style="font-weight: 600">{{s.text}}</span> <span style="color: #B3BFD0">{{s.detail}}</span></div>
+</li>
+</sc-for>
+</ol>
+</section>
+
+<section aria-label="Cause" style="padding-top: 12px; border-top: 1px solid #2B405E">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 700">Cause</h2>
+<span style="color: #B3BFD0; font-size: 12.5px">Confidence: high. 3 of 3 checks passed.</span>
+</div>
+<p style="margin: 6px 0 0">Their statement is wrong. On line 412 the digits 71 and 17 are swapped. Their own execution report agrees with our record, and so does the market at that time.</p>
+<p style="margin: 6px 0 0; color: #B3BFD0">Rule used: pricing terms, clause 4.2. The execution report price is the agreed price.</p>
+</section>
+
+<section aria-label="Drafted message" style="padding-top: 12px; border-top: 1px solid #2B405E; display: flex; flex-direction: column; gap: 8px; flex: 1">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 700"><label for="cf-draft">Drafted message</label></h2>
+<span style="color: #B3BFD0; font-size: 12.5px">To Provider B operations. You can edit it.</span>
+</div>
+<textarea id="cf-draft" onChange="{{ setDraft }}" value="{{ draft }}" style="flex: 1; min-height: 168px; box-sizing: border-box; width: 100%; resize: vertical; padding: 10px 12px; background: #0E1A2B; border: 1px solid #3B5478; border-radius: 3px; color: #ECE8DC; font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif; font-size: 13px; line-height: 1.45"></textarea>
+
+<sc-if value="{{ undecided }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+<button type="button" onClick="{{ approve }}" style="height: 44px; padding: 0 18px; background: #ECE8DC; color: #0E1A2B; border: 1px solid #ECE8DC; border-radius: 3px; font-weight: 700">Approve</button>
+<button type="button" onClick="{{ reject }}" style="height: 44px; padding: 0 18px; background: transparent; color: #ECE8DC; border: 1px solid #3B5478; border-radius: 3px">Reject</button>
+<span style="color: #8C9BB3; font-size: 12px">Nothing leaves without your approval.</span>
+</div>
+</sc-if>
+<sc-if value="{{ approved }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 44px">
+<svg width="18" height="18" viewBox="0 0 14 14" fill="none" stroke="#7CC8FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7"/></svg>
+<span style="flex: 1 1 200px">Approved by you at {{decidedAt}}. In shadow mode it is recorded, not sent.</span>
+<button type="button" onClick="{{ undo }}" style="height: 44px; padding: 0 14px; background: transparent; color: #ECE8DC; border: 1px solid #3B5478; border-radius: 3px">Undo</button>
+</div>
+</sc-if>
+<sc-if value="{{ rejected }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 44px">
+<svg width="18" height="18" viewBox="0 0 14 14" fill="none" stroke="#F0C02A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="4.6" r="2.3"/><path d="M2.6 12c.5-2.4 2.3-3.6 4.4-3.6s3.9 1.2 4.4 3.6"/></svg>
+<span style="flex: 1 1 200px">Rejected by you at {{decidedAt}}. The case stays open for a person.</span>
+<button type="button" onClick="{{ undo }}" style="height: 44px; padding: 0 14px; background: transparent; color: #ECE8DC; border: 1px solid #3B5478; border-radius: 3px">Undo</button>
+</div>
+</sc-if>
+</section>
+</aside>
+
+</div>
+
+<footer style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding: 6px 20px; border-top: 1px solid #2B405E; color: #8C9BB3; font-size: 12px">
+<span>Every step on this page is recorded. <a href="Trust.dc.html" style="color: #B3BFD0; text-underline-offset: 3px">Replay this case</a></span>
+<span>Simulated data. Every figure on this screen is made up for illustration.</span>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      t: 0, decision: '', decidedAt: '',
+      draft: 'Subject: Statement line 412, GBPUSD price\n\nYour statement for 24 November shows our GBPUSD buy of 5.00 lots at 1.2617 (line 412). Your execution report 2211 shows 1.2671, and the market at 14:03:22 UTC was 1.2670.\n\nWe believe the statement has a typing error. Please confirm 1.2671 and send a corrected line. The difference is 2,700.00 USD. Our trade record, your report and the statement page are attached.\n\nOperations desk'
+    };
+  }
+  componentDidMount() { this.timer = setInterval(() => this.setState({ t: this.state.t + 1 }), 1000); }
+  componentWillUnmount() { clearInterval(this.timer); }
+  clock(sec) {
+    const s = ((sec % 86400) + 86400) % 86400;
+    const p = (n) => (n < 10 ? '0' + n : '' + n);
+    return p(Math.floor(s / 3600)) + ':' + p(Math.floor(s / 60) % 60) + ':' + p(s % 60);
+  }
+  renderVals() {
+    const s = this.state;
+    const now = 13 * 3600 + 42 * 60 + 10 + s.t;
+    const F = [
+      ['Reference', 'T-88213', 'Line 412', 'none'],
+      ['Instrument', 'GBPUSD', 'GBPUSD', 'same'],
+      ['Side', 'Buy', 'Buy', 'same'],
+      ['Lots', '5.00', '5.00', 'same'],
+      ['Price', '1.2671', '1.2617', 'differs'],
+      ['Trade time', '14:03:22 UTC', '14:03:22 UTC', 'same'],
+      ['Value date', '26 Nov 2026', '26 Nov 2026', 'same'],
+      ['Account', 'A-20417', 'A-20417', 'same'],
+      ['Commission', '12.50 USD', '12.50 USD', 'same']
+    ];
+    const fields = F.map((f) => ({
+      name: f[0], ours: f[1], theirs: f[2], same: f[3] === 'same', differs: f[3] === 'differs',
+      fg: f[3] === 'differs' ? '#FF7468' : '#7CC8FF', weight: f[3] === 'differs' ? 600 : 400,
+      bg: f[3] === 'differs' ? 'rgba(255, 116, 104, 0.14)' : 'transparent'
+    }));
+    const steps = [
+      ['Read both records.', 'Only the price differs.'],
+      ['Checked the market at 14:03:22.', 'It was 1.2670. Ours is in line. Theirs is 54 pips away.'],
+      ['Read their execution report 2211.', 'It shows 1.2671, the same as ours.'],
+      ['Looked for similar cases.', 'None with Provider B in 90 days.'],
+      ['Worked out the money in code.', '2,700.00 USD.'],
+      ['The verifier ran 3 checks.', 'Numbers found in records, arithmetic redone, rule exists.']
+    ].map((x) => ({ text: x[0], detail: x[1] }));
+    const decide = (d) => () => this.setState({ decision: d, decidedAt: this.clock(now + 4 * 3600).slice(0, 5) });
+    return {
+      dueIn: this.clock(Math.max(0, 4200 - s.t)), fields: fields, steps: steps, draft: s.draft,
+      setDraft: (e) => this.setState({ draft: e.target.value }),
+      undecided: s.decision === '', approved: s.decision === 'approved', rejected: s.decision === 'rejected',
+      decidedAt: s.decidedAt, approve: decide('approved'), reject: decide('rejected'),
+      undo: () => this.setState({ decision: '', decidedAt: '' })
+    };
+  }
+}
+</script>
+</body>
+</html>

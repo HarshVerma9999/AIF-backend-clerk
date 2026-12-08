@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trust and replay</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500;600&family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#0E1A2B}
+a{color:#ECE8DC}a:hover{color:#FFFFFF}
+button{font:inherit;cursor:pointer}
+input::placeholder{color:#8C9BB3}
+input[type=range]{accent-color:#ECE8DC}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #ECE8DC;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; background: #0E1A2B; color: #ECE8DC; font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif; font-size: 13px; line-height: 1.4">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 8px 20px; border-bottom: 1px solid #2B405E">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; color: #ECE8DC">
+<svg width="30" height="20" viewBox="0 0 30 20" aria-hidden="true"><rect x="1" y="2" width="8" height="16" rx="1.5" fill="none" stroke="#ECE8DC" stroke-width="1.6"/><path d="M12 2.5v15" stroke="#ECE8DC" stroke-width="1.6" stroke-dasharray="0.1 3.4" stroke-linecap="round"/><rect x="15" y="2" width="14" height="16" rx="1.5" fill="#ECE8DC"/></svg>
+<span style="font-size: 17px; font-weight: 700; letter-spacing: -0.01em">Counterfoil</span>
+</a>
+<span style="border: 1px solid {{modeBorder}}; border-radius: 3px; padding: 4px 8px; font-size: 12px; font-weight: {{modeWeight}}; background: {{modeBg}}; color: {{modeFg}}">{{modeText}}</span>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; justify-content: center">
+<label for="cf-command-trust" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap">Command or question</label>
+<input id="cf-command-trust" type="text" placeholder="Type a command or ask, for example: replay 12 nov" style="width: 100%; max-width: 560px; box-sizing: border-box; height: 44px; padding: 0 12px; background: #132238; border: 1px solid #3B5478; border-radius: 3px; color: #ECE8DC; font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 13px">
+</div>
+<a href="Main.dc.html" style="display: flex; align-items: center; min-height: 44px; text-underline-offset: 3px">Back to the day view</a>
+<button type="button" onClick="{{ toggleStop }}" style="height: 44px; padding: 0 14px; background: transparent; color: #FF7468; border: 1px solid #FF7468; border-radius: 3px; font-weight: 600">{{stopLabel}}</button>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px; padding: 12px 20px; border-bottom: 1px solid #2B405E">
+<h1 style="margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.01em">Trust and proof</h1>
+<span style="color: #B3BFD0">How often the AI may be wrong, how much it may do alone, and a replay of any day.</span>
+</div>
+
+<div style="flex: 1; display: flex; flex-wrap: wrap; align-items: stretch">
+
+<section aria-label="Accuracy" style="flex: 1 1 400px; min-width: 0; box-sizing: border-box; padding: 16px 20px 18px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 700">Wrong automatic matches</h2>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-top: 8px">
+<div style="font-size: 52px; font-weight: 700; line-height: 1; letter-spacing: -0.02em">Zero</div>
+<div style="flex: 1 1 200px; color: #B3BFD0">in 31,000 automatic matches checked by people since 3 November</div>
+</div>
+
+<div style="margin-top: 16px; border-top: 1px solid #2B405E">
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #1D3049"><span style="color: #B3BFD0">Stated limit</span><span style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-weight: 600">1 in 10,000</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #1D3049"><span style="color: #B3BFD0">Measured so far, at 95% confidence</span><span style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-weight: 600">below 1 in 10,300</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #1D3049"><span style="color: #B3BFD0">Checked by people each day, picked at random</span><span style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-weight: 600">about 1,900</span></div>
+</div>
+<p style="margin: 10px 0 0; color: #B3BFD0">With no error in 31,000 checks, the true rate is very likely below 1 in 10,300. If the measured rate ever passes the limit, automatic matching stops by itself.</p>
+
+<div style="margin-top: 18px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 700">Share sent to people as not sure</h2>
+<div style="margin-top: 2px; color: #8C9BB3; font-size: 12px">Percent of all records, each day for 14 days</div>
+<svg viewBox="0 -18 420 150" role="img" aria-label="Line chart. The share of records marked not sure fell from 3.4 percent on 11 November to 1.9 percent on 24 November." style="display: block; width: 100%; max-width: 480px; height: auto; margin-top: 6px; font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif">
+<path d="M34 16H410M34 44H410M34 72H410" stroke="#1D3049" stroke-width="1"/>
+<path d="M34 100H410" stroke="#3B5478" stroke-width="1"/>
+<text x="26" y="20" text-anchor="end" font-size="11" fill="#8C9BB3">3%</text>
+<text x="26" y="48" text-anchor="end" font-size="11" fill="#8C9BB3">2%</text>
+<text x="26" y="76" text-anchor="end" font-size="11" fill="#8C9BB3">1%</text>
+<text x="26" y="104" text-anchor="end" font-size="11" fill="#8C9BB3">0</text>
+<path d="M46 4.8L73.2 7.6L100.4 2L127.6 13.2L154.8 16L182 21.6L209.2 18.8L236.4 27.2L263.6 30L290.8 32.8L318 38.4L345.2 35.6L372.4 44L399.6 46.8" fill="none" stroke="#F0C02A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="46" cy="4.8" r="4" fill="#F0C02A" stroke="#0E1A2B" stroke-width="2"/>
+<circle cx="399.6" cy="46.8" r="4" fill="#F0C02A" stroke="#0E1A2B" stroke-width="2"/>
+<text x="40" y="-6" font-size="12" font-weight="600" fill="#ECE8DC">3.4%</text>
+<text x="399.6" y="64" text-anchor="end" font-size="12" font-weight="600" fill="#ECE8DC">1.9%</text>
+<text x="46" y="120" text-anchor="middle" font-size="11" fill="#8C9BB3">11 Nov</text>
+<text x="399.6" y="120" text-anchor="end" font-size="11" fill="#8C9BB3">24 Nov</text>
+</svg>
+<details style="margin-top: 4px; color: #B3BFD0">
+<summary style="cursor: pointer; min-height: 28px; display: flex; align-items: center; text-decoration: underline; text-underline-offset: 3px">Show the numbers</summary>
+<div style="margin-top: 4px; font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 12px">3.4, 3.3, 3.5, 3.1, 3.0, 2.8, 2.9, 2.6, 2.5, 2.4, 2.2, 2.3, 2.0, 1.9</div>
+</details>
+</div>
+</section>
+
+<section aria-label="Autonomy" style="flex: 1.6 1 560px; min-width: 0; box-sizing: border-box; padding: 16px 20px 18px; border-left: 1px solid #2B405E">
+<h2 style="margin: 0; font-size: 15px; font-weight: 700">How much the AI may do alone</h2>
+<div style="margin-top: 2px; color: #8C9BB3; font-size: 12px">Each kind of break has its own level. A level is earned by a record of right answers, and it drops by itself if accuracy slips.</div>
+
+<div style="margin-top: 12px; overflow-x: auto">
+<div style="min-width: 700px">
+<div style="display: grid; grid-template-columns: minmax(150px, 1.3fr) 150px minmax(190px, 1.6fr) 124px; column-gap: 16px; padding: 5px 0; color: #8C9BB3; font-size: 12px; border-bottom: 1px solid #2B405E">
+<div>Kind of break</div><div>Level today</div><div>Record toward the next level</div><div></div>
+</div>
+<sc-for list="{{ ladder }}" as="l" hint-placeholder-count="7">
+<div style="display: grid; grid-template-columns: minmax(150px, 1.3fr) 150px minmax(190px, 1.6fr) 124px; column-gap: 16px; align-items: center; min-height: 52px; border-bottom: 1px solid #1D3049">
+<div style="font-weight: 600">{{l.name}}</div>
+<div><span style="font-weight: 700">{{l.level}}</span> <span style="color: #B3BFD0">{{l.does}}</span></div>
+<div>
+<sc-if value="{{ l.hasBar }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 10px">
+<div aria-hidden="true" style="flex: 1; height: 6px; background: #2B405E; border-radius: 3px; overflow: hidden"><div style="width: {{l.pct}}; height: 100%; background: #ECE8DC"></div></div>
+<span style="flex: none; width: 96px; text-align: right; font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 12px; color: #B3BFD0">{{l.record}}</span>
+</div>
+</sc-if>
+<sc-if value="{{ l.noBar }}" hint-placeholder-val="{{ false }}"><span style="color: #B3BFD0">{{l.record}}</span></sc-if>
+</div>
+<div style="display: flex; justify-content: flex-end">
+<sc-if value="{{ l.canStep }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ l.stepDown }}" style="height: 44px; padding: 0 12px; background: transparent; color: #ECE8DC; border: 1px solid #3B5478; border-radius: 3px">Step down</button></sc-if>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+<p style="margin: 12px 0 0; color: #B3BFD0">Level 1 suggests. Level 2 drafts, and a person approves each one. Level 3 closes alone, with spot-checks. Nothing that moves money ever goes above level 2.</p>
+</section>
+
+</div>
+
+<section aria-label="Replay a day" style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 18px 36px; padding: 16px 20px 18px; border-top: 3px dotted #4A6690; background: #132238">
+<div style="flex: 1 1 300px; min-width: 0">
+<h2 style="margin: 0; font-size: 15px; font-weight: 700">Replay a day</h2>
+<div style="margin-top: 2px; color: #B3BFD0">12 November 2026, exactly as the system saw it: the same files, the same models, the same decisions.</div>
+<div style="display: flex; align-items: center; gap: 14px; margin-top: 12px">
+<div style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 30px; font-weight: 600; line-height: 1">{{replayTime}}</div>
+<div style="flex: 1; min-width: 0">
+<label for="cf-replay" style="display: block; color: #8C9BB3; font-size: 12px">Drag to move through the day</label>
+<input id="cf-replay" type="range" min="480" max="1080" step="5" value="{{ minute }}" onChange="{{ setMinute }}" style="width: 100%; height: 44px; margin: 0">
+</div>
+</div>
+</div>
+<div style="flex: 1 1 380px; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<div><div style="color: #B3BFD0; font-size: 12px">Received</div><div style="margin-top: 2px; font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 22px; font-weight: 600">{{rReceived}}</div></div>
+<div><div style="color: #7CC8FF; font-size: 12px">Matched</div><div style="margin-top: 2px; font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 22px; font-weight: 600">{{rMatched}}</div></div>
+<div><div style="color: #F0C02A; font-size: 12px">Not sure</div><div style="margin-top: 2px; font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 22px; font-weight: 600">{{rUnsure}}</div></div>
+<div><div style="color: #FF7468; font-size: 12px">Breaks</div><div style="margin-top: 2px; font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 22px; font-weight: 600">{{rBreaks}}</div></div>
+</div>
+<div style="flex: 1 1 300px; min-width: 0">
+<div style="color: #8C9BB3; font-size: 12px">What had just happened</div>
+<div style="margin-top: 4px"><span style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-weight: 600">{{eventTime}}</span> {{eventText}}</div>
+</div>
+</section>
+
+<footer style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding: 6px 20px; border-top: 1px solid #2B405E; color: #8C9BB3; font-size: 12px">
+<span>Simulated data. Every figure on this screen is made up for illustration.</span>
+<span>Counterfoil is a working name.</span>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { minute: 680, stopped: false, levels: [3, 2, 2, 1, 1, 1, 1] };
+  }
+  renderVals() {
+    const s = this.state;
+    const n = (x) => Math.round(x).toLocaleString('en-US');
+    const p = (v) => (v < 10 ? '0' + v : '' + v);
+    const hhmm = (m) => p(Math.floor(m / 60)) + ':' + p(m % 60);
+    const DOES = { 1: 'suggests', 2: 'drafts', 3: 'closes alone' };
+    const L = [
+      ['Timing differences', 2140, 0, '2,140 closed, 107 spot-checked, none wrong'],
+      ['Duplicate files', 812, 1000, ''],
+      ['Fee mismatches', 344, 1000, ''],
+      ['Price', 120, 500, ''],
+      ['Quantity', 61, 500, ''],
+      ['Missing records', 48, 500, ''],
+      ['Account and payment details', 0, 0, 'Held at level 1 until a person lifts it']
+    ];
+    const ladder = L.map((x, i) => {
+      const level = s.levels[i];
+      const stepped = level < [3, 2, 2, 1, 1, 1, 1][i];
+      const hasBar = x[2] > 0 && !stepped;
+      return {
+        name: x[0], level: 'Level ' + level, does: DOES[level], hasBar: hasBar, noBar: !hasBar,
+        pct: x[2] > 0 ? Math.round(100 * x[1] / x[2]) + '%' : '0%',
+        record: stepped ? 'Stepped down by you just now' : x[2] > 0 ? n(x[1]) + ' of ' + n(x[2]) : x[3],
+        canStep: level > 1,
+        stepDown: () => { const lv = this.state.levels.slice(); lv[i] = Math.max(1, lv[i] - 1); this.setState({ levels: lv }); }
+      };
+    });
+    const f = Math.min(1, Math.max(0, (s.minute - 480) / 600));
+    const shape = f * f * (3 - 2 * f);
+    const received = 11960 * (0.15 * f + 0.85 * shape);
+    const EVENTS = [
+      [480, 'Day opened. The Provider A statement had arrived.'],
+      [580, 'The Provider B statement changed layout. The reader asked a person to confirm two fields.'],
+      [674, 'The Bank A file arrived 14 minutes late. 52 false breaks cleared by themselves.'],
+      [821, 'Case 4821 opened: a price break with Provider B.'],
+      [850, 'A person approved the message for case 4821.'],
+      [990, 'The client-money check passed.'],
+      [1075, 'Day closed. Three cases were carried to the next day.']
+    ];
+    let ev = EVENTS[0];
+    for (let i = 0; i < EVENTS.length; i++) if (EVENTS[i][0] <= s.minute) ev = EVENTS[i];
+    return {
+      ladder: ladder, minute: s.minute, replayTime: hhmm(s.minute),
+      setMinute: (e) => this.setState({ minute: Number(e.target.value) }),
+      rReceived: n(received), rMatched: n(received * 0.971), rUnsure: n(received * 0.019), rBreaks: n(received * 0.01),
+      eventTime: hhmm(ev[0]), eventText: ev[1],
+      stopLabel: s.stopped ? 'Restart the AI' : 'Stop the AI',
+      toggleStop: () => this.setState({ stopped: !this.state.stopped }),
+      modeText: s.stopped ? 'AI stopped: every new record goes to a person' : 'Shadow mode: nothing is sent',
+      modeBg: s.stopped ? '#FF7468' : 'transparent', modeFg: s.stopped ? '#0E1A2B' : '#B3BFD0',
+      modeBorder: s.stopped ? '#FF7468' : '#3B5478', modeWeight: s.stopped ? 700 : 400
+    };
+  }
+}
+</script>
+</body>
+</html>

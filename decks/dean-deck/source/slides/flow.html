@@ -1,0 +1,52 @@
+<section id="flow" data-transition="fade">
+<div class="top">
+<p class="eyebrow">3 · THE FLOW</p>
+<h2>How one record moves through the system.</h2>
+</div>
+<div class="frow rise" style="--i:0">
+<div class="fbox"><h3>1 Connect</h3><p class="fdesc">Agent sorts each item</p></div>
+<x-shape kind="arrow-right" class="farr"></x-shape>
+<div class="fbox"><h3>2 Understand</h3><p class="fdesc">Document AI reads it</p></div>
+<x-shape kind="arrow-right" class="farr"></x-shape>
+<div class="fbox"><h3>3 Match</h3><p class="fdesc">ML score, error limit</p></div>
+<x-shape kind="arrow-right" class="farr"></x-shape>
+<div class="fbox code"><h3>Matched</h3><p class="fdesc">Very sure: closed, logged</p></div>
+</div>
+<div class="fdown rise" style="--i:1"><x-shape kind="arrow-down" class="fdarr"></x-shape><p class="fdlabel">Not matched, or not sure: it becomes a case</p></div>
+<div class="frow rise" style="--i:2">
+<div class="fbox"><h3>4 Triage</h3><p class="fdesc">Model names the break</p></div>
+<x-shape kind="arrow-right" class="farr"></x-shape>
+<div class="fbox"><h3>5 Investigate</h3><p class="fdesc">Agent finds the cause</p></div>
+<x-shape kind="arrow-right" class="farr"></x-shape>
+<div class="fbox"><h3>Verify</h3><p class="fdesc">Second agent checks it</p></div>
+<x-shape kind="arrow-right" class="farr"></x-shape>
+<div class="fbox"><h3>6 Resolve</h3><p class="fdesc">Agent drafts the fix</p></div>
+</div>
+<div class="fdown rise" style="--i:3"><x-shape kind="arrow-down" class="fdarr"></x-shape><p class="fdlabel">Cause, evidence and draft go to a person</p></div>
+<div class="frow rise" style="--i:4">
+<div class="fbox person"><h3>Person approves</h3><p class="fdesc">Approve, edit or reject</p></div>
+<x-shape kind="arrow-right" class="farr"></x-shape>
+<div class="fbox code"><h3>Act</h3><p class="fdesc">Code sends, if approved</p></div>
+<x-shape kind="arrow-right" class="farr"></x-shape>
+<div class="fbox code wide"><h3>7 Prove</h3><p class="fdesc">Every step recorded. Corrections teach the AI.</p></div>
+</div>
+<div class="key">
+<div class="kdot"></div><p class="klabel">AI model or AI agent</p>
+<div class="kdot code"></div><p class="klabel">Plain code</p>
+<div class="kdot person"></div><p class="klabel">A person</p>
+</div>
+<div class="foot"><p class="ft">AI Back-Office Clerk · AI in Finance (MAIB AI 217)</p><p class="pn"></p></div>
+<aside>SCRIPT (about 1 minute)
+
+Here is how one record moves through the system. Amber boxes are AI. White boxes are plain code. The dark box is a person.
+
+[Top row.] An AI agent sorts what arrives. Document AI reads it. A machine-learning model scores whether it matches our own record. If the system is very sure, the record is closed and logged.
+
+[Second row.] Everything else, including anything it is not sure about, becomes a case. A model names the break. An AI agent investigates the cause, using tools. A second agent checks every claim. Another agent drafts the fix.
+
+[Third row.] Then a person approves, edits or rejects. Only after that does plain code send anything. Every step is recorded, and every human correction is saved to teach the AI.
+
+Count the boxes: seven of the eleven are AI. Reading documents is one box.
+
+IF ASKED "why not let the AI do everything?": because a wrong match hides a real problem that nobody looks at again. So the AI earns its freedom step by step. That is on the last slide.</aside>
+</section>

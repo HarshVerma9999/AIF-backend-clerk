@@ -1,0 +1,362 @@
+{
+ "nodes": [
+  {
+   "id": "056721753f89f13b",
+   "type": "group",
+   "x": -50,
+   "y": -80,
+   "width": 4700,
+   "height": 360,
+   "label": "Orchestrator: saves every step, enforces budgets, waits for people"
+  },
+  {
+   "id": "900d10bf8baaa545",
+   "type": "text",
+   "x": 0,
+   "y": 0,
+   "width": 300,
+   "height": 200,
+   "color": "5",
+   "text": "### In\nEmails and files arrive.\n[[1 Connect]]"
+  },
+  {
+   "id": "af09f0f596b686cf",
+   "type": "text",
+   "x": 430,
+   "y": 0,
+   "width": 300,
+   "height": 200,
+   "color": "4",
+   "text": "### Intake agent\n[[Intake agent]]\nSorts each item. Has no tools."
+  },
+  {
+   "id": "196608337e9201bd",
+   "type": "text",
+   "x": 860,
+   "y": 0,
+   "width": 300,
+   "height": 200,
+   "color": "4",
+   "text": "### Reader and mapper\n[[Document reader]] and [[Mapper agent]]\nClean records with confidence scores."
+  },
+  {
+   "id": "0b3f974ae93bdf2f",
+   "type": "text",
+   "x": 1290,
+   "y": 0,
+   "width": 300,
+   "height": 200,
+   "color": "3",
+   "text": "### Match\n[[3 Match]]: rules, then the [[Pair scorer]]\nGives one of [[Three answers]]."
+  },
+  {
+   "id": "dce9af200507b885",
+   "type": "text",
+   "x": 1720,
+   "y": 0,
+   "width": 300,
+   "height": 200,
+   "color": "3",
+   "text": "### Triage\n[[4 Triage]]\nFilters noise, names the break, ranks by risk."
+  },
+  {
+   "id": "de6236ecf05f455d",
+   "type": "text",
+   "x": 2150,
+   "y": 0,
+   "width": 300,
+   "height": 200,
+   "color": "4",
+   "text": "### Investigator agent\n[[Investigator agent]]\nFinds the cause with read tools."
+  },
+  {
+   "id": "2b7c58d91cb919f3",
+   "type": "text",
+   "x": 2580,
+   "y": 0,
+   "width": 300,
+   "height": 200,
+   "color": "4",
+   "text": "### Verifier agent\n[[Verifier agent]]\nChecks every claim."
+  },
+  {
+   "id": "96dd0c4515c13ad8",
+   "type": "text",
+   "x": 3010,
+   "y": 0,
+   "width": 300,
+   "height": 200,
+   "color": "4",
+   "text": "### Drafter agent\n[[Drafter agent]]\nWrites the message or the fix."
+  },
+  {
+   "id": "ddc047e7cfb590b2",
+   "type": "text",
+   "x": 3440,
+   "y": 0,
+   "width": 300,
+   "height": 200,
+   "color": "1",
+   "text": "### Approval gate\n[[Approval gate]]\nA person approves, edits or rejects."
+  },
+  {
+   "id": "03e491f234099972",
+   "type": "text",
+   "x": 3870,
+   "y": 0,
+   "width": 300,
+   "height": 200,
+   "color": "3",
+   "text": "### Act\nSend, correct, close.\nLocked tools ([[Agent tools]])."
+  },
+  {
+   "id": "0e5801b939346616",
+   "type": "text",
+   "x": 4300,
+   "y": 0,
+   "width": 300,
+   "height": 200,
+   "color": "6",
+   "text": "### Chaser agent\n[[Chaser agent]]\nReads replies and follows up."
+  },
+  {
+   "id": "fda8732390a90266",
+   "type": "text",
+   "x": 2295,
+   "y": 460,
+   "width": 440,
+   "height": 190,
+   "color": "1",
+   "text": "### Human queue\nEverything marked not sure lands here.\nA person decides ([[The clerk]])."
+  },
+  {
+   "id": "ae687ac151aaf6b5",
+   "type": "text",
+   "x": 1720,
+   "y": -440,
+   "width": 300,
+   "height": 200,
+   "color": "3",
+   "text": "### Sentinel\n[[Sentinel]]\nWatches feeds and clocks. Raises alerts."
+  },
+  {
+   "id": "7a6556646257b256",
+   "type": "text",
+   "x": 0,
+   "y": 760,
+   "width": 4600,
+   "height": 130,
+   "color": "5",
+   "text": "### Audit trail\n[[Audit trail]]: every step above is recorded, so any day can be replayed ([[Replay]])."
+  },
+  {
+   "id": "551be7259934caca",
+   "type": "text",
+   "x": 1930,
+   "y": 1000,
+   "width": 350,
+   "height": 190,
+   "color": "6",
+   "text": "### Daily close writer\n[[Daily close writer]]\nWrites the end-of-day brief from the record."
+  },
+  {
+   "id": "72f99cbd7fd3f197",
+   "type": "text",
+   "x": 2320,
+   "y": 1000,
+   "width": 350,
+   "height": 190,
+   "color": "6",
+   "text": "### Rule proposer\n[[Rule proposer]]\nTurns repeat breaks into proposed rules."
+  },
+  {
+   "id": "321920f99717c84e",
+   "type": "text",
+   "x": 0,
+   "y": -700,
+   "width": 360,
+   "height": 64,
+   "color": "4",
+   "text": "**Green**: an agent (language model)"
+  },
+  {
+   "id": "1ac4c40156fafed0",
+   "type": "text",
+   "x": 380,
+   "y": -700,
+   "width": 360,
+   "height": 64,
+   "color": "3",
+   "text": "**Yellow**: plain code and small models"
+  },
+  {
+   "id": "ff05ca2dd44b6562",
+   "type": "text",
+   "x": 760,
+   "y": -700,
+   "width": 360,
+   "height": 64,
+   "color": "1",
+   "text": "**Red**: people"
+  },
+  {
+   "id": "1f292d7e5a456795",
+   "type": "text",
+   "x": 1140,
+   "y": -700,
+   "width": 360,
+   "height": 64,
+   "color": "6",
+   "text": "**Purple**: planned after the MVP"
+  },
+  {
+   "id": "c6202fce7a66b377",
+   "type": "text",
+   "x": 1520,
+   "y": -700,
+   "width": 360,
+   "height": 64,
+   "color": "5",
+   "text": "**Blue**: data"
+  },
+  {
+   "id": "3bfc68f789c02055",
+   "type": "text",
+   "x": 0,
+   "y": -860,
+   "width": 1400,
+   "height": 120,
+   "text": "# The path of one break\nSee [[Agentic workflow]] for the words behind this map."
+  }
+ ],
+ "edges": [
+  {
+   "id": "e84d554b50c7bb07",
+   "fromNode": "900d10bf8baaa545",
+   "fromSide": "right",
+   "toNode": "af09f0f596b686cf",
+   "toSide": "left"
+  },
+  {
+   "id": "f551a67852dd9d98",
+   "fromNode": "af09f0f596b686cf",
+   "fromSide": "right",
+   "toNode": "196608337e9201bd",
+   "toSide": "left"
+  },
+  {
+   "id": "b40c3d003958fa04",
+   "fromNode": "196608337e9201bd",
+   "fromSide": "right",
+   "toNode": "0b3f974ae93bdf2f",
+   "toSide": "left"
+  },
+  {
+   "id": "d4c0bb30eea0e02e",
+   "fromNode": "0b3f974ae93bdf2f",
+   "fromSide": "right",
+   "toNode": "dce9af200507b885",
+   "toSide": "left",
+   "label": "not matched"
+  },
+  {
+   "id": "b04a955913c1aa72",
+   "fromNode": "dce9af200507b885",
+   "fromSide": "right",
+   "toNode": "de6236ecf05f455d",
+   "toSide": "left",
+   "label": "real break"
+  },
+  {
+   "id": "3cf099a26bcebb9a",
+   "fromNode": "de6236ecf05f455d",
+   "fromSide": "right",
+   "toNode": "2b7c58d91cb919f3",
+   "toSide": "left"
+  },
+  {
+   "id": "4f76f4d6c8c38edb",
+   "fromNode": "2b7c58d91cb919f3",
+   "fromSide": "right",
+   "toNode": "96dd0c4515c13ad8",
+   "toSide": "left",
+   "label": "checks pass"
+  },
+  {
+   "id": "fcb84c4c16ff2486",
+   "fromNode": "96dd0c4515c13ad8",
+   "fromSide": "right",
+   "toNode": "ddc047e7cfb590b2",
+   "toSide": "left"
+  },
+  {
+   "id": "5fd8db3b11e9914c",
+   "fromNode": "ddc047e7cfb590b2",
+   "fromSide": "right",
+   "toNode": "03e491f234099972",
+   "toSide": "left",
+   "label": "approved"
+  },
+  {
+   "id": "1acb9dc05d795764",
+   "fromNode": "03e491f234099972",
+   "fromSide": "right",
+   "toNode": "0e5801b939346616",
+   "toSide": "left"
+  },
+  {
+   "id": "1bc4c29de14efcb0",
+   "fromNode": "0b3f974ae93bdf2f",
+   "fromSide": "bottom",
+   "toNode": "fda8732390a90266",
+   "toSide": "top",
+   "label": "not sure"
+  },
+  {
+   "id": "740a9f49334db826",
+   "fromNode": "de6236ecf05f455d",
+   "fromSide": "bottom",
+   "toNode": "fda8732390a90266",
+   "toSide": "top",
+   "label": "not sure"
+  },
+  {
+   "id": "ee9c909b510e388e",
+   "fromNode": "2b7c58d91cb919f3",
+   "fromSide": "bottom",
+   "toNode": "fda8732390a90266",
+   "toSide": "top",
+   "label": "check failed"
+  },
+  {
+   "id": "7764db24df8c5cb1",
+   "fromNode": "ddc047e7cfb590b2",
+   "fromSide": "bottom",
+   "toNode": "fda8732390a90266",
+   "toSide": "top",
+   "label": "rejected"
+  },
+  {
+   "id": "506c145a3aa2cff1",
+   "fromNode": "ae687ac151aaf6b5",
+   "fromSide": "bottom",
+   "toNode": "dce9af200507b885",
+   "toSide": "top",
+   "label": "alerts"
+  },
+  {
+   "id": "347ff544da44eaf7",
+   "fromNode": "7a6556646257b256",
+   "fromSide": "bottom",
+   "toNode": "551be7259934caca",
+   "toSide": "top"
+  },
+  {
+   "id": "18d770c014e10e13",
+   "fromNode": "7a6556646257b256",
+   "fromSide": "bottom",
+   "toNode": "72f99cbd7fd3f197",
+   "toSide": "top"
+  }
+ ]
+}

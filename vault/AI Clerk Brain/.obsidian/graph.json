@@ -1,0 +1,93 @@
+{
+  "collapse-filter": true,
+  "search": "",
+  "showTags": false,
+  "showAttachments": false,
+  "hideUnresolved": true,
+  "showOrphans": true,
+  "collapse-color-groups": false,
+  "colorGroups": [
+    {
+      "query": "path:\"01 Problem\"",
+      "color": {
+        "a": 1,
+        "rgb": 15026253
+      }
+    },
+    {
+      "query": "path:\"02 Customers\"",
+      "color": {
+        "a": 1,
+        "rgb": 16214805
+      }
+    },
+    {
+      "query": "path:\"03 Product\"",
+      "color": {
+        "a": 1,
+        "rgb": 16762173
+      }
+    },
+    {
+      "query": "path:\"04 Agents\"",
+      "color": {
+        "a": 1,
+        "rgb": 4630360
+      }
+    },
+    {
+      "query": "path:\"05 Models\"",
+      "color": {
+        "a": 1,
+        "rgb": 1222036
+      }
+    },
+    {
+      "query": "path:\"06 Data\"",
+      "color": {
+        "a": 1,
+        "rgb": 4088797
+      }
+    },
+    {
+      "query": "path:\"07 Interface\"",
+      "color": {
+        "a": 1,
+        "rgb": 9326278
+      }
+    },
+    {
+      "query": "path:\"08 Business\"",
+      "color": {
+        "a": 1,
+        "rgb": 14041247
+      }
+    },
+    {
+      "query": "path:\"09 Roadmap\"",
+      "color": {
+        "a": 1,
+        "rgb": 9145752
+      }
+    },
+    {
+      "query": "path:\"10 Sources\"",
+      "color": {
+        "a": 1,
+        "rgb": 10584178
+      }
+    }
+  ],
+  "collapse-display": true,
+  "showArrow": false,
+  "textFadeMultiplier": -0.6,
+  "nodeSizeMultiplier": 1.15,
+  "lineSizeMultiplier": 1,
+  "collapse-forces": true,
+  "centerStrength": 0.45,
+  "repelStrength": 12,
+  "linkStrength": 1,
+  "linkDistance": 190,
+  "scale": 0.6,
+  "close": false
+}

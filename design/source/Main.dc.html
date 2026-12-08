@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Terminal: live day</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500;600&family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#0E1A2B}
+a{color:#ECE8DC}a:hover{color:#FFFFFF}
+button{font:inherit;cursor:pointer}
+input::placeholder{color:#8C9BB3}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #ECE8DC;outline-offset:2px}
+@keyframes cf-flash{from{background-color:rgba(236,232,220,0.2)}to{background-color:rgba(236,232,220,0)}}
+@keyframes cf-pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; background: #0E1A2B; color: #ECE8DC; font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif; font-size: 13px; line-height: 1.35">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 8px 20px; border-bottom: 1px solid #2B405E">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; color: #ECE8DC">
+<svg width="30" height="20" viewBox="0 0 30 20" aria-hidden="true"><rect x="1" y="2" width="8" height="16" rx="1.5" fill="none" stroke="#ECE8DC" stroke-width="1.6"/><path d="M12 2.5v15" stroke="#ECE8DC" stroke-width="1.6" stroke-dasharray="0.1 3.4" stroke-linecap="round"/><rect x="15" y="2" width="14" height="16" rx="1.5" fill="#ECE8DC"/></svg>
+<span style="font-size: 17px; font-weight: 700; letter-spacing: -0.01em">Counterfoil</span>
+</a>
+<span style="border: 1px solid {{modeBorder}}; border-radius: 3px; padding: 4px 8px; font-size: 12px; font-weight: {{modeWeight}}; background: {{modeBg}}; color: {{modeFg}}">{{modeText}}</span>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; justify-content: center">
+<label for="cf-command" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap">Command or question</label>
+<input id="cf-command" type="text" placeholder="Type a command or ask, for example: breaks eur over 1m" style="width: 100%; max-width: 560px; box-sizing: border-box; height: 44px; padding: 0 12px; background: #132238; border: 1px solid #3B5478; border-radius: 3px; color: #ECE8DC; font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 13px">
+</div>
+<div style="display: flex; gap: 16px; font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; color: #B3BFD0">
+<span>Dubai {{clockDubai}}</span>
+<span>London {{clockLondon}}</span>
+</div>
+<div style="display: flex; gap: 8px">
+<button type="button" onClick="{{ togglePause }}" style="height: 44px; padding: 0 14px; background: transparent; color: #ECE8DC; border: 1px solid #3B5478; border-radius: 3px">{{pauseLabel}}</button>
+<button type="button" onClick="{{ toggleStop }}" style="height: 44px; padding: 0 14px; background: transparent; color: #FF7468; border: 1px solid #FF7468; border-radius: 3px; font-weight: 600">{{stopLabel}}</button>
+</div>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; border-bottom: 1px solid #2B405E">
+<div style="display: flex; align-items: center; padding: 10px 20px; color: #8C9BB3; font-size: 12px">Today's deadlines</div>
+<sc-for list="{{ deadlines }}" as="d" hint-placeholder-count="4">
+<div style="display: flex; align-items: baseline; gap: 10px; padding: 10px 20px; border-left: 1px solid #2B405E; background: {{d.bg}}; color: {{d.fg}}">
+<span>{{d.name}}</span>
+<span style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-weight: 600">{{d.left}}</span>
+</div>
+</sc-for>
+</div>
+
+<div style="flex: 1; display: flex; flex-wrap: wrap; align-items: stretch">
+
+<nav aria-label="Sections" style="flex: 1 1 196px; box-sizing: border-box; padding: 10px 0; display: flex; flex-direction: column">
+<a href="Main.dc.html" aria-current="page" style="display: flex; justify-content: space-between; align-items: center; min-height: 40px; padding: 0 20px; text-decoration: none; background: #1A2D47; color: #ECE8DC; font-weight: 600"><span>Day view</span></a>
+<a href="Main.dc.html" style="display: flex; justify-content: space-between; align-items: center; min-height: 40px; padding: 0 20px; text-decoration: none; color: #B3BFD0"><span>Breaks</span><span style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace">{{breaksText}}</span></a>
+<a href="Main.dc.html" style="display: flex; justify-content: space-between; align-items: center; min-height: 40px; padding: 0 20px; text-decoration: none; color: #B3BFD0"><span>Not sure</span><span style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace">{{unsureText}}</span></a>
+<a href="Case.dc.html" style="display: flex; justify-content: space-between; align-items: center; min-height: 40px; padding: 0 20px; text-decoration: none; color: #B3BFD0"><span>Approvals</span><span style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace">7</span></a>
+<a href="Trust.dc.html" style="display: flex; justify-content: space-between; align-items: center; min-height: 40px; padding: 0 20px; text-decoration: none; color: #B3BFD0"><span>Replay a day</span></a>
+<a href="Trust.dc.html" style="display: flex; justify-content: space-between; align-items: center; min-height: 40px; padding: 0 20px; text-decoration: none; color: #B3BFD0"><span>Trust and proof</span></a>
+<div style="margin-top: 14px; padding: 12px 20px 6px; border-top: 1px solid #2B405E; color: #8C9BB3; font-size: 12px">Feeds</div>
+<div style="display: flex; flex-direction: column; gap: 9px; padding: 4px 20px 10px">
+<div style="display: flex; gap: 8px; align-items: flex-start"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#7CC8FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M2.5 7.5l3 3 6-7"/></svg><div><div>Trading platform</div><div style="color: #8C9BB3; font-size: 12px">Live</div></div></div>
+<div style="display: flex; gap: 8px; align-items: flex-start"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#7CC8FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M2.5 7.5l3 3 6-7"/></svg><div><div>Provider A statement</div><div style="color: #8C9BB3; font-size: 12px">Arrived 07:02</div></div></div>
+<div style="display: flex; gap: 8px; align-items: flex-start"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#8B94A3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><circle cx="7" cy="7" r="5.5"/><path d="M7 4v3.2l2 1.3"/></svg><div><div>Provider B statement</div><div style="color: #8C9BB3; font-size: 12px">Due in {{firstDeadline}}</div></div></div>
+<div style="display: flex; gap: 8px; align-items: flex-start"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#F0C02A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M7 1.8l5.6 10H1.4z"/><path d="M7 5.8v3"/><path d="M7 10.4v.1"/></svg><div><div>Bank A statement</div><div style="color: #F0C02A; font-size: 12px">Late by 14 minutes</div></div></div>
+<div style="display: flex; gap: 8px; align-items: flex-start"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#7CC8FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M2.5 7.5l3 3 6-7"/></svg><div><div>Payments A report</div><div style="color: #8C9BB3; font-size: 12px">Arrived 06:40</div></div></div>
+</div>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; border-left: 1px solid #2B405E">
+
+<section aria-label="Today so far" style="display: flex; flex-wrap: wrap; align-items: stretch; border-bottom: 1px solid #2B405E">
+<div style="flex: 1 1 118px; padding: 12px 16px 12px 20px">
+<div style="color: #B3BFD0; font-size: 12px">Received</div>
+<div style="margin-top: 2px; font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 25px; font-weight: 600">{{nReceived}}</div>
+<div style="color: #8C9BB3; font-size: 12px">records today</div>
+</div>
+<div style="flex: 1 1 118px; padding: 12px 16px 12px 20px; border-left: 1px solid #2B405E">
+<div style="display: flex; align-items: center; gap: 6px; color: #7CC8FF; font-size: 12px"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7"/></svg><span>Matched by rules</span></div>
+<div style="margin-top: 2px; font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 25px; font-weight: 600">{{nRules}}</div>
+<div style="color: #8C9BB3; font-size: 12px">{{pRules}} of all records</div>
+</div>
+<div style="flex: 1 1 118px; padding: 12px 16px 12px 20px; border-left: 1px solid #2B405E">
+<div style="display: flex; align-items: center; gap: 6px; color: #7CC8FF; font-size: 12px"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7"/></svg><span>Matched by model</span></div>
+<div style="margin-top: 2px; font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 25px; font-weight: 600">{{nModel}}</div>
+<div style="color: #8C9BB3; font-size: 12px">{{pModel}} of all records</div>
+</div>
+<div style="flex: 1 1 118px; padding: 12px 16px 12px 20px; border-left: 1px solid #2B405E; background: rgba(240, 192, 42, 0.1)">
+<div style="display: flex; align-items: center; gap: 6px; color: #F0C02A; font-size: 12px"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="5.5"/><path d="M5.4 5.6a1.7 1.7 0 1 1 3 1c-.5.6-1.4.8-1.4 1.8"/><path d="M7 10.3v.1"/></svg><span>Not sure</span></div>
+<div style="margin-top: 2px; font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 25px; font-weight: 600; color: #F0C02A">{{nUnsure}}</div>
+<div style="color: #B3BFD0; font-size: 12px">sent to a person, never guessed</div>
+</div>
+<div style="flex: 1 1 118px; padding: 12px 16px 12px 20px; border-left: 1px solid #2B405E">
+<div style="display: flex; align-items: center; gap: 6px; color: #FF7468; font-size: 12px"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h8M3 9h8M9.5 2.5l-5 9"/></svg><span>Breaks</span></div>
+<div style="margin-top: 2px; font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 25px; font-weight: 600; color: #FF7468">{{nBreaks}}</div>
+<div style="color: #8C9BB3; font-size: 12px">88 are likely timing</div>
+</div>
+</section>
+
+<section aria-label="Break queue" style="border-bottom: 1px solid #2B405E">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; padding: 12px 20px 8px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 700">Break queue</h2>
+<span style="color: #8C9BB3; font-size: 12px">Ranked by money at risk and time left. The top 7 of {{breaksText}}.</span>
+</div>
+<div style="overflow-x: auto">
+<div style="min-width: 820px">
+<div style="display: grid; grid-template-columns: 78px minmax(88px, 0.7fr) minmax(250px, 2.4fr) 104px 74px minmax(196px, 1.6fr); column-gap: 12px; padding: 5px 20px; color: #8C9BB3; font-size: 12px; border-bottom: 1px solid #2B405E">
+<div>Type</div><div>With</div><div>What differs</div><div style="text-align: right; border-left: 3px double #3B5478">At risk, USD</div><div style="text-align: right">Due in</div><div>What the AI has done</div>
+</div>
+<sc-for list="{{ queue }}" as="q" hint-placeholder-count="7">
+<div style="display: grid; grid-template-columns: 78px minmax(88px, 0.7fr) minmax(250px, 2.4fr) 104px 74px minmax(196px, 1.6fr); column-gap: 12px; align-items: center; min-height: 34px; padding: 0 20px; border-bottom: 1px solid #1D3049">
+<div><a href="Case.dc.html" style="color: #ECE8DC; font-weight: 600; text-decoration: underline; text-decoration-color: #3B5478; text-underline-offset: 3px">{{q.type}}</a></div>
+<div style="color: #B3BFD0">{{q.cp}}</div>
+<div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{q.what}}</div>
+<div style="align-self: stretch; display: flex; align-items: center; justify-content: flex-end; border-left: 3px double #3B5478; font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-weight: 600">{{q.risk}}</div>
+<div style="text-align: right; font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; color: #B3BFD0">{{q.due}}</div>
+<div style="display: flex; align-items: center; gap: 7px; color: {{q.fg}}">
+<sc-if value="{{ q.isPerson }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="7" cy="4.6" r="2.3"/><path d="M2.6 12c.5-2.4 2.3-3.6 4.4-3.6s3.9 1.2 4.4 3.6"/></svg></sc-if>
+<sc-if value="{{ q.isReady }}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M2.5 7.5l3 3 6-7"/></svg></sc-if>
+<sc-if value="{{ q.isWorking }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="flex: none; width: 8px; height: 8px; margin: 0 3px; border-radius: 50%; background: #ECE8DC; animation: cf-pulse 1.2s ease-in-out infinite"></span></sc-if>
+<sc-if value="{{ q.isQuiet }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="7" cy="7" r="5.5"/><path d="M7 4v3.2l2 1.3"/></svg></sc-if>
+<span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{q.ai}}</span>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section aria-label="Live blotter" style="flex: 1">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; padding: 12px 20px 8px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 700">Live blotter</h2>
+<span style="color: #8C9BB3; font-size: 12px">Every record as it arrives, with the answer it got. Feed: {{feedState}}.</span>
+</div>
+<div style="overflow-x: auto">
+<div style="min-width: 760px">
+<div style="display: grid; grid-template-columns: 74px minmax(118px, 1.3fr) 84px 44px 84px 96px 78px minmax(118px, 1fr); column-gap: 12px; padding: 5px 20px; color: #8C9BB3; font-size: 12px; border-bottom: 1px solid #2B405E">
+<div>Time</div><div>Source</div><div>Instrument</div><div>Side</div><div style="text-align: right">Lots</div><div style="text-align: right; border-left: 3px double #3B5478">Price</div><div>Account</div><div>Answer</div>
+</div>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="9">
+<div style="display: grid; grid-template-columns: 74px minmax(118px, 1.3fr) 84px 44px 84px 96px 78px minmax(118px, 1fr); column-gap: 12px; align-items: center; min-height: 30px; padding: 0 20px; border-bottom: 1px solid #1D3049; font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; animation: {{r.anim}}">
+<div style="color: #B3BFD0">{{r.time}}</div>
+<div style="font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif; font-size: 13px; color: #B3BFD0">{{r.source}}</div>
+<div style="font-weight: 600">{{r.symbol}}</div>
+<div>{{r.side}}</div>
+<div style="text-align: right">{{r.lots}}</div>
+<div style="align-self: stretch; display: flex; align-items: center; justify-content: flex-end; border-left: 3px double #3B5478">{{r.price}}</div>
+<div style="color: #B3BFD0">{{r.account}}</div>
+<div style="display: flex; align-items: center; gap: 7px; font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif; font-size: 13px; font-weight: 500; color: {{r.fg}}">
+<sc-if value="{{ r.isMatched }}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M2.5 7.5l3 3 6-7"/></svg></sc-if>
+<sc-if value="{{ r.isUnsure }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="7" cy="7" r="5.5"/><path d="M5.4 5.6a1.7 1.7 0 1 1 3 1c-.5.6-1.4.8-1.4 1.8"/><path d="M7 10.3v.1"/></svg></sc-if>
+<sc-if value="{{ r.isBreak }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 5h8M3 9h8M9.5 2.5l-5 9"/></svg></sc-if>
+<sc-if value="{{ r.isWaiting }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="7" cy="7" r="5.5"/><path d="M7 4v3.2l2 1.3"/></svg></sc-if>
+<span>{{r.label}}</span>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+</main>
+
+<aside aria-label="Proof" style="flex: 1 1 340px; min-width: 0; box-sizing: border-box; padding: 14px 20px 16px 22px; border-left: 3px dotted #4A6690; background: #132238; display: flex; flex-direction: column; gap: 14px">
+<section aria-label="Agent at work">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 700">Agent at work</h2>
+<a href="Case.dc.html" style="font-size: 12.5px; text-underline-offset: 3px">Open case 4821</a>
+</div>
+<div style="margin-top: 3px; color: #B3BFD0">{{traceTitle}}</div>
+<ol style="list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column">
+<sc-for list="{{ trace }}" as="s" hint-placeholder-count="9">
+<li style="display: grid; grid-template-columns: 16px minmax(0, 1fr); column-gap: 10px; padding: 5px 0; color: {{s.fg}}">
+<div style="display: flex; justify-content: center; padding-top: 2px">
+<sc-if value="{{ s.done }}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#7CC8FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7"/></svg></sc-if>
+<sc-if value="{{ s.active }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 8px; height: 8px; margin-top: 3px; border-radius: 50%; background: #ECE8DC; animation: cf-pulse 1.2s ease-in-out infinite"></span></sc-if>
+<sc-if value="{{ s.pending }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 6px; height: 6px; margin-top: 4px; border-radius: 50%; border: 1px solid #5B6F8C"></span></sc-if>
+</div>
+<div style="min-width: 0">
+<div style="font-weight: {{s.weight}}">{{s.text}}</div>
+<div style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px; color: {{s.detailFg}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{s.detail}}</div>
+</div>
+</li>
+</sc-for>
+</ol>
+</section>
+
+<section aria-label="Trust" style="margin-top: auto; padding-top: 14px; border-top: 1px solid #2B405E">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 700">Trust</h2>
+<a href="Trust.dc.html" style="font-size: 12.5px; text-underline-offset: 3px">See the proof</a>
+</div>
+<div style="display: flex; align-items: baseline; gap: 12px; margin-top: 8px">
+<div style="font-size: 30px; font-weight: 700; line-height: 1; letter-spacing: -0.01em">Zero</div>
+<div style="color: #B3BFD0">wrong automatic matches in 31,000 checked by people</div>
+</div>
+<div style="margin-top: 8px; color: #B3BFD0">Stated limit: 1 in 10,000. Measured so far: below 1 in 10,300.</div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 12px; margin-top: 12px; font-size: 12.5px">
+<div>Timing differences</div><div style="color: #B3BFD0">Level 3, closes alone</div>
+<div>Duplicates and fees</div><div style="color: #B3BFD0">Level 2, drafts</div>
+<div>Everything else</div><div style="color: #B3BFD0">Level 1, suggests</div>
+</div>
+</section>
+</aside>
+
+</div>
+
+<footer style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding: 6px 20px; border-top: 1px solid #2B405E; color: #8C9BB3; font-size: 12px">
+<span>Simulated data. Every figure on this screen is made up for illustration.</span>
+<span>Counterfoil is a working name.</span>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"pace":{"editor":"enum","options":["calm","normal","busy"],"default":"normal"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.seed = 48213;
+    this.rowId = 0;
+    this.start = 13 * 3600 + 42 * 60 + 10;
+    const rows = [];
+    for (let i = 9; i >= 1; i--) rows.push(this.makeRow(this.start - i * 3, false));
+    rows.reverse();
+    this.state = {
+      t: 0, paused: false, stopped: false, fresh: -1, step: 4, rows: rows,
+      counts: { received: 12480, rules: 10912, model: 1203, unsure: 241, breaks: 124 }
+    };
+  }
+  componentDidMount() { this.timer = setInterval(() => this.tick(), 1000); }
+  componentWillUnmount() { clearInterval(this.timer); }
+  rand() { this.seed = (this.seed * 1664525 + 1013904223) % 4294967296; return this.seed / 4294967296; }
+  pick(list) { return list[Math.floor(this.rand() * list.length)]; }
+  clock(sec) {
+    const s = ((sec % 86400) + 86400) % 86400;
+    const p = (n) => (n < 10 ? '0' + n : '' + n);
+    return p(Math.floor(s / 3600)) + ':' + p(Math.floor(s / 60) % 60) + ':' + p(s % 60);
+  }
+  makeRow(sec, stopped) {
+    const inst = this.pick([['EURUSD', 1.0842, 4], ['GBPUSD', 1.2671, 4], ['USDJPY', 151.32, 2], ['XAUUSD', 2918.4, 2], ['EURGBP', 0.8557, 4]]);
+    const r = this.rand();
+    const source = r < 0.6 ? 'Trading platform' : r < 0.82 ? 'Provider A' : 'Provider B';
+    const price = inst[1] * (1 + (this.rand() - 0.5) * 0.002);
+    const k = this.rand();
+    let kind = k < 0.8 ? 'rules' : k < 0.9 ? 'model' : k < 0.935 ? 'unsure' : k < 0.955 ? 'breaks' : 'waiting';
+    if (stopped) kind = 'manual';
+    return {
+      id: ++this.rowId, time: this.clock(sec), source: source, symbol: inst[0],
+      side: this.rand() < 0.5 ? 'Buy' : 'Sell', lots: this.pick(['0.10', '0.50', '1.00', '2.00', '5.00', '10.00']),
+      price: price.toLocaleString('en-US', { minimumFractionDigits: inst[2], maximumFractionDigits: inst[2] }),
+      account: 'A-' + (20000 + Math.floor(this.rand() * 900)), kind: kind
+    };
+  }
+  tick() {
+    const s = this.state;
+    if (s.paused) return;
+    const t = s.t + 1;
+    const next = { t: t };
+    const every = this.props.pace === 'busy' ? 1 : this.props.pace === 'calm' ? 4 : 2;
+    if (t % every === 0) {
+      const row = this.makeRow(this.start + t, s.stopped);
+      next.rows = [row].concat(s.rows).slice(0, 9);
+      next.fresh = row.id;
+      const c = Object.assign({}, s.counts);
+      c.received += 1;
+      if (row.kind === 'manual') c.unsure += 1; else if (row.kind !== 'waiting') c[row.kind] += 1;
+      next.counts = c;
+    }
+    if (!s.stopped && t % 3 === 0) next.step = s.step >= 11 ? 1 : s.step + 1;
+    this.setState(next);
+  }
+  renderVals() {
+    const s = this.state;
+    const n = (x) => x.toLocaleString('en-US');
+    const pct = (x) => (100 * x / s.counts.received).toFixed(1) + '%';
+    const left = (sec) => this.clock(Math.max(0, sec - s.t));
+    const STATUS = {
+      rules: ['Matched', '#7CC8FF'], model: ['Matched', '#7CC8FF'], unsure: ['Not sure', '#F0C02A'],
+      breaks: ['Break', '#FF7468'], waiting: ['Waiting', '#8B94A3'], manual: ['To a person', '#B3BFD0']
+    };
+    const rows = s.rows.map((r) => ({
+      time: r.time, source: r.source, symbol: r.symbol, side: r.side, lots: r.lots, price: r.price, account: r.account,
+      label: STATUS[r.kind][0], fg: STATUS[r.kind][1],
+      isMatched: r.kind === 'rules' || r.kind === 'model', isUnsure: r.kind === 'unsure', isBreak: r.kind === 'breaks',
+      isWaiting: r.kind === 'waiting' || r.kind === 'manual',
+      anim: r.id === s.fresh ? 'cf-flash 1.4s ease-out' : 'none'
+    }));
+    const deadlines = [['Provider B statement', 1122], ['Client-money check', 8225], ['Payments A file', 20412], ['Day close', 22670]]
+      .map((d, i) => ({ name: d[0], left: left(d[1]), bg: i === 0 ? '#ECE8DC' : 'transparent', fg: i === 0 ? '#0E1A2B' : '#ECE8DC' }));
+    const stepShown = Math.min(s.step, 9);
+    const caseDone = s.step >= 9;
+    const working = s.stopped ? 'Stopped, in the manual queue' : caseDone ? 'Cause found, draft ready' : 'Investigating, step ' + stepShown + ' of 9';
+    const Q = [
+      ['Missing', 'Bank A', 'Withdrawal missing from bank statement', '48,200.00', 1122, 'quiet', 'Bank A file late, will recheck'],
+      ['Account', 'Bank A', 'Bank details changed by email today', '18,900.00', 8225, 'person', 'Needs a person'],
+      ['Missing', 'Provider A', 'No provider record for trade T-88240', '10,842.00', 20412, 'ready', 'Cause found, draft ready'],
+      ['Duplicate', 'Payments A', 'Deposit 5,000.00 USD appears twice', '5,000.00', 8225, 'ready', 'Cause found, draft ready'],
+      ['Price', 'Provider B', 'GBPUSD 5.00 lots: 1.2671 against 1.2617', '2,700.00', 4200, s.stopped ? 'person' : caseDone ? 'ready' : 'working', working],
+      ['Fee', 'Provider A', 'Commission 25.00 against 12.50 USD', '12.50', 22670, 'quiet', 'Grouped: 6 with one cause'],
+      ['Date', 'Provider B', 'Value date 25 Nov against 26 Nov', '0.00', 22670, 'quiet', 'Likely timing, folded']
+    ];
+    const FG = { person: '#F0C02A', ready: '#7CC8FF', working: '#ECE8DC', quiet: '#8B94A3' };
+    const queue = Q.map((q) => ({
+      type: q[0], cp: q[1], what: q[2], risk: q[3], due: left(q[4]), ai: q[6], fg: FG[q[5]],
+      isPerson: q[5] === 'person', isReady: q[5] === 'ready', isWorking: q[5] === 'working', isQuiet: q[5] === 'quiet'
+    }));
+    const T = [
+      ['Opened case 4821', 'Price break, GBPUSD, Provider B'],
+      ['Read our record', 'get_record(platform, T-88213): 1.2671'],
+      ['Read their record', 'get_record(statement, 412): 1.2617'],
+      ['Checked the market at that time', 'get_price_at(GBPUSD, 14:03): 1.2670'],
+      ['Read their execution report', 'get_document(report 2211): 1.2671'],
+      ['Worked out the money', 'compute(0.0054 x 500,000) = 2,700.00'],
+      ['Verifier checked every claim', '3 of 3 checks passed'],
+      ['Cause found', 'Statement typo: 71 and 17 swapped'],
+      ['Draft ready for approval', 'Message to Provider B operations']
+    ];
+    const trace = T.map((x, i) => {
+      const done = i + 1 < s.step || caseDone;
+      const active = !done && i + 1 === s.step && !s.stopped;
+      return {
+        text: x[0], detail: x[1], done: done, active: active, pending: !done && !active,
+        fg: done || active ? '#ECE8DC' : '#8C9BB3', weight: active ? 700 : 500, detailFg: done || active ? '#B3BFD0' : '#8C9BB3'
+      };
+    });
+    return {
+      clockLondon: this.clock(this.start + s.t), clockDubai: this.clock(this.start + s.t + 4 * 3600),
+      pauseLabel: s.paused ? 'Resume feed' : 'Pause feed', stopLabel: s.stopped ? 'Restart the AI' : 'Stop the AI',
+      togglePause: () => this.setState({ paused: !this.state.paused }),
+      toggleStop: () => this.setState({ stopped: !this.state.stopped }),
+      feedState: s.paused ? 'paused' : 'live',
+      modeText: s.stopped ? 'AI stopped: every new record goes to a person' : 'Shadow mode: nothing is sent',
+      modeBg: s.stopped ? '#FF7468' : 'transparent', modeFg: s.stopped ? '#0E1A2B' : '#B3BFD0',
+      modeBorder: s.stopped ? '#FF7468' : '#3B5478', modeWeight: s.stopped ? 700 : 400,
+      deadlines: deadlines, firstDeadline: left(1122),
+      nReceived: n(s.counts.received), nRules: n(s.counts.rules), nModel: n(s.counts.model),
+      nUnsure: n(s.counts.unsure), nBreaks: n(s.counts.breaks), pRules: pct(s.counts.rules), pModel: pct(s.counts.model),
+      breaksText: n(s.counts.breaks), unsureText: n(s.counts.unsure),
+      queue: queue, rows: rows, trace: trace,
+      traceTitle: s.stopped ? 'Stopped by a person. Nothing is running.' : 'Case 4821: price break with Provider B'
+    };
+  }
+}
+</script>
+</body>
+</html>

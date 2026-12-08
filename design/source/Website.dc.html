@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Website</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500;600&family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0;background:#EEF1EC}
+a{color:#0E1A2B}a:hover{color:#1B5AAE}
+button{font:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:2px solid #1B5AAE;outline-offset:3px}
+</style>
+</helmet>
+<div style="background: #EEF1EC; color: #0E1A2B; font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif; font-size: 17px; line-height: 1.5">
+
+<header style="border-bottom: 1px solid #C5CEC2">
+<div style="max-width: 1160px; margin: 0 auto; padding: 14px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px">
+<a href="#top" style="display: flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; color: #0E1A2B">
+<svg width="33" height="22" viewBox="0 0 30 20" aria-hidden="true"><rect x="1" y="2" width="8" height="16" rx="1.5" fill="none" stroke="#0E1A2B" stroke-width="1.6"/><path d="M12 2.5v15" stroke="#0E1A2B" stroke-width="1.6" stroke-dasharray="0.1 3.4" stroke-linecap="round"/><rect x="15" y="2" width="14" height="16" rx="1.5" fill="#0E1A2B"/></svg>
+<span style="font-size: 20px; font-weight: 800; letter-spacing: -0.01em">Counterfoil</span>
+</a>
+<nav aria-label="Page sections" style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 26px; font-size: 16px">
+<a href="#how" style="display: flex; align-items: center; min-height: 44px; text-decoration: none">How it works</a>
+<a href="#trust" style="display: flex; align-items: center; min-height: 44px; text-decoration: none">Trust</a>
+<a href="#who" style="display: flex; align-items: center; min-height: 44px; text-decoration: none">Who it is for</a>
+<a href="Main.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 18px; background: #0E1A2B; color: #F8F9F5; border-radius: 3px; text-decoration: none; font-weight: 700">Try the live demo</a>
+</nav>
+</div>
+</header>
+
+<section id="top" aria-label="Introduction">
+<div style="max-width: 1160px; margin: 0 auto; padding: 72px 32px 80px; display: flex; flex-wrap: wrap; align-items: center; gap: 48px 56px">
+<div style="flex: 1 1 440px; min-width: 0">
+<h1 style="margin: 0; font-size: clamp(40px, 6vw, 70px); font-weight: 800; line-height: 1.02; letter-spacing: -0.025em; text-wrap: balance">The clerk that never guesses.</h1>
+<p style="margin: 24px 0 0; max-width: 34em; font-size: 20px; line-height: 1.45; color: #44536A">Counterfoil is an AI clerk for the trading back office. It matches your trade and cash records, explains every break and drafts the fix. When it is not sure, it says so and hands the case to a person.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 32px">
+<a href="Main.dc.html" style="display: flex; align-items: center; min-height: 52px; padding: 0 26px; background: #0E1A2B; color: #F8F9F5; border-radius: 3px; text-decoration: none; font-size: 18px; font-weight: 700">Try the live demo</a>
+<a href="#how" style="display: flex; align-items: center; min-height: 44px; text-underline-offset: 4px">See how it works</a>
+</div>
+<p style="margin: 14px 0 0; font-size: 15px; color: #4F5E73">The demo runs a simulated day in your browser. No sign-up.</p>
+</div>
+
+<div style="flex: 1 1 500px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+<span style="font-size: 15px; color: #4F5E73">One trade, three possible answers:</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+<button type="button" aria-pressed="{{ t.on }}" onClick="{{ t.pick }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #0E1A2B; border-radius: 3px; background: {{t.bg}}; color: {{t.fg}}; font-size: 16px; font-weight: 600">{{t.label}}</button>
+</sc-for>
+</div>
+</div>
+
+<div style="position: relative; margin-top: 14px; padding: 22px 24px 26px; background: #F8F9F5; border: 1px solid #9AA79A; border-radius: 2px">
+<div style="overflow-x: auto">
+<div style="min-width: 400px">
+<div style="display: grid; grid-template-columns: 104px minmax(0, 1fr) 30px minmax(0, 1.25fr); align-items: end; padding-bottom: 10px; border-bottom: 2px solid #0E1A2B">
+<div></div>
+<div><div style="font-weight: 700">Your record</div><div style="font-size: 14px; color: #4F5E73">Trading platform</div></div>
+<div></div>
+<div style="padding-left: 16px; border-left: 3px dotted #9AA79A"><div style="font-weight: 700">Their record</div><div style="font-size: 14px; color: #4F5E73">Provider statement</div></div>
+</div>
+<sc-for list="{{ fields }}" as="f" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: 104px minmax(0, 1fr) 30px minmax(0, 1.25fr); align-items: stretch; min-height: 46px; border-bottom: 1px solid #C5CEC2; background: {{f.bg}}">
+<div style="display: flex; align-items: center; font-size: 15px; color: #44536A">{{f.name}}</div>
+<div style="display: flex; align-items: center; font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 16px; font-weight: {{f.weight}}">{{f.ours}}</div>
+<div style="display: flex; align-items: center; justify-content: center; color: {{f.fg}}">
+<sc-if value="{{ f.same }}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Agrees"><path d="M2.5 7.5l3 3 6-7"/></svg></sc-if>
+<sc-if value="{{ f.differs }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Differs"><path d="M3 5h8M3 9h8M9.5 2.5l-5 9"/></svg></sc-if>
+<sc-if value="{{ f.unsure }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Not sure"><circle cx="7" cy="7" r="5.5"/><path d="M5.4 5.6a1.7 1.7 0 1 1 3 1c-.5.6-1.4.8-1.4 1.8"/><path d="M7 10.3v.1"/></svg></sc-if>
+</div>
+<div style="display: flex; align-items: center; padding-left: 16px; border-left: 3px dotted #9AA79A; font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 16px; font-weight: {{f.weight}}">{{f.theirs}}</div>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-top: 20px">
+<p style="flex: 1 1 260px; margin: 0; font-size: 16px; color: #44536A">{{answerText}}</p>
+<div aria-live="polite" style="flex: none; transform: rotate(-4deg); padding: 7px 16px; border: 4px double {{stampFg}}; border-radius: 4px; color: {{stampFg}}; font-size: 19px; font-weight: 800; letter-spacing: 0.1em">{{stampText}}</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section aria-label="The problem" style="border-top: 3px dotted #9AA79A">
+<div style="max-width: 1160px; margin: 0 auto; padding: 64px 32px">
+<h2 style="margin: 0; max-width: 20em; font-size: clamp(28px, 3.6vw, 40px); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em">If your team still reconciles by hand, this is for you.</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 28px 40px; margin-top: 36px">
+<div style="padding-top: 16px; border-top: 2px solid #0E1A2B"><div style="font-size: 20px; font-weight: 700; line-height: 1.25">Files from four systems, lined up in a spreadsheet.</div><p style="margin: 8px 0 0; color: #44536A">Every morning starts with exports, copy and paste, and a hunt for the rows that do not agree.</p></div>
+<div style="padding-top: 16px; border-top: 2px solid #0E1A2B"><div style="font-size: 20px; font-weight: 700; line-height: 1.25">An email for every difference.</div><p style="margin: 8px 0 0; color: #44536A">Each break means a message to the other side, and then a wait while the deadline gets closer.</p></div>
+<div style="padding-top: 16px; border-top: 2px solid #0E1A2B"><div style="font-size: 20px; font-weight: 700; line-height: 1.25">No record of why a break was closed.</div><p style="margin: 8px 0 0; color: #44536A">The answer lives in one person's head or inbox. An auditor asks, and nobody can show the work.</p></div>
+</div>
+<p style="margin: 36px 0 0; max-width: 38em; font-size: 19px">A tool that guesses would make this worse. A wrong match is hidden, so nobody looks at it again. That is why this clerk is built to say when it is not sure.</p>
+</div>
+</section>
+
+<section id="how" aria-label="How it works" style="background: #F8F9F5; border-top: 1px solid #C5CEC2; border-bottom: 1px solid #C5CEC2">
+<div style="max-width: 1160px; margin: 0 auto; padding: 64px 32px">
+<h2 style="margin: 0; font-size: clamp(28px, 3.6vw, 40px); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em">From inbox to answer in three steps.</h2>
+<ol style="list-style: none; margin: 36px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 28px 40px">
+<li><div style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 44px; font-weight: 600; line-height: 1">1</div><div style="margin-top: 12px; font-size: 20px; font-weight: 700">Connect in a day.</div><p style="margin: 8px 0 0; color: #44536A">Forward one inbox and upload two files. The clerk works out what each column means and asks you to confirm once.</p></li>
+<li><div style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 44px; font-weight: 600; line-height: 1">2</div><div style="margin-top: 12px; font-size: 20px; font-weight: 700">It matches and explains.</div><p style="margin: 8px 0 0; color: #44536A">Plain rules match the obvious pairs, and a model scores the rest. An AI agent investigates each real break and shows its evidence.</p></li>
+<li><div style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 44px; font-weight: 600; line-height: 1">3</div><div style="margin-top: 12px; font-size: 20px; font-weight: 700">You approve.</div><p style="margin: 8px 0 0; color: #44536A">It drafts the message or the fix. Nothing leaves without a person's approval, and every step is kept on record.</p></li>
+</ol>
+</div>
+</section>
+
+<section id="trust" aria-label="Trust" style="background: #0E1A2B; color: #ECE8DC">
+<div style="max-width: 1160px; margin: 0 auto; padding: 72px 32px">
+<h2 style="margin: 0; font-size: clamp(28px, 3.6vw, 40px); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em">Trust you can measure.</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 28px 40px; margin-top: 36px">
+<div style="padding-top: 16px; border-top: 1px solid #3B5478"><div style="font-size: 20px; font-weight: 700">Three answers</div><p style="margin: 8px 0 0; color: #B3BFD0">Matched, not matched, or not sure. Not sure always goes to a person. The clerk may refuse. It may never guess.</p></div>
+<div style="padding-top: 16px; border-top: 1px solid #3B5478"><div style="font-size: 20px; font-weight: 700">Earned autonomy</div><p style="margin: 8px 0 0; color: #B3BFD0">The AI starts by suggesting. It earns the right to close one narrow kind of break at a time, and loses it if accuracy slips.</p></div>
+<div style="padding-top: 16px; border-top: 1px solid #3B5478"><div style="font-size: 20px; font-weight: 700">Replay any day</div><p style="margin: 8px 0 0; color: #B3BFD0">Every input, step and decision is recorded. Re-run any past day exactly as the system saw it, and show an auditor the work.</p></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 44px; padding: 20px 24px; border: 1px solid #3B5478; border-radius: 2px">
+<div style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 22px; font-weight: 600">[MEASURED ERROR RATE]</div>
+<p style="flex: 1 1 320px; margin: 0; color: #B3BFD0">Our error rate will be published here, with how it was measured, once our first design partners finish their runs.</p>
+</div>
+</div>
+</section>
+
+<section aria-label="The product">
+<div style="max-width: 1160px; margin: 0 auto; padding: 72px 32px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px">
+<h2 style="margin: 0; font-size: clamp(28px, 3.6vw, 40px); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em">Your whole day on one screen.</h2>
+<p style="margin: 0; max-width: 30em; color: #44536A">Breaks ranked by money and time. Each one opened, explained and drafted by an agent whose every step you can read.</p>
+</div>
+
+<div style="margin-top: 32px; display: flex; flex-wrap: wrap; background: #0E1A2B; color: #ECE8DC; border-radius: 4px; font-size: 14px; line-height: 1.35; overflow: hidden">
+<div style="flex: 999 1 520px; min-width: 0; padding: 20px 24px 24px">
+<div style="font-size: 16px; font-weight: 700">Break queue</div>
+<div style="margin-top: 12px; overflow-x: auto">
+<div style="min-width: 520px">
+<div style="display: grid; grid-template-columns: 84px minmax(0, 1.6fr) 108px minmax(0, 1.3fr); column-gap: 14px; padding: 6px 0; color: #8C9BB3; font-size: 13px; border-bottom: 1px solid #2B405E"><div>Type</div><div>What differs</div><div style="text-align: right; border-left: 3px double #3B5478">At risk, USD</div><div>What the AI has done</div></div>
+<div style="display: grid; grid-template-columns: 84px minmax(0, 1.6fr) 108px minmax(0, 1.3fr); column-gap: 14px; align-items: center; min-height: 42px; border-bottom: 1px solid #1D3049"><div style="font-weight: 600">Account</div><div>Bank details changed by email today</div><div style="align-self: stretch; display: flex; align-items: center; justify-content: flex-end; border-left: 3px double #3B5478; font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-weight: 600">18,900.00</div><div style="color: #F0C02A">Needs a person</div></div>
+<div style="display: grid; grid-template-columns: 84px minmax(0, 1.6fr) 108px minmax(0, 1.3fr); column-gap: 14px; align-items: center; min-height: 42px; border-bottom: 1px solid #1D3049"><div style="font-weight: 600">Duplicate</div><div>Deposit 5,000.00 USD appears twice</div><div style="align-self: stretch; display: flex; align-items: center; justify-content: flex-end; border-left: 3px double #3B5478; font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-weight: 600">5,000.00</div><div style="color: #7CC8FF">Cause found, draft ready</div></div>
+<div style="display: grid; grid-template-columns: 84px minmax(0, 1.6fr) 108px minmax(0, 1.3fr); column-gap: 14px; align-items: center; min-height: 42px; border-bottom: 1px solid #1D3049"><div style="font-weight: 600">Price</div><div>GBPUSD 5.00 lots: 1.2671 against 1.2617</div><div style="align-self: stretch; display: flex; align-items: center; justify-content: flex-end; border-left: 3px double #3B5478; font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-weight: 600">2,700.00</div><div>Investigating, step 4 of 9</div></div>
+<div style="display: grid; grid-template-columns: 84px minmax(0, 1.6fr) 108px minmax(0, 1.3fr); column-gap: 14px; align-items: center; min-height: 42px"><div style="font-weight: 600">Date</div><div>Value date 25 Nov against 26 Nov</div><div style="align-self: stretch; display: flex; align-items: center; justify-content: flex-end; border-left: 3px double #3B5478; font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-weight: 600">0.00</div><div style="color: #8B94A3">Likely timing, folded</div></div>
+</div>
+</div>
+</div>
+<div style="flex: 1 1 300px; min-width: 0; box-sizing: border-box; padding: 20px 24px 24px; background: #132238; border-left: 3px dotted #4A6690">
+<div style="font-size: 16px; font-weight: 700">Agent at work</div>
+<ol style="list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 9px">
+<li style="display: flex; gap: 10px"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#7CC8FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 3px"><path d="M2.5 7.5l3 3 6-7"/></svg><span>Read both records</span></li>
+<li style="display: flex; gap: 10px"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#7CC8FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 3px"><path d="M2.5 7.5l3 3 6-7"/></svg><span>Checked the market at that time</span></li>
+<li style="display: flex; gap: 10px"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#7CC8FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 3px"><path d="M2.5 7.5l3 3 6-7"/></svg><span>Read their execution report</span></li>
+<li style="display: flex; gap: 10px; font-weight: 700"><span aria-hidden="true" style="flex: none; width: 8px; height: 8px; margin: 6px 3px 0; border-radius: 50%; background: #ECE8DC"></span><span>Working out the money</span></li>
+<li style="display: flex; gap: 10px; color: #8C9BB3"><span aria-hidden="true" style="flex: none; width: 6px; height: 6px; margin: 6px 3px 0; border-radius: 50%; border: 1px solid #5B6F8C"></span><span>Verifier checks every claim</span></li>
+</ol>
+</div>
+</div>
+<p style="margin: 12px 0 0; font-size: 15px; color: #4F5E73">A picture of the demo. All figures are made up.</p>
+</div>
+</section>
+
+<section id="who" aria-label="Who it is for" style="border-top: 3px dotted #9AA79A">
+<div style="max-width: 1160px; margin: 0 auto; padding: 64px 32px">
+<h2 style="margin: 0; font-size: clamp(28px, 3.6vw, 40px); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em">Built for small operations teams.</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 28px 40px; margin-top: 36px">
+<div style="padding: 24px; background: #F8F9F5; border: 1px solid #C5CEC2; border-radius: 2px"><div style="font-size: 15px; color: #4F5E73">First</div><div style="margin-top: 4px; font-size: 22px; font-weight: 700">Brokers in FX and CFDs</div><p style="margin: 10px 0 0; color: #44536A">Reconcile platform trades against liquidity providers, deposits and withdrawals against banks and payment providers, and partner commissions.</p></div>
+<div style="padding: 24px; background: #F8F9F5; border: 1px solid #C5CEC2; border-radius: 2px"><div style="font-size: 15px; color: #4F5E73">Next</div><div style="margin-top: 4px; font-size: 22px; font-weight: 700">Small asset managers</div><p style="margin: 10px 0 0; color: #44536A">Confirm and reconcile trades in time for one-day settlement, which starts in the EU and the UK on 11 October 2027.</p></div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 28px 40px; margin-top: 56px">
+<div>
+<h3 style="margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.01em">What we can prove today</h3>
+<p style="margin: 10px 0 0; color: #44536A">Today's results come from our own test bench on simulated data. Results from design partners will replace the brackets below.</p>
+<div style="margin-top: 16px; border-top: 2px solid #0E1A2B">
+<div style="display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid #C5CEC2"><span>Wrong automatic matches</span><span style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-weight: 600">[PARTNER RESULT]</span></div>
+<div style="display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid #C5CEC2"><span>Records matched without a person</span><span style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-weight: 600">[PARTNER RESULT]</span></div>
+<div style="display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid #C5CEC2"><span>Hours saved each week</span><span style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-weight: 600">[PARTNER RESULT]</span></div>
+</div>
+</div>
+<div>
+<h3 style="margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.01em">Price</h3>
+<p style="margin: 10px 0 0; color: #44536A">A monthly base, plus a fee for each break the clerk resolves. We are still testing this with customers.</p>
+<div style="margin-top: 16px; border-top: 2px solid #0E1A2B">
+<div style="display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid #C5CEC2"><span>Monthly base</span><span style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-weight: 600">[YOUR PRICE]</span></div>
+<div style="display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid #C5CEC2"><span>Each resolved break</span><span style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-weight: 600">[YOUR FEE]</span></div>
+<div style="display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid #C5CEC2"><span>Readiness scan of last month's files</span><span style="font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace; font-weight: 600">Free</span></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section aria-label="Try it" style="background: #F8F9F5; border-top: 1px solid #C5CEC2">
+<div style="max-width: 1160px; margin: 0 auto; padding: 72px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px 48px">
+<div style="flex: 1 1 420px; min-width: 0">
+<h2 style="margin: 0; font-size: clamp(28px, 3.6vw, 40px); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em">Watch it work through a simulated day.</h2>
+<p style="margin: 14px 0 0; max-width: 34em; color: #44536A">Records arrive, most match, a few are marked not sure, and an agent investigates a real break while you watch. Then stop the AI with one switch and see people carry on.</p>
+</div>
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 10px">
+<a href="Main.dc.html" style="display: flex; align-items: center; min-height: 52px; padding: 0 26px; background: #0E1A2B; color: #F8F9F5; border-radius: 3px; text-decoration: none; font-size: 18px; font-weight: 700">Try the live demo</a>
+<a href="#who" style="display: flex; align-items: center; min-height: 44px; text-underline-offset: 4px">Ask for a free readiness scan</a>
+</div>
+</div>
+</section>
+
+<footer style="border-top: 1px solid #C5CEC2">
+<div style="max-width: 1160px; margin: 0 auto; padding: 24px 32px 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; font-size: 15px; color: #4F5E73">
+<span>Counterfoil is a working name. [COMPANY NAME], [ADDRESS].</span>
+<span>A design mock. Bracketed items are placeholders.</span>
+</div>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3684}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { view: 'unsure' };
+  }
+  renderVals() {
+    const v = this.state.view;
+    const tabs = [['matched', 'Matched'], ['break', 'Break'], ['unsure', 'Not sure']].map((t) => ({
+      label: t[1], on: v === t[0], bg: v === t[0] ? '#0E1A2B' : '#F8F9F5', fg: v === t[0] ? '#F8F9F5' : '#0E1A2B',
+      pick: () => this.setState({ view: t[0] })
+    }));
+    const DATA = {
+      matched: [
+        ['Instrument', 'GBPUSD', 'GBPUSD', 'same'], ['Side', 'Buy', 'Buy', 'same'], ['Lots', '5.00', '5.00', 'same'],
+        ['Price', '1.2671', '1.2671', 'same'], ['Trade time', '14:03:22', '14:03:22', 'same']
+      ],
+      break: [
+        ['Instrument', 'GBPUSD', 'GBPUSD', 'same'], ['Side', 'Buy', 'Buy', 'same'], ['Lots', '5.00', '5.00', 'same'],
+        ['Price', '1.2671', '1.2617', 'differs'], ['Trade time', '14:03:22', '14:03:22', 'same']
+      ],
+      unsure: [
+        ['Instrument', 'GBPUSD', 'GBPUSD', 'same'], ['Side', 'Buy', 'Buy', 'same'], ['Lots', '5.00', '2.00 and 3.00', 'unsure'],
+        ['Price', '1.2671', '1.2670 and 1.2673', 'unsure'], ['Trade time', '14:03:22', '14:03:22, 14:03:25', 'unsure']
+      ]
+    };
+    const FG = { same: '#1B5AAE', differs: '#A93222', unsure: '#7A4A00' };
+    const BG = { same: 'transparent', differs: '#FAD9D2', unsure: '#FBE6B4' };
+    const fields = DATA[v].map((f) => ({
+      name: f[0], ours: f[1], theirs: f[2], same: f[3] === 'same', differs: f[3] === 'differs', unsure: f[3] === 'unsure',
+      fg: FG[f[3]], bg: BG[f[3]], weight: f[3] === 'same' ? 400 : 600
+    }));
+    const TEXT = {
+      matched: 'Every field agrees. A plain rule matched it, with no AI needed.',
+      break: 'The price differs by 54 pips. An agent finds the cause and drafts a message for you to approve.',
+      unsure: 'Their side shows two smaller trades that may be this one. The clerk does not guess. A person decides.'
+    };
+    const STAMP = { matched: ['MATCHED', '#1B5AAE'], break: ['BREAK: PRICE', '#A93222'], unsure: ['NOT SURE', '#7A4A00'] };
+    return { tabs: tabs, fields: fields, answerText: TEXT[v], stampText: STAMP[v][0], stampFg: STAMP[v][1] };
+  }
+}
+</script>
+</body>
+</html>

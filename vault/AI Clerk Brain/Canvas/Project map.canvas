@@ -1,0 +1,1123 @@
+{
+ "nodes": [
+  {
+   "id": "a7c446d4bd7bfcdb",
+   "type": "group",
+   "x": 420,
+   "y": -1056,
+   "width": 1048,
+   "height": 316,
+   "label": "Problem",
+   "color": "#E5484D"
+  },
+  {
+   "id": "fd9b0336cf2ceb03",
+   "type": "text",
+   "x": 444,
+   "y": -1032,
+   "width": 1000,
+   "height": 100,
+   "color": "#E5484D",
+   "text": "## [[Problem]]\nWhat is broken today"
+  },
+  {
+   "id": "27de8f0b4882796b",
+   "type": "text",
+   "x": 444,
+   "y": -912,
+   "width": 320,
+   "height": 64,
+   "color": "#E5484D",
+   "text": "[[Reconciliation]]"
+  },
+  {
+   "id": "58085e6ae2c7f389",
+   "type": "text",
+   "x": 784,
+   "y": -912,
+   "width": 320,
+   "height": 64,
+   "color": "#E5484D",
+   "text": "[[Break]]"
+  },
+  {
+   "id": "95b762c2d2aacbf0",
+   "type": "text",
+   "x": 1124,
+   "y": -912,
+   "width": 320,
+   "height": 64,
+   "color": "#E5484D",
+   "text": "[[Manual work today]]"
+  },
+  {
+   "id": "ef8eab44efa1dac7",
+   "type": "text",
+   "x": 444,
+   "y": -828,
+   "width": 320,
+   "height": 64,
+   "color": "#E5484D",
+   "text": "[[Why errors are expensive]]"
+  },
+  {
+   "id": "268785583dfc084e",
+   "type": "text",
+   "x": 784,
+   "y": -828,
+   "width": 320,
+   "height": 64,
+   "color": "#E5484D",
+   "text": "[[T+1 deadline]]"
+  },
+  {
+   "id": "70c6e810bd4a485d",
+   "type": "text",
+   "x": 1124,
+   "y": -828,
+   "width": 320,
+   "height": 64,
+   "color": "#E5484D",
+   "text": "[[The clerk]]"
+  },
+  {
+   "id": "4167d19e958148a5",
+   "type": "group",
+   "x": 420,
+   "y": -670,
+   "width": 1048,
+   "height": 316,
+   "label": "Customers",
+   "color": "#F76B15"
+  },
+  {
+   "id": "ee74b2a86ae86e38",
+   "type": "text",
+   "x": 444,
+   "y": -646,
+   "width": 1000,
+   "height": 100,
+   "color": "#F76B15",
+   "text": "## [[Customers]]\nWho we build for first"
+  },
+  {
+   "id": "0b994b26273af67c",
+   "type": "text",
+   "x": 444,
+   "y": -526,
+   "width": 320,
+   "height": 64,
+   "color": "#F76B15",
+   "text": "[[FX and CFD brokers]]"
+  },
+  {
+   "id": "c1a73d82318b2fd7",
+   "type": "text",
+   "x": 784,
+   "y": -526,
+   "width": 320,
+   "height": 64,
+   "color": "#F76B15",
+   "text": "[[Small buy-side firms]]"
+  },
+  {
+   "id": "53671af2c90021b0",
+   "type": "text",
+   "x": 1124,
+   "y": -526,
+   "width": 320,
+   "height": 64,
+   "color": "#F76B15",
+   "text": "[[Outsourcers and training]]"
+  },
+  {
+   "id": "6f6061525fe3fe8d",
+   "type": "text",
+   "x": 444,
+   "y": -442,
+   "width": 320,
+   "height": 64,
+   "color": "#F76B15",
+   "text": "[[Customer interviews]]"
+  },
+  {
+   "id": "5f7203fcfe2e026f",
+   "type": "text",
+   "x": 784,
+   "y": -442,
+   "width": 320,
+   "height": 64,
+   "color": "#F76B15",
+   "text": "[[Design partners]]"
+  },
+  {
+   "id": "14188e532f357f7f",
+   "type": "group",
+   "x": 420,
+   "y": -284,
+   "width": 1048,
+   "height": 400,
+   "label": "Product",
+   "color": "#FFC53D"
+  },
+  {
+   "id": "894d8997aa4264a9",
+   "type": "text",
+   "x": 444,
+   "y": -260,
+   "width": 1000,
+   "height": 100,
+   "color": "#FFC53D",
+   "text": "## [[Product]]\nSeven functions, four layers"
+  },
+  {
+   "id": "81698cc0bd2554ba",
+   "type": "text",
+   "x": 444,
+   "y": -140,
+   "width": 320,
+   "height": 64,
+   "color": "#FFC53D",
+   "text": "[[1 Connect]]"
+  },
+  {
+   "id": "73fdd47bb1a26204",
+   "type": "text",
+   "x": 784,
+   "y": -140,
+   "width": 320,
+   "height": 64,
+   "color": "#FFC53D",
+   "text": "[[2 Understand]]"
+  },
+  {
+   "id": "cddaeb471454f496",
+   "type": "text",
+   "x": 1124,
+   "y": -140,
+   "width": 320,
+   "height": 64,
+   "color": "#FFC53D",
+   "text": "[[3 Match]]"
+  },
+  {
+   "id": "449ede1a4c01e9e4",
+   "type": "text",
+   "x": 444,
+   "y": -56,
+   "width": 320,
+   "height": 64,
+   "color": "#FFC53D",
+   "text": "[[4 Triage]]"
+  },
+  {
+   "id": "8f6eb7109acd1d6b",
+   "type": "text",
+   "x": 784,
+   "y": -56,
+   "width": 320,
+   "height": 64,
+   "color": "#FFC53D",
+   "text": "[[5 Investigate]]"
+  },
+  {
+   "id": "6fe5f53f74e0a03f",
+   "type": "text",
+   "x": 1124,
+   "y": -56,
+   "width": 320,
+   "height": 64,
+   "color": "#FFC53D",
+   "text": "[[6 Resolve]]"
+  },
+  {
+   "id": "5ac5f428df7d929e",
+   "type": "text",
+   "x": 444,
+   "y": 28,
+   "width": 320,
+   "height": 64,
+   "color": "#FFC53D",
+   "text": "[[7 Prove]]"
+  },
+  {
+   "id": "f8c2154bad581229",
+   "type": "text",
+   "x": 784,
+   "y": 28,
+   "width": 320,
+   "height": 64,
+   "color": "#FFC53D",
+   "text": "[[Trust layer]]"
+  },
+  {
+   "id": "840564aa204adb9f",
+   "type": "text",
+   "x": 1124,
+   "y": 28,
+   "width": 320,
+   "height": 64,
+   "color": "#FFC53D",
+   "text": "[[No silent errors]]"
+  },
+  {
+   "id": "1af2a9242bc5b1b8",
+   "type": "group",
+   "x": 420,
+   "y": 186,
+   "width": 1048,
+   "height": 484,
+   "label": "Agentic workflow",
+   "color": "#46A758"
+  },
+  {
+   "id": "8a1232338b07ba8e",
+   "type": "text",
+   "x": 444,
+   "y": 210,
+   "width": 1000,
+   "height": 100,
+   "color": "#46A758",
+   "text": "## [[Agentic workflow]]\nAgents think, code decides, people approve"
+  },
+  {
+   "id": "dc737ccea98f35a4",
+   "type": "text",
+   "x": 444,
+   "y": 330,
+   "width": 320,
+   "height": 64,
+   "color": "#46A758",
+   "text": "[[Orchestrator]]"
+  },
+  {
+   "id": "3bd685015dc212e0",
+   "type": "text",
+   "x": 784,
+   "y": 330,
+   "width": 320,
+   "height": 64,
+   "color": "#46A758",
+   "text": "[[Intake agent]]"
+  },
+  {
+   "id": "40efac2bb9a39a8c",
+   "type": "text",
+   "x": 1124,
+   "y": 330,
+   "width": 320,
+   "height": 64,
+   "color": "#46A758",
+   "text": "[[Mapper agent]]"
+  },
+  {
+   "id": "b96c755be93e8ce2",
+   "type": "text",
+   "x": 444,
+   "y": 414,
+   "width": 320,
+   "height": 64,
+   "color": "#46A758",
+   "text": "[[Investigator agent]]"
+  },
+  {
+   "id": "9e8f03ae9f65274e",
+   "type": "text",
+   "x": 784,
+   "y": 414,
+   "width": 320,
+   "height": 64,
+   "color": "#46A758",
+   "text": "[[Verifier agent]]"
+  },
+  {
+   "id": "4ee8fe92b92804ec",
+   "type": "text",
+   "x": 1124,
+   "y": 414,
+   "width": 320,
+   "height": 64,
+   "color": "#46A758",
+   "text": "[[Drafter agent]]"
+  },
+  {
+   "id": "3c3cdd692160a715",
+   "type": "text",
+   "x": 444,
+   "y": 498,
+   "width": 320,
+   "height": 64,
+   "color": "#46A758",
+   "text": "[[Approval gate]]"
+  },
+  {
+   "id": "1f997f8fdc1aa960",
+   "type": "text",
+   "x": 784,
+   "y": 498,
+   "width": 320,
+   "height": 64,
+   "color": "#46A758",
+   "text": "[[Autonomy ladder]]"
+  },
+  {
+   "id": "ed039776bf4a6c91",
+   "type": "text",
+   "x": 1124,
+   "y": 498,
+   "width": 320,
+   "height": 64,
+   "color": "#46A758",
+   "text": "[[Guardrails]]"
+  },
+  {
+   "id": "8304e5af2e11ec3b",
+   "type": "text",
+   "x": 444,
+   "y": 582,
+   "width": 320,
+   "height": 64,
+   "color": "#46A758",
+   "text": "[[Agent test bench]]"
+  },
+  {
+   "id": "39b408fdbde475dd",
+   "type": "text",
+   "x": 784,
+   "y": 582,
+   "width": 320,
+   "height": 64,
+   "color": "#46A758",
+   "text": "[[What stays plain code]]"
+  },
+  {
+   "id": "94ae644a150015fa",
+   "type": "text",
+   "x": 1124,
+   "y": 582,
+   "width": 320,
+   "height": 64,
+   "color": "#46A758",
+   "text": "[[Agent stack]]"
+  },
+  {
+   "id": "e495f927ddf1552c",
+   "type": "group",
+   "x": 420,
+   "y": 740,
+   "width": 1048,
+   "height": 316,
+   "label": "Models",
+   "color": "#12A594"
+  },
+  {
+   "id": "13ec1434c2a5f8d9",
+   "type": "text",
+   "x": 444,
+   "y": 764,
+   "width": 1000,
+   "height": 100,
+   "color": "#12A594",
+   "text": "## [[Models]]\nSmall models for exact jobs"
+  },
+  {
+   "id": "4a17925ddbed8ae1",
+   "type": "text",
+   "x": 444,
+   "y": 884,
+   "width": 320,
+   "height": 64,
+   "color": "#12A594",
+   "text": "[[Document reader]]"
+  },
+  {
+   "id": "e1e9bd7ce2246834",
+   "type": "text",
+   "x": 784,
+   "y": 884,
+   "width": 320,
+   "height": 64,
+   "color": "#12A594",
+   "text": "[[Pair scorer]]"
+  },
+  {
+   "id": "a0814912ed3f4301",
+   "type": "text",
+   "x": 1124,
+   "y": 884,
+   "width": 320,
+   "height": 64,
+   "color": "#12A594",
+   "text": "[[Calibration]]"
+  },
+  {
+   "id": "bacd7601557f680b",
+   "type": "text",
+   "x": 444,
+   "y": 968,
+   "width": 320,
+   "height": 64,
+   "color": "#12A594",
+   "text": "[[Break classifier]]"
+  },
+  {
+   "id": "ab66a6db18ad5cbf",
+   "type": "text",
+   "x": 784,
+   "y": 968,
+   "width": 320,
+   "height": 64,
+   "color": "#12A594",
+   "text": "[[False-break filter]]"
+  },
+  {
+   "id": "e7194da54d20dc34",
+   "type": "text",
+   "x": 1124,
+   "y": 968,
+   "width": 320,
+   "height": 64,
+   "color": "#12A594",
+   "text": "[[Local LLM]]"
+  },
+  {
+   "id": "ec2555ed2774f53d",
+   "type": "group",
+   "x": -1468,
+   "y": -1249,
+   "width": 1048,
+   "height": 316,
+   "label": "Data",
+   "color": "#3E63DD"
+  },
+  {
+   "id": "fdef12a3783bc1d6",
+   "type": "text",
+   "x": -1444,
+   "y": -1225,
+   "width": 1000,
+   "height": 100,
+   "color": "#3E63DD",
+   "text": "## [[Data]]\nWhat the system learns from"
+  },
+  {
+   "id": "c349bb46c179484b",
+   "type": "text",
+   "x": -1444,
+   "y": -1105,
+   "width": 320,
+   "height": 64,
+   "color": "#3E63DD",
+   "text": "[[Trade World Simulator]]"
+  },
+  {
+   "id": "f7275b732d5a595e",
+   "type": "text",
+   "x": -1104,
+   "y": -1105,
+   "width": 320,
+   "height": 64,
+   "color": "#3E63DD",
+   "text": "[[Planted breaks]]"
+  },
+  {
+   "id": "12d65994fd8fdf71",
+   "type": "text",
+   "x": -764,
+   "y": -1105,
+   "width": 320,
+   "height": 64,
+   "color": "#3E63DD",
+   "text": "[[Held-out layouts]]"
+  },
+  {
+   "id": "8be05a7254ec72a3",
+   "type": "text",
+   "x": -1444,
+   "y": -1021,
+   "width": 320,
+   "height": 64,
+   "color": "#3E63DD",
+   "text": "[[Twelve simulations]]"
+  },
+  {
+   "id": "8830df1199bacc8b",
+   "type": "group",
+   "x": -1468,
+   "y": -863,
+   "width": 1048,
+   "height": 400,
+   "label": "Data plan",
+   "color": "#3E63DD"
+  },
+  {
+   "id": "d3ab7eb6c6b75440",
+   "type": "text",
+   "x": -1444,
+   "y": -839,
+   "width": 1000,
+   "height": 100,
+   "color": "#3E63DD",
+   "text": "## [[Data plan]]\nWhere the data comes from"
+  },
+  {
+   "id": "c3d575b74c02c5cb",
+   "type": "text",
+   "x": -1444,
+   "y": -719,
+   "width": 320,
+   "height": 64,
+   "color": "#3E63DD",
+   "text": "[[Real backbone]]"
+  },
+  {
+   "id": "9be23c378f13d06d",
+   "type": "text",
+   "x": -1104,
+   "y": -719,
+   "width": 320,
+   "height": 64,
+   "color": "#3E63DD",
+   "text": "[[Demo-account files]]"
+  },
+  {
+   "id": "ca1cb230cd34f18a",
+   "type": "text",
+   "x": -764,
+   "y": -719,
+   "width": 320,
+   "height": 64,
+   "color": "#3E63DD",
+   "text": "[[MT5 demo steps]]"
+  },
+  {
+   "id": "2c1c65dc0c93ced3",
+   "type": "text",
+   "x": -1444,
+   "y": -635,
+   "width": 320,
+   "height": 64,
+   "color": "#3E63DD",
+   "text": "[[File formats]]"
+  },
+  {
+   "id": "19273cf6cd814218",
+   "type": "text",
+   "x": -1104,
+   "y": -635,
+   "width": 320,
+   "height": 64,
+   "color": "#3E63DD",
+   "text": "[[Known traps]]"
+  },
+  {
+   "id": "2011f378578067a8",
+   "type": "text",
+   "x": -764,
+   "y": -635,
+   "width": 320,
+   "height": 64,
+   "color": "#3E63DD",
+   "text": "[[Partner data ladder]]"
+  },
+  {
+   "id": "111a08e41a13dc4d",
+   "type": "text",
+   "x": -1444,
+   "y": -551,
+   "width": 320,
+   "height": 64,
+   "color": "#3E63DD",
+   "text": "[[Header-rows ask]]"
+  },
+  {
+   "id": "bd481f9ba8d61cae",
+   "type": "text",
+   "x": -1104,
+   "y": -551,
+   "width": 320,
+   "height": 64,
+   "color": "#3E63DD",
+   "text": "[[Train on simulated, test on real]]"
+  },
+  {
+   "id": "ea1f56fd576335f6",
+   "type": "text",
+   "x": -764,
+   "y": -551,
+   "width": 320,
+   "height": 64,
+   "color": "#3E63DD",
+   "text": "[[Data decisions]]"
+  },
+  {
+   "id": "33cf8cd632ccd50f",
+   "type": "group",
+   "x": -1468,
+   "y": -393,
+   "width": 1048,
+   "height": 316,
+   "label": "Live data",
+   "color": "#3E63DD"
+  },
+  {
+   "id": "022e56d3821ed6e9",
+   "type": "text",
+   "x": -1444,
+   "y": -369,
+   "width": 1000,
+   "height": 100,
+   "color": "#3E63DD",
+   "text": "## [[Live data]]\nWhat the system watches"
+  },
+  {
+   "id": "da3bbd8e91f6465b",
+   "type": "text",
+   "x": -1444,
+   "y": -249,
+   "width": 320,
+   "height": 64,
+   "color": "#3E63DD",
+   "text": "[[Customer flows]]"
+  },
+  {
+   "id": "12c583951d08a64e",
+   "type": "text",
+   "x": -1104,
+   "y": -249,
+   "width": 320,
+   "height": 64,
+   "color": "#3E63DD",
+   "text": "[[Market prices]]"
+  },
+  {
+   "id": "76e0a7d860b9a314",
+   "type": "text",
+   "x": -764,
+   "y": -249,
+   "width": 320,
+   "height": 64,
+   "color": "#3E63DD",
+   "text": "[[Reference data]]"
+  },
+  {
+   "id": "7ae0ae21f513ead4",
+   "type": "text",
+   "x": -1444,
+   "y": -165,
+   "width": 320,
+   "height": 64,
+   "color": "#3E63DD",
+   "text": "[[Clocks and cut-offs]]"
+  },
+  {
+   "id": "abdcf53ece41211b",
+   "type": "text",
+   "x": -1104,
+   "y": -165,
+   "width": 320,
+   "height": 64,
+   "color": "#3E63DD",
+   "text": "[[Event stream]]"
+  },
+  {
+   "id": "dc558510f0969daa",
+   "type": "text",
+   "x": -764,
+   "y": -165,
+   "width": 320,
+   "height": 64,
+   "color": "#3E63DD",
+   "text": "[[Bring your own data]]"
+  },
+  {
+   "id": "6c192785419957b8",
+   "type": "group",
+   "x": -1468,
+   "y": -7,
+   "width": 1048,
+   "height": 400,
+   "label": "Terminal UI",
+   "color": "#8E4EC6"
+  },
+  {
+   "id": "49da1f286c1d8e1e",
+   "type": "text",
+   "x": -1444,
+   "y": 17,
+   "width": 1000,
+   "height": 100,
+   "color": "#8E4EC6",
+   "text": "## [[Terminal UI]]\nWhat people see"
+  },
+  {
+   "id": "bea631075520a172",
+   "type": "text",
+   "x": -1444,
+   "y": 137,
+   "width": 320,
+   "height": 64,
+   "color": "#8E4EC6",
+   "text": "[[Command bar]]"
+  },
+  {
+   "id": "a74996dae44213ad",
+   "type": "text",
+   "x": -1104,
+   "y": 137,
+   "width": 320,
+   "height": 64,
+   "color": "#8E4EC6",
+   "text": "[[Deadline strip]]"
+  },
+  {
+   "id": "bb73e250baf37a12",
+   "type": "text",
+   "x": -764,
+   "y": 137,
+   "width": 320,
+   "height": 64,
+   "color": "#8E4EC6",
+   "text": "[[Live blotter]]"
+  },
+  {
+   "id": "2e49d4391218b034",
+   "type": "text",
+   "x": -1444,
+   "y": 221,
+   "width": 320,
+   "height": 64,
+   "color": "#8E4EC6",
+   "text": "[[Break queue]]"
+  },
+  {
+   "id": "fe894b27e0d202d0",
+   "type": "text",
+   "x": -1104,
+   "y": 221,
+   "width": 320,
+   "height": 64,
+   "color": "#8E4EC6",
+   "text": "[[Case view]]"
+  },
+  {
+   "id": "a68ef1a095efd37f",
+   "type": "text",
+   "x": -764,
+   "y": 221,
+   "width": 320,
+   "height": 64,
+   "color": "#8E4EC6",
+   "text": "[[Agent trace]]"
+  },
+  {
+   "id": "f88197563e9a75ee",
+   "type": "text",
+   "x": -1444,
+   "y": 305,
+   "width": 320,
+   "height": 64,
+   "color": "#8E4EC6",
+   "text": "[[Trust panel]]"
+  },
+  {
+   "id": "02e05b9ce4c77062",
+   "type": "text",
+   "x": -1104,
+   "y": 305,
+   "width": 320,
+   "height": 64,
+   "color": "#8E4EC6",
+   "text": "[[Replay scrubber]]"
+  },
+  {
+   "id": "e1b02cb5263ce79c",
+   "type": "text",
+   "x": -764,
+   "y": 305,
+   "width": 320,
+   "height": 64,
+   "color": "#8E4EC6",
+   "text": "[[Website]]"
+  },
+  {
+   "id": "b75ade44aa3dbd12",
+   "type": "group",
+   "x": -1468,
+   "y": 463,
+   "width": 1048,
+   "height": 316,
+   "label": "Business",
+   "color": "#D6409F"
+  },
+  {
+   "id": "cef5ec40ddb7fbf8",
+   "type": "text",
+   "x": -1444,
+   "y": 487,
+   "width": 1000,
+   "height": 100,
+   "color": "#D6409F",
+   "text": "## [[Business]]\nHow we differ and how we earn"
+  },
+  {
+   "id": "0e4de32c1ba4cbe5",
+   "type": "text",
+   "x": -1444,
+   "y": 607,
+   "width": 320,
+   "height": 64,
+   "color": "#D6409F",
+   "text": "[[Differentiation]]"
+  },
+  {
+   "id": "87b643c1df8fda73",
+   "type": "text",
+   "x": -1104,
+   "y": 607,
+   "width": 320,
+   "height": 64,
+   "color": "#D6409F",
+   "text": "[[Competitors]]"
+  },
+  {
+   "id": "085dc3023fa5abc2",
+   "type": "text",
+   "x": -764,
+   "y": 607,
+   "width": 320,
+   "height": 64,
+   "color": "#D6409F",
+   "text": "[[Pricing]]"
+  },
+  {
+   "id": "84c2c4fa6cfb7001",
+   "type": "text",
+   "x": -1444,
+   "y": 691,
+   "width": 320,
+   "height": 64,
+   "color": "#D6409F",
+   "text": "[[MVP for a VC]]"
+  },
+  {
+   "id": "39f82489e2fbb12c",
+   "type": "text",
+   "x": -1104,
+   "y": 691,
+   "width": 320,
+   "height": 64,
+   "color": "#D6409F",
+   "text": "[[Proof numbers]]"
+  },
+  {
+   "id": "a1f0040b29c76309",
+   "type": "text",
+   "x": -764,
+   "y": 691,
+   "width": 320,
+   "height": 64,
+   "color": "#D6409F",
+   "text": "[[New ideas]]"
+  },
+  {
+   "id": "86e668ca96d23cae",
+   "type": "group",
+   "x": -1468,
+   "y": 849,
+   "width": 1048,
+   "height": 400,
+   "label": "Roadmap",
+   "color": "#8B8D98"
+  },
+  {
+   "id": "9079f83b6e478acf",
+   "type": "text",
+   "x": -1444,
+   "y": 873,
+   "width": 1000,
+   "height": 100,
+   "color": "#8B8D98",
+   "text": "## [[Roadmap]]\nPhases, gates, decisions"
+  },
+  {
+   "id": "d0bf1a541fc0dfff",
+   "type": "text",
+   "x": -1444,
+   "y": 993,
+   "width": 320,
+   "height": 64,
+   "color": "#8B8D98",
+   "text": "[[Phase 0 Prove the engine]]"
+  },
+  {
+   "id": "b8e81e5669f3d312",
+   "type": "text",
+   "x": -1104,
+   "y": 993,
+   "width": 320,
+   "height": 64,
+   "color": "#8B8D98",
+   "text": "[[Phase 1 Discover the customer]]"
+  },
+  {
+   "id": "601eaceb58e4df52",
+   "type": "text",
+   "x": -764,
+   "y": 993,
+   "width": 320,
+   "height": 64,
+   "color": "#8B8D98",
+   "text": "[[Phase 2 MVP with design partners]]"
+  },
+  {
+   "id": "218a2cdb66e9b14b",
+   "type": "text",
+   "x": -1444,
+   "y": 1077,
+   "width": 320,
+   "height": 64,
+   "color": "#8B8D98",
+   "text": "[[Phase 3 SaaS v1]]"
+  },
+  {
+   "id": "f86959c873b9e51a",
+   "type": "text",
+   "x": -1104,
+   "y": 1077,
+   "width": 320,
+   "height": 64,
+   "color": "#8B8D98",
+   "text": "[[Phase 4 Network and scale]]"
+  },
+  {
+   "id": "fa741e4dd0bf3679",
+   "type": "text",
+   "x": -764,
+   "y": 1077,
+   "width": 320,
+   "height": 64,
+   "color": "#8B8D98",
+   "text": "[[Open decisions]]"
+  },
+  {
+   "id": "91c9229ee15ae36e",
+   "type": "text",
+   "x": -1444,
+   "y": 1161,
+   "width": 320,
+   "height": 64,
+   "color": "#8B8D98",
+   "text": "[[Team plan]]"
+  },
+  {
+   "id": "2ea6429c06bcfe55",
+   "type": "text",
+   "x": -1104,
+   "y": 1161,
+   "width": 320,
+   "height": 64,
+   "color": "#8B8D98",
+   "text": "[[Three-slide deck]]"
+  },
+  {
+   "id": "d64a4d022098892c",
+   "type": "text",
+   "x": -220,
+   "y": -100,
+   "width": 440,
+   "height": 200,
+   "text": "# Back-Office AI Clerk\nAn AI clerk for the trading back office.\n\nBegin at [[Start Here]]."
+  }
+ ],
+ "edges": [
+  {
+   "id": "f04bfc3a45cfe0ab",
+   "fromNode": "d64a4d022098892c",
+   "fromSide": "right",
+   "toNode": "a7c446d4bd7bfcdb",
+   "toSide": "left",
+   "color": "#E5484D"
+  },
+  {
+   "id": "8a4a5a8456c161e4",
+   "fromNode": "d64a4d022098892c",
+   "fromSide": "right",
+   "toNode": "4167d19e958148a5",
+   "toSide": "left",
+   "color": "#F76B15"
+  },
+  {
+   "id": "12b435c1c6d3dff5",
+   "fromNode": "d64a4d022098892c",
+   "fromSide": "right",
+   "toNode": "14188e532f357f7f",
+   "toSide": "left",
+   "color": "#FFC53D"
+  },
+  {
+   "id": "50a23fc4ee4c15b5",
+   "fromNode": "d64a4d022098892c",
+   "fromSide": "right",
+   "toNode": "1af2a9242bc5b1b8",
+   "toSide": "left",
+   "color": "#46A758"
+  },
+  {
+   "id": "c5ee90a179ba4ebe",
+   "fromNode": "d64a4d022098892c",
+   "fromSide": "right",
+   "toNode": "e495f927ddf1552c",
+   "toSide": "left",
+   "color": "#12A594"
+  },
+  {
+   "id": "06975f2f08dbe208",
+   "fromNode": "d64a4d022098892c",
+   "fromSide": "left",
+   "toNode": "ec2555ed2774f53d",
+   "toSide": "right",
+   "color": "#3E63DD"
+  },
+  {
+   "id": "6ab28877b4baa62d",
+   "fromNode": "d64a4d022098892c",
+   "fromSide": "left",
+   "toNode": "8830df1199bacc8b",
+   "toSide": "right",
+   "color": "#3E63DD"
+  },
+  {
+   "id": "fe5b9f0f540f5ff1",
+   "fromNode": "d64a4d022098892c",
+   "fromSide": "left",
+   "toNode": "33cf8cd632ccd50f",
+   "toSide": "right",
+   "color": "#3E63DD"
+  },
+  {
+   "id": "66353db730fa1e8a",
+   "fromNode": "d64a4d022098892c",
+   "fromSide": "left",
+   "toNode": "6c192785419957b8",
+   "toSide": "right",
+   "color": "#8E4EC6"
+  },
+  {
+   "id": "66a005ed169ca17a",
+   "fromNode": "d64a4d022098892c",
+   "fromSide": "left",
+   "toNode": "b75ade44aa3dbd12",
+   "toSide": "right",
+   "color": "#D6409F"
+  },
+  {
+   "id": "e8f38e7520443636",
+   "fromNode": "d64a4d022098892c",
+   "fromSide": "left",
+   "toNode": "86e668ca96d23cae",
+   "toSide": "right",
+   "color": "#8B8D98"
+  }
+ ]
+}

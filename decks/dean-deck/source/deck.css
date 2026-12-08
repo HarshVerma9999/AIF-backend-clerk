@@ -1,0 +1,101 @@
+section { counter-increment: page; background: #F6F4EE; color: #1B2536; font-family: 'Inter', Arial, sans-serif; padding: 128px 128px 160px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px; }
+h2, h3 { font-family: 'Space Grotesk', Arial, sans-serif; margin: 0; }
+h2 { font-size: 60px; font-weight: 700; line-height: 1.12; color: #13203A; }
+h3 { font-size: 30px; font-weight: 600; line-height: 1.2; color: #13203A; }
+p { margin: 0; font-size: 26px; line-height: 1.4; }
+
+.top { display: flex; flex-direction: column; gap: 12px; }
+.eyebrow { font-size: 24px; font-weight: 600; letter-spacing: 3px; color: #A35A00; }
+.lead { font-size: 28px; line-height: 1.4; color: #3E4A5C; }
+
+.foot { position: absolute; left: 128px; bottom: 64px; width: 1664px; display: flex; justify-content: space-between; }
+.foot .ft { font-size: 24px; color: #5B6678; }
+.foot .pn { font-size: 24px; color: #5B6678; }
+.foot .pn::before { content: counter(page) " / 7"; }
+
+.rise { animation: rise 500ms ease-out both; animation-delay: calc(var(--i) * 90ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+
+/* Slide 1: problem */
+.pgrid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
+.causes { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.cause { background: #FFFDF8; border: 2px solid #DAD5C8; border-radius: 20px; padding: 26px 28px; display: flex; flex-direction: column; gap: 10px; }
+.cnum { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 24px; font-weight: 700; color: #A35A00; }
+.cdesc { font-size: 26px; line-height: 1.4; color: #3E4A5C; }
+.statpanel { background: #13203A; border-radius: 20px; padding: 36px 36px; display: flex; flex-direction: column; justify-content: space-between; gap: 28px; }
+.statbox { display: flex; flex-direction: column; gap: 8px; }
+.big { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 56px; font-weight: 700; line-height: 1.1; color: #F2B04A; }
+.sdesc { font-size: 26px; line-height: 1.4; color: #E7ECF4; }
+.slabel { font-size: 24px; font-weight: 600; letter-spacing: 2px; color: #9AA7BB; }
+
+/* Slide 2: seven jobs */
+.jobs { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 20px; }
+.job { background: #FDF3E1; border: 3px solid #E8A33D; border-radius: 20px; padding: 28px 26px; display: flex; flex-direction: column; gap: 8px; }
+.job.code { background: #FFFDF8; border: 2px solid #DAD5C8; }
+.job.punch { background: #13203A; border: 3px solid #13203A; }
+.jtag { font-size: 24px; font-weight: 600; letter-spacing: 1px; color: #A35A00; }
+.job.code .jtag { color: #5B6678; }
+.job.punch .jtag { color: #F2B04A; }
+.job.punch h3 { color: #F6F4EE; }
+.jdesc { font-size: 24px; line-height: 1.35; color: #3E4A5C; }
+.job.punch .jdesc { color: #C9D3E2; }
+.rules { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+.rule { background: #FFFDF8; border: 2px solid #DAD5C8; border-radius: 16px; padding: 18px 24px; font-size: 24px; line-height: 1.35; color: #1B2536; }
+
+/* Slide 3: flow */
+.frow { display: flex; align-items: center; gap: 12px; }
+.fbox { flex: 1; align-self: stretch; background: #FDF3E1; border: 3px solid #E8A33D; border-radius: 18px; padding: 30px 26px; display: flex; flex-direction: column; gap: 4px; }
+.fbox.wide { flex: 2.08; }
+.fbox.code { background: #FFFDF8; border: 2px solid #DAD5C8; }
+.fbox.person { background: #13203A; border: 3px solid #13203A; }
+.fbox.person h3 { color: #F6F4EE; }
+.fdesc { font-size: 26px; line-height: 1.35; color: #3E4A5C; }
+.fbox.person .fdesc { color: #C9D3E2; }
+.farr { width: 28px; height: 18px; background: #A35A00; }
+.fdown { display: flex; align-items: center; gap: 14px; }
+.fdarr { width: 18px; height: 26px; background: #A35A00; }
+.fdlabel { font-size: 24px; color: #5B6678; }
+.key { display: flex; align-items: center; gap: 14px; }
+.kdot { width: 26px; height: 26px; border-radius: 6px; background: #FDF3E1; border: 3px solid #E8A33D; box-sizing: border-box; }
+.kdot.code { background: #FFFDF8; border: 2px solid #DAD5C8; }
+.kdot.person { background: #13203A; border: 3px solid #13203A; }
+.klabel { font-size: 24px; color: #3E4A5C; padding-right: 28px; }
+
+/* Tables (slides 4 and 6) */
+.t { width: 100%; font-family: 'Inter', Arial, sans-serif; font-size: 24px; color: #1B2536; border-collapse: collapse; }
+.t th, .t td { padding: 16px 20px; text-align: left; }
+.t .hdr { background: #13203A; color: #F6F4EE; }
+.t .alt { background: #EFEBE1; }
+.t .us { background: #FDF3E1; }
+.kcell { color: #A35A00; font-weight: 600; }
+.strip { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+.stripbox { background: #13203A; border-radius: 18px; padding: 20px 28px; display: flex; flex-direction: column; gap: 6px; }
+.stripbox.amber { background: #E8A33D; }
+.stk { font-size: 24px; font-weight: 600; letter-spacing: 2px; color: #F2B04A; }
+.stripbox.amber .stk { color: #13203A; }
+.stv { font-size: 24px; line-height: 1.35; color: #E7ECF4; }
+.stripbox.amber .stv { color: #13203A; }
+
+/* Slide 5: agents and tools */
+.mgrid { display: grid; grid-template-columns: 5fr 4fr 3fr 4fr; gap: 20px; }
+.panel { background: #FFFDF8; border: 2px solid #DAD5C8; border-radius: 20px; padding: 30px 30px; display: flex; flex-direction: column; gap: 10px; }
+.panel.darkp { background: #13203A; border: 2px solid #13203A; }
+.panel.lock { background: #FDF3E1; border: 3px solid #E8A33D; }
+.darkp h3 { color: #F6F4EE; }
+.ptag { font-size: 24px; font-weight: 600; letter-spacing: 2px; color: #A35A00; }
+.darkp .ptag { color: #F2B04A; }
+.list { margin: 0; padding-left: 30px; font-size: 24px; line-height: 1.35; color: #1B2536; }
+.list li { margin-top: 6px; }
+.darkp .list { color: #E7ECF4; }
+.pnote { font-size: 24px; line-height: 1.35; color: #3E4A5C; }
+
+/* Slide 6: differences */
+.dgrid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 20px; }
+.dcard { background: #FFFDF8; border: 2px solid #DAD5C8; border-radius: 20px; padding: 22px 26px; display: flex; flex-direction: column; gap: 8px; }
+.dcard.stat { background: #13203A; border: 2px solid #13203A; }
+.ddesc { font-size: 24px; line-height: 1.35; color: #3E4A5C; }
+.dcard.stat .ddesc { color: #E7ECF4; }
+
+/* Slide 7: build, prove, grow */
+.cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+.honest { background: #EFEBE1; border-radius: 16px; padding: 18px 28px; font-size: 24px; line-height: 1.35; color: #1B2536; }

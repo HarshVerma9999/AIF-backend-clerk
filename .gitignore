@@ -1,0 +1,29 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Node
+node_modules/
+
+# Secrets: never commit these
+.env
+.env.*
+
+# Obsidian: keep graph colours and settings, skip per-person layout
+vault/AI Clerk Brain/.obsidian/workspace*.json
+vault/AI Clerk Brain/.obsidian/cache
+
+# Tool output
+vault-out/
+_harness_*.html
+_deck_preview.html
+
+# Real files from partners or demo accounts stay off GitHub until a person has checked them
+2-data/private/
+2-data/raw/
