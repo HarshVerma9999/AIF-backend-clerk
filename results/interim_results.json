@@ -1,0 +1,5692 @@
+{
+  "generated_at": "2026-12-08T21:44:55",
+  "alpha": 0.001,
+  "delta": 0.05,
+  "mu": 0.05,
+  "note": "All results are on SIMULATED data, validation split. The locked test set is not scored.",
+  "data": {
+    "train": {
+      "split": "train",
+      "days": 15,
+      "first_day": "2026-09-01",
+      "last_day": "2026-09-21",
+      "true_trades": 60172,
+      "records_ours": 60104,
+      "records_theirs": 60146,
+      "breaks_by_type": {
+        "none": 57186,
+        "Price": 605,
+        "Quantity": 569,
+        "Fee": 500,
+        "Date": 472,
+        "Missing": 467,
+        "Duplicate": 373
+      },
+      "lookalikes": {
+        "clock_offset": 33338,
+        "no_ref": 17689,
+        "rounding": 6405,
+        "fee_next_day": 1120,
+        "pence_mislabel": 144
+      },
+      "brokers": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09"
+      ],
+      "files": 11,
+      "fix_messages_rejected": 0,
+      "true_pairs": 59705
+    },
+    "cal_fit": {
+      "split": "cal_fit",
+      "days": 10,
+      "first_day": "2026-09-22",
+      "last_day": "2026-10-05",
+      "true_trades": 40004,
+      "records_ours": 39950,
+      "records_theirs": 40010,
+      "breaks_by_type": {
+        "none": 38044,
+        "Price": 394,
+        "Fee": 351,
+        "Quantity": 343,
+        "Date": 320,
+        "Missing": 300,
+        "Duplicate": 252
+      },
+      "lookalikes": {
+        "clock_offset": 21880,
+        "no_ref": 11462,
+        "rounding": 4197,
+        "fee_next_day": 754,
+        "pence_mislabel": 91
+      },
+      "brokers": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09"
+      ],
+      "files": 11,
+      "fix_messages_rejected": 0,
+      "true_pairs": 39704
+    },
+    "cal_select": {
+      "split": "cal_select",
+      "days": 10,
+      "first_day": "2026-10-06",
+      "last_day": "2026-10-19",
+      "true_trades": 39916,
+      "records_ours": 39845,
+      "records_theirs": 39898,
+      "breaks_by_type": {
+        "none": 37939,
+        "Price": 387,
+        "Missing": 350,
+        "Quantity": 350,
+        "Fee": 336,
+        "Date": 293,
+        "Duplicate": 261
+      },
+      "lookalikes": {
+        "clock_offset": 22125,
+        "no_ref": 11581,
+        "rounding": 4264,
+        "fee_next_day": 754,
+        "pence_mislabel": 111
+      },
+      "brokers": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09"
+      ],
+      "files": 11,
+      "fix_messages_rejected": 0,
+      "true_pairs": 39566
+    },
+    "valid": {
+      "split": "valid",
+      "days": 10,
+      "first_day": "2026-10-20",
+      "last_day": "2026-11-02",
+      "true_trades": 40065,
+      "records_ours": 40003,
+      "records_theirs": 40030,
+      "breaks_by_type": {
+        "none": 37973,
+        "Quantity": 377,
+        "Price": 351,
+        "Fee": 345,
+        "Date": 300,
+        "Missing": 295,
+        "Account": 226,
+        "Duplicate": 198
+      },
+      "lookalikes": {
+        "clock_offset": 15135,
+        "no_ref": 13508,
+        "rounding": 5803,
+        "fee_next_day": 783,
+        "pence_mislabel": 98
+      },
+      "brokers": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11",
+        "B12"
+      ],
+      "files": 14,
+      "fix_messages_rejected": 0,
+      "true_pairs": 39770
+    },
+    "test": {
+      "split": "test",
+      "days": 10,
+      "first_day": "2026-12-14",
+      "last_day": "2026-12-29",
+      "true_trades": 39915,
+      "records_ours": 39851,
+      "records_theirs": 39874,
+      "locked": true,
+      "lock_checksums_match": true,
+      "scored": false
+    }
+  },
+  "ingest_report_valid": [
+    {
+      "file": "ours_blotter.csv",
+      "layout": "blotter CSV",
+      "rows": 40003,
+      "rejected": 0
+    },
+    {
+      "file": "B01_confirmations.fix",
+      "layout": "FIX 4.4",
+      "rows": 5641,
+      "rejected": 0
+    },
+    {
+      "file": "B02_confirmations.fix",
+      "layout": "FIX 4.4",
+      "rows": 4767,
+      "rejected": 0
+    },
+    {
+      "file": "B03_confirmations.csv",
+      "layout": "CSV_A (portal export)",
+      "rows": 4050,
+      "rejected": 0
+    },
+    {
+      "file": "B04_avis_execution.csv",
+      "layout": "CSV_B (continental)",
+      "rows": 3300,
+      "rejected": 0
+    },
+    {
+      "file": "B05_confirmations.csv",
+      "layout": "CSV_A (portal export)",
+      "rows": 3726,
+      "rejected": 0
+    },
+    {
+      "file": "B06_confirmations.fix",
+      "layout": "FIX 4.4",
+      "rows": 4378,
+      "rejected": 0
+    },
+    {
+      "file": "B07_confirmations.csv",
+      "layout": "CSV_A (portal export)",
+      "rows": 2885,
+      "rejected": 0
+    },
+    {
+      "file": "B08_avis_execution.csv",
+      "layout": "CSV_B (continental)",
+      "rows": 2679,
+      "rejected": 0
+    },
+    {
+      "file": "B09_avis_execution.csv",
+      "layout": "CSV_B (continental)",
+      "rows": 2086,
+      "rejected": 0
+    },
+    {
+      "file": "B10_confirmations.csv",
+      "layout": "CSV_A (portal export)",
+      "rows": 2612,
+      "rejected": 0
+    },
+    {
+      "file": "B11_confirmations.fix",
+      "layout": "FIX 4.4",
+      "rows": 2129,
+      "rejected": 0
+    },
+    {
+      "file": "B12_avis_execution.csv",
+      "layout": "CSV_B (continental)",
+      "rows": 1777,
+      "rejected": 0
+    }
+  ],
+  "fit": {
+    "train_pairs": 137644,
+    "train_positive_pairs": 23092,
+    "train_exact_matches": 36984,
+    "cal_fit_pairs": 88582,
+    "cal_select_pairs": 88880,
+    "cal_select_positive_pairs": 15191,
+    "seen_brokers": [
+      "B01",
+      "B02",
+      "B03",
+      "B04",
+      "B05",
+      "B06",
+      "B07",
+      "B08",
+      "B09"
+    ],
+    "thresholds": {
+      "logreg@0.01": 0.5,
+      "logreg@0.005": 0.5,
+      "logreg@0.001": 0.5,
+      "lgbm@0.01": 0.5,
+      "lgbm@0.005": 0.5,
+      "lgbm@0.001": 0.5
+    },
+    "thresholds_pair_level": {
+      "logreg@0.01": 0.5,
+      "logreg@0.005": 0.785,
+      "logreg@0.001": null,
+      "lgbm@0.01": 0.5,
+      "lgbm@0.005": 0.5,
+      "lgbm@0.001": 0.99
+    }
+  },
+  "valid": {
+    "Exact rules only": {
+      "all": {
+        "auto_matches": 22690,
+        "wrong_auto_matches": 1,
+        "wrong_share": 4.4072278536800355e-05,
+        "wrong_share_upper95": 0.00020905567060512905,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.5668248813389958,
+        "share_matched_by_exact_rules": 0.5668248813389958,
+        "share_matched_after_exact": 0.0,
+        "confirmations": 40030,
+        "share_sent_to_person": 0.4329253060204846,
+        "share_unpaired_to_break_queue": 0.0002498126405196103,
+        "true_pairs_found_automatically": 0.5705054060849887,
+        "planted_breaks_hidden_by_wrong_match": 1
+      },
+      "seen_brokers": {
+        "auto_matches": 20551,
+        "wrong_auto_matches": 1,
+        "wrong_share": 4.865943263101552e-05,
+        "wrong_share_upper95": 0.0002308127310181796,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.6132430174265935,
+        "share_matched_by_exact_rules": 0.6132430174265935,
+        "share_matched_after_exact": 0.0,
+        "confirmations": 33512,
+        "share_sent_to_person": 0.38648842205777034,
+        "share_unpaired_to_break_queue": 0.00026856051563619004,
+        "true_pairs_found_automatically": 0.617265409107293,
+        "planted_breaks_hidden_by_wrong_match": 1
+      },
+      "held_out_brokers": {
+        "auto_matches": 2139,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.001399549063615977,
+        "within_limit": false,
+        "share_of_confirmations_auto_matched": 0.3281681497391838,
+        "share_matched_by_exact_rules": 0.3281681497391838,
+        "share_matched_after_exact": 0.0,
+        "confirmations": 6518,
+        "share_sent_to_person": 0.6716784289659404,
+        "share_unpaired_to_break_queue": 0.00015342129487572875,
+        "true_pairs_found_automatically": 0.33019450447669035,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "by_stage": {
+        "exact": {
+          "matches": 22690,
+          "wrong": 1
+        }
+      },
+      "n_confirmations": 40030,
+      "n_true_pairs": 39770
+    },
+    "Exact + tolerance rules": {
+      "all": {
+        "auto_matches": 38057,
+        "wrong_auto_matches": 1,
+        "wrong_share": 2.6276374911317236e-05,
+        "wrong_share_upper95": 0.00012464543147124856,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.9507119660254809,
+        "share_matched_by_exact_rules": 0.5668248813389958,
+        "share_matched_after_exact": 0.38388708468648514,
+        "confirmations": 40030,
+        "share_sent_to_person": 0.0490382213339995,
+        "share_unpaired_to_break_queue": 0.0002498126405196103,
+        "true_pairs_found_automatically": 0.9569021875785768,
+        "planted_breaks_hidden_by_wrong_match": 1
+      },
+      "seen_brokers": {
+        "auto_matches": 31907,
+        "wrong_auto_matches": 1,
+        "wrong_share": 3.134108502836368e-05,
+        "wrong_share_upper95": 0.00014866913882839868,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.9521067080448794,
+        "share_matched_by_exact_rules": 0.6132430174265935,
+        "share_matched_after_exact": 0.338863690618286,
+        "confirmations": 33512,
+        "share_sent_to_person": 0.04762473143948436,
+        "share_unpaired_to_break_queue": 0.00026856051563619004,
+        "true_pairs_found_automatically": 0.9583683767872162,
+        "planted_breaks_hidden_by_wrong_match": 1
+      },
+      "held_out_brokers": {
+        "auto_matches": 6150,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.0004869923195169527,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.9435409634857318,
+        "share_matched_by_exact_rules": 0.3281681497391838,
+        "share_matched_after_exact": 0.6153728137465481,
+        "confirmations": 6518,
+        "share_sent_to_person": 0.05630561521939245,
+        "share_unpaired_to_break_queue": 0.00015342129487572875,
+        "true_pairs_found_automatically": 0.9493670886075949,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "by_stage": {
+        "exact": {
+          "matches": 22690,
+          "wrong": 1
+        },
+        "tolerance rule": {
+          "matches": 15367,
+          "wrong": 0
+        }
+      },
+      "n_confirmations": 40030,
+      "n_true_pairs": 39770
+    },
+    "Exact + logistic regression, stated limit": {
+      "all": {
+        "auto_matches": 34975,
+        "wrong_auto_matches": 5,
+        "wrong_share": 0.0001429592566118656,
+        "wrong_share_upper95": 0.0003005634411027743,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.873719710217337,
+        "share_matched_by_exact_rules": 0.5668248813389958,
+        "share_matched_after_exact": 0.30689482887834124,
+        "confirmations": 40030,
+        "share_sent_to_person": 0.12430676992255808,
+        "share_unpaired_to_break_queue": 0.0019735198601049213,
+        "true_pairs_found_automatically": 0.8793060095549409,
+        "planted_breaks_hidden_by_wrong_match": 5
+      },
+      "seen_brokers": {
+        "auto_matches": 32836,
+        "wrong_auto_matches": 5,
+        "wrong_share": 0.00015227189669874528,
+        "wrong_share_upper95": 0.00032014107625921056,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.9798281212699929,
+        "share_matched_by_exact_rules": 0.6132430174265935,
+        "share_matched_after_exact": 0.3665851038433994,
+        "confirmations": 33512,
+        "share_sent_to_person": 0.018262115063260923,
+        "share_unpaired_to_break_queue": 0.0019097636667462401,
+        "true_pairs_found_automatically": 0.9861528295085906,
+        "planted_breaks_hidden_by_wrong_match": 5
+      },
+      "held_out_brokers": {
+        "auto_matches": 2139,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.001399549063615977,
+        "within_limit": false,
+        "share_of_confirmations_auto_matched": 0.3281681497391838,
+        "share_matched_by_exact_rules": 0.3281681497391838,
+        "share_matched_after_exact": 0.0,
+        "confirmations": 6518,
+        "share_sent_to_person": 0.6695305308376802,
+        "share_unpaired_to_break_queue": 0.0023013194231359313,
+        "true_pairs_found_automatically": 0.33019450447669035,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "by_stage": {
+        "exact": {
+          "matches": 22690,
+          "wrong": 1
+        },
+        "logreg": {
+          "matches": 12285,
+          "wrong": 4
+        }
+      },
+      "n_confirmations": 40030,
+      "n_true_pairs": 39770
+    },
+    "Exact + LightGBM, plain 0.5 cut-off": {
+      "all": {
+        "auto_matches": 39349,
+        "wrong_auto_matches": 2,
+        "wrong_share": 5.082721288978119e-05,
+        "wrong_share_upper95": 0.00015999008792421318,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.9829877591806145,
+        "share_matched_by_exact_rules": 0.5668248813389958,
+        "share_matched_after_exact": 0.41616287784161876,
+        "confirmations": 40030,
+        "share_sent_to_person": 0.013389957531851111,
+        "share_unpaired_to_break_queue": 0.003622283287534349,
+        "true_pairs_found_automatically": 0.9893638420920292,
+        "planted_breaks_hidden_by_wrong_match": 2
+      },
+      "seen_brokers": {
+        "auto_matches": 33258,
+        "wrong_auto_matches": 2,
+        "wrong_share": 6.013590715015936e-05,
+        "wrong_share_upper95": 0.00018928940507080148,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.9924206254476009,
+        "share_matched_by_exact_rules": 0.6132430174265935,
+        "share_matched_after_exact": 0.3791776080210074,
+        "confirmations": 33512,
+        "share_sent_to_person": 0.004565528765815231,
+        "share_unpaired_to_break_queue": 0.0030138457865839102,
+        "true_pairs_found_automatically": 0.9989186591373302,
+        "planted_breaks_hidden_by_wrong_match": 2
+      },
+      "held_out_brokers": {
+        "auto_matches": 6091,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.0004917083729863381,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.9344891070880639,
+        "share_matched_by_exact_rules": 0.3281681497391838,
+        "share_matched_after_exact": 0.60632095734888,
+        "confirmations": 6518,
+        "share_sent_to_person": 0.05876035593740411,
+        "share_unpaired_to_break_queue": 0.006750536974532065,
+        "true_pairs_found_automatically": 0.9402593393022538,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "by_stage": {
+        "exact": {
+          "matches": 22690,
+          "wrong": 1
+        },
+        "lgbm 0.5": {
+          "matches": 16659,
+          "wrong": 1
+        }
+      },
+      "n_confirmations": 40030,
+      "n_true_pairs": 39770
+    },
+    "Exact + LightGBM, stated limit": {
+      "all": {
+        "auto_matches": 35206,
+        "wrong_auto_matches": 2,
+        "wrong_share": 5.6808498551383284e-05,
+        "wrong_share_upper95": 0.00017881638159167592,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.87949038221334,
+        "share_matched_by_exact_rules": 0.5668248813389958,
+        "share_matched_after_exact": 0.31266550087434425,
+        "confirmations": 40030,
+        "share_sent_to_person": 0.11688733449912565,
+        "share_unpaired_to_break_queue": 0.003622283287534349,
+        "true_pairs_found_automatically": 0.8851898415891375,
+        "planted_breaks_hidden_by_wrong_match": 2
+      },
+      "seen_brokers": {
+        "auto_matches": 33067,
+        "wrong_auto_matches": 2,
+        "wrong_share": 6.0483261257447e-05,
+        "wrong_share_upper95": 0.0001903826983216606,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.986721174504655,
+        "share_matched_by_exact_rules": 0.6132430174265935,
+        "share_matched_after_exact": 0.3734781570780616,
+        "confirmations": 33512,
+        "share_sent_to_person": 0.010264979708761042,
+        "share_unpaired_to_break_queue": 0.0030138457865839102,
+        "true_pairs_found_automatically": 0.9931815451159438,
+        "planted_breaks_hidden_by_wrong_match": 2
+      },
+      "held_out_brokers": {
+        "auto_matches": 2139,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.001399549063615977,
+        "within_limit": false,
+        "share_of_confirmations_auto_matched": 0.3281681497391838,
+        "share_matched_by_exact_rules": 0.3281681497391838,
+        "share_matched_after_exact": 0.0,
+        "confirmations": 6518,
+        "share_sent_to_person": 0.6650813132862842,
+        "share_unpaired_to_break_queue": 0.006750536974532065,
+        "true_pairs_found_automatically": 0.33019450447669035,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "by_stage": {
+        "exact": {
+          "matches": 22690,
+          "wrong": 1
+        },
+        "lgbm": {
+          "matches": 12516,
+          "wrong": 1
+        }
+      },
+      "n_confirmations": 40030,
+      "n_true_pairs": 39770
+    },
+    "Exact + LightGBM, stated limit, held-out brokers not routed": {
+      "all": {
+        "auto_matches": 39123,
+        "wrong_auto_matches": 2,
+        "wrong_share": 5.112082406768397e-05,
+        "wrong_share_upper95": 0.00016091424442456862,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.9773419935048714,
+        "share_matched_by_exact_rules": 0.5668248813389958,
+        "share_matched_after_exact": 0.4105171121658756,
+        "confirmations": 40030,
+        "share_sent_to_person": 0.019035723207594304,
+        "share_unpaired_to_break_queue": 0.003622283287534349,
+        "true_pairs_found_automatically": 0.9836811667085743,
+        "planted_breaks_hidden_by_wrong_match": 2
+      },
+      "seen_brokers": {
+        "auto_matches": 33067,
+        "wrong_auto_matches": 2,
+        "wrong_share": 6.0483261257447e-05,
+        "wrong_share_upper95": 0.0001903826983216606,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.986721174504655,
+        "share_matched_by_exact_rules": 0.6132430174265935,
+        "share_matched_after_exact": 0.3734781570780616,
+        "confirmations": 33512,
+        "share_sent_to_person": 0.010264979708761042,
+        "share_unpaired_to_break_queue": 0.0030138457865839102,
+        "true_pairs_found_automatically": 0.9931815451159438,
+        "planted_breaks_hidden_by_wrong_match": 2
+      },
+      "held_out_brokers": {
+        "auto_matches": 6056,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.0004945494457749824,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.9291193617674133,
+        "share_matched_by_exact_rules": 0.3281681497391838,
+        "share_matched_after_exact": 0.6009512120282295,
+        "confirmations": 6518,
+        "share_sent_to_person": 0.06413010125805461,
+        "share_unpaired_to_break_queue": 0.006750536974532065,
+        "true_pairs_found_automatically": 0.9348564371719666,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "by_stage": {
+        "exact": {
+          "matches": 22690,
+          "wrong": 1
+        },
+        "lgbm": {
+          "matches": 16433,
+          "wrong": 1
+        }
+      },
+      "n_confirmations": 40030,
+      "n_true_pairs": 39770
+    },
+    "Exact + LightGBM, limit certified on all pairs (first version)": {
+      "all": {
+        "auto_matches": 32752,
+        "wrong_auto_matches": 1,
+        "wrong_share": 3.053248656570591e-05,
+        "wrong_share_upper95": 0.00014483370153415238,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.8181863602298276,
+        "share_matched_by_exact_rules": 0.5668248813389958,
+        "share_matched_after_exact": 0.2513614788908319,
+        "confirmations": 40030,
+        "share_sent_to_person": 0.178191356482638,
+        "share_unpaired_to_break_queue": 0.003622283287534349,
+        "true_pairs_found_automatically": 0.8235101835554438,
+        "planted_breaks_hidden_by_wrong_match": 1
+      },
+      "seen_brokers": {
+        "auto_matches": 30613,
+        "wrong_auto_matches": 1,
+        "wrong_share": 3.2665860908764253e-05,
+        "wrong_share_upper95": 0.00015495294316529684,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.9134936739078539,
+        "share_matched_by_exact_rules": 0.6132430174265935,
+        "share_matched_after_exact": 0.3002506564812604,
+        "confirmations": 33512,
+        "share_sent_to_person": 0.08349248030556218,
+        "share_unpaired_to_break_queue": 0.0030138457865839102,
+        "true_pairs_found_automatically": 0.9195001802234771,
+        "planted_breaks_hidden_by_wrong_match": 1
+      },
+      "held_out_brokers": {
+        "auto_matches": 2139,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.001399549063615977,
+        "within_limit": false,
+        "share_of_confirmations_auto_matched": 0.3281681497391838,
+        "share_matched_by_exact_rules": 0.3281681497391838,
+        "share_matched_after_exact": 0.0,
+        "confirmations": 6518,
+        "share_sent_to_person": 0.6650813132862842,
+        "share_unpaired_to_break_queue": 0.006750536974532065,
+        "true_pairs_found_automatically": 0.33019450447669035,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "by_stage": {
+        "exact": {
+          "matches": 22690,
+          "wrong": 1
+        },
+        "lgbm": {
+          "matches": 10062,
+          "wrong": 0
+        }
+      },
+      "n_confirmations": 40030,
+      "n_true_pairs": 39770
+    },
+    "LightGBM limit alpha=0.01": {
+      "all": {
+        "auto_matches": 35206,
+        "wrong_auto_matches": 2,
+        "wrong_share": 5.6808498551383284e-05,
+        "wrong_share_upper95": 0.00017881638159167592,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.87949038221334,
+        "share_matched_by_exact_rules": 0.5668248813389958,
+        "share_matched_after_exact": 0.31266550087434425,
+        "confirmations": 40030,
+        "share_sent_to_person": 0.11688733449912565,
+        "share_unpaired_to_break_queue": 0.003622283287534349,
+        "true_pairs_found_automatically": 0.8851898415891375,
+        "planted_breaks_hidden_by_wrong_match": 2
+      },
+      "seen_brokers": {
+        "auto_matches": 33067,
+        "wrong_auto_matches": 2,
+        "wrong_share": 6.0483261257447e-05,
+        "wrong_share_upper95": 0.0001903826983216606,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.986721174504655,
+        "share_matched_by_exact_rules": 0.6132430174265935,
+        "share_matched_after_exact": 0.3734781570780616,
+        "confirmations": 33512,
+        "share_sent_to_person": 0.010264979708761042,
+        "share_unpaired_to_break_queue": 0.0030138457865839102,
+        "true_pairs_found_automatically": 0.9931815451159438,
+        "planted_breaks_hidden_by_wrong_match": 2
+      },
+      "held_out_brokers": {
+        "auto_matches": 2139,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.001399549063615977,
+        "within_limit": false,
+        "share_of_confirmations_auto_matched": 0.3281681497391838,
+        "share_matched_by_exact_rules": 0.3281681497391838,
+        "share_matched_after_exact": 0.0,
+        "confirmations": 6518,
+        "share_sent_to_person": 0.6650813132862842,
+        "share_unpaired_to_break_queue": 0.006750536974532065,
+        "true_pairs_found_automatically": 0.33019450447669035,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "by_stage": {
+        "exact": {
+          "matches": 22690,
+          "wrong": 1
+        },
+        "lgbm": {
+          "matches": 12516,
+          "wrong": 1
+        }
+      },
+      "n_confirmations": 40030,
+      "n_true_pairs": 39770
+    },
+    "LightGBM limit alpha=0.005": {
+      "all": {
+        "auto_matches": 35206,
+        "wrong_auto_matches": 2,
+        "wrong_share": 5.6808498551383284e-05,
+        "wrong_share_upper95": 0.00017881638159167592,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.87949038221334,
+        "share_matched_by_exact_rules": 0.5668248813389958,
+        "share_matched_after_exact": 0.31266550087434425,
+        "confirmations": 40030,
+        "share_sent_to_person": 0.11688733449912565,
+        "share_unpaired_to_break_queue": 0.003622283287534349,
+        "true_pairs_found_automatically": 0.8851898415891375,
+        "planted_breaks_hidden_by_wrong_match": 2
+      },
+      "seen_brokers": {
+        "auto_matches": 33067,
+        "wrong_auto_matches": 2,
+        "wrong_share": 6.0483261257447e-05,
+        "wrong_share_upper95": 0.0001903826983216606,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.986721174504655,
+        "share_matched_by_exact_rules": 0.6132430174265935,
+        "share_matched_after_exact": 0.3734781570780616,
+        "confirmations": 33512,
+        "share_sent_to_person": 0.010264979708761042,
+        "share_unpaired_to_break_queue": 0.0030138457865839102,
+        "true_pairs_found_automatically": 0.9931815451159438,
+        "planted_breaks_hidden_by_wrong_match": 2
+      },
+      "held_out_brokers": {
+        "auto_matches": 2139,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.001399549063615977,
+        "within_limit": false,
+        "share_of_confirmations_auto_matched": 0.3281681497391838,
+        "share_matched_by_exact_rules": 0.3281681497391838,
+        "share_matched_after_exact": 0.0,
+        "confirmations": 6518,
+        "share_sent_to_person": 0.6650813132862842,
+        "share_unpaired_to_break_queue": 0.006750536974532065,
+        "true_pairs_found_automatically": 0.33019450447669035,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "by_stage": {
+        "exact": {
+          "matches": 22690,
+          "wrong": 1
+        },
+        "lgbm": {
+          "matches": 12516,
+          "wrong": 1
+        }
+      },
+      "n_confirmations": 40030,
+      "n_true_pairs": 39770
+    },
+    "LightGBM limit alpha=0.001": {
+      "all": {
+        "auto_matches": 35206,
+        "wrong_auto_matches": 2,
+        "wrong_share": 5.6808498551383284e-05,
+        "wrong_share_upper95": 0.00017881638159167592,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.87949038221334,
+        "share_matched_by_exact_rules": 0.5668248813389958,
+        "share_matched_after_exact": 0.31266550087434425,
+        "confirmations": 40030,
+        "share_sent_to_person": 0.11688733449912565,
+        "share_unpaired_to_break_queue": 0.003622283287534349,
+        "true_pairs_found_automatically": 0.8851898415891375,
+        "planted_breaks_hidden_by_wrong_match": 2
+      },
+      "seen_brokers": {
+        "auto_matches": 33067,
+        "wrong_auto_matches": 2,
+        "wrong_share": 6.0483261257447e-05,
+        "wrong_share_upper95": 0.0001903826983216606,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.986721174504655,
+        "share_matched_by_exact_rules": 0.6132430174265935,
+        "share_matched_after_exact": 0.3734781570780616,
+        "confirmations": 33512,
+        "share_sent_to_person": 0.010264979708761042,
+        "share_unpaired_to_break_queue": 0.0030138457865839102,
+        "true_pairs_found_automatically": 0.9931815451159438,
+        "planted_breaks_hidden_by_wrong_match": 2
+      },
+      "held_out_brokers": {
+        "auto_matches": 2139,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.001399549063615977,
+        "within_limit": false,
+        "share_of_confirmations_auto_matched": 0.3281681497391838,
+        "share_matched_by_exact_rules": 0.3281681497391838,
+        "share_matched_after_exact": 0.0,
+        "confirmations": 6518,
+        "share_sent_to_person": 0.6650813132862842,
+        "share_unpaired_to_break_queue": 0.006750536974532065,
+        "true_pairs_found_automatically": 0.33019450447669035,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "by_stage": {
+        "exact": {
+          "matches": 22690,
+          "wrong": 1
+        },
+        "lgbm": {
+          "matches": 12516,
+          "wrong": 1
+        }
+      },
+      "n_confirmations": 40030,
+      "n_true_pairs": 39770
+    }
+  },
+  "held_out_brokers": [
+    "B10",
+    "B11",
+    "B12"
+  ],
+  "seeds": {
+    "valid_s1": {
+      "seed": 911,
+      "Exact rules only": {
+        "auto_matches": 11407,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.00026258779126656404,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.563141785150079,
+        "share_matched_by_exact_rules": 0.563141785150079,
+        "share_matched_after_exact": 0.0,
+        "confirmations": 20256,
+        "share_sent_to_person": 0.4364632701421801,
+        "share_unpaired_to_break_queue": 0.00039494470774091627,
+        "true_pairs_found_automatically": 0.5667792904700387,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "Exact + tolerance rules": {
+        "auto_matches": 19210,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.0001559343414218484,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.9483609794628752,
+        "share_matched_by_exact_rules": 0.563141785150079,
+        "share_matched_after_exact": 0.3852191943127962,
+        "confirmations": 20256,
+        "share_sent_to_person": 0.05124407582938389,
+        "share_unpaired_to_break_queue": 0.00039494470774091627,
+        "true_pairs_found_automatically": 0.9544867335784557,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "Exact + logistic regression, stated limit": {
+        "auto_matches": 17783,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.000168446266463001,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.8779127172195893,
+        "share_matched_by_exact_rules": 0.563141785150079,
+        "share_matched_after_exact": 0.3147709320695103,
+        "confirmations": 20256,
+        "share_sent_to_person": 0.1202112954186414,
+        "share_unpaired_to_break_queue": 0.0018759873617693523,
+        "true_pairs_found_automatically": 0.8835834244261155,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "Exact + LightGBM, plain 0.5 cut-off": {
+        "auto_matches": 19818,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.00015115076517495924,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.9783767772511849,
+        "share_matched_by_exact_rules": 0.563141785150079,
+        "share_matched_after_exact": 0.41523499210110587,
+        "confirmations": 20256,
+        "share_sent_to_person": 0.017476303317535545,
+        "share_unpaired_to_break_queue": 0.004146919431279621,
+        "true_pairs_found_automatically": 0.9846964126006161,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "Exact + LightGBM, stated limit": {
+        "auto_matches": 17908,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.0001672705895475057,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.884083728278041,
+        "share_matched_by_exact_rules": 0.563141785150079,
+        "share_matched_after_exact": 0.3209419431279621,
+        "confirmations": 20256,
+        "share_sent_to_person": 0.1117693522906793,
+        "share_unpaired_to_break_queue": 0.004146919431279621,
+        "true_pairs_found_automatically": 0.8897942959356057,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "Exact + LightGBM, stated limit, held-out brokers not routed": {
+        "auto_matches": 19708,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.00015199434750355644,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.9729462875197472,
+        "share_matched_by_exact_rules": 0.563141785150079,
+        "share_matched_after_exact": 0.40980450236966826,
+        "confirmations": 20256,
+        "share_sent_to_person": 0.022906793048973143,
+        "share_unpaired_to_break_queue": 0.004146919431279621,
+        "true_pairs_found_automatically": 0.9792308456722647,
+        "planted_breaks_hidden_by_wrong_match": 0
+      }
+    },
+    "valid_s2": {
+      "seed": 922,
+      "Exact rules only": {
+        "auto_matches": 11061,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.00027080070807647524,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.563991433816031,
+        "share_matched_by_exact_rules": 0.563991433816031,
+        "share_matched_after_exact": 0.0,
+        "confirmations": 19612,
+        "share_sent_to_person": 0.4357536202325107,
+        "share_unpaired_to_break_queue": 0.00025494595145829086,
+        "true_pairs_found_automatically": 0.5678422916987526,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "Exact + tolerance rules": {
+        "auto_matches": 18673,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.00016041835708800487,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.952121150316133,
+        "share_matched_by_exact_rules": 0.563991433816031,
+        "share_matched_after_exact": 0.388129716500102,
+        "confirmations": 19612,
+        "share_sent_to_person": 0.047623903732408726,
+        "share_unpaired_to_break_queue": 0.00025494595145829086,
+        "true_pairs_found_automatically": 0.9586221058575902,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "Exact + logistic regression, stated limit": {
+        "auto_matches": 17220,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.00017395306083623475,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.8780338568223537,
+        "share_matched_by_exact_rules": 0.563991433816031,
+        "share_matched_after_exact": 0.3140424230063227,
+        "confirmations": 19612,
+        "share_sent_to_person": 0.12058943503977157,
+        "share_unpaired_to_break_queue": 0.0013767081378747706,
+        "true_pairs_found_automatically": 0.8840289542584322,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "Exact + LightGBM, plain 0.5 cut-off": {
+        "auto_matches": 19200,
+        "wrong_auto_matches": 3,
+        "wrong_share": 0.00015625,
+        "wrong_share_upper95": 0.0004037862877828968,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.9789924535998369,
+        "share_matched_by_exact_rules": 0.563991433816031,
+        "share_matched_after_exact": 0.4150010197838058,
+        "confirmations": 19612,
+        "share_sent_to_person": 0.017438303079747093,
+        "share_unpaired_to_break_queue": 0.003569243320416072,
+        "true_pairs_found_automatically": 0.9855228707839212,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "Exact + LightGBM, stated limit": {
+        "auto_matches": 17311,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.00017303870817728976,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.8826738731388946,
+        "share_matched_by_exact_rules": 0.563991433816031,
+        "share_matched_after_exact": 0.31868243932286355,
+        "confirmations": 19612,
+        "share_sent_to_person": 0.11375688354068937,
+        "share_unpaired_to_break_queue": 0.003569243320416072,
+        "true_pairs_found_automatically": 0.8887006519841881,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "Exact + LightGBM, stated limit, held-out brokers not routed": {
+        "auto_matches": 19075,
+        "wrong_auto_matches": 1,
+        "wrong_share": 5.242463958060288e-05,
+        "wrong_share_upper95": 0.0002486709831147256,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.9726188048133796,
+        "share_matched_by_exact_rules": 0.563991433816031,
+        "share_matched_after_exact": 0.4086273709973486,
+        "confirmations": 19612,
+        "share_sent_to_person": 0.023811951866204363,
+        "share_unpaired_to_break_queue": 0.003569243320416072,
+        "true_pairs_found_automatically": 0.9792083782535038,
+        "planted_breaks_hidden_by_wrong_match": 0
+      }
+    },
+    "valid_s3": {
+      "seed": 933,
+      "Exact rules only": {
+        "auto_matches": 11406,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.0002626108101433878,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.571156735102654,
+        "share_matched_by_exact_rules": 0.571156735102654,
+        "share_matched_after_exact": 0.0,
+        "confirmations": 19970,
+        "share_sent_to_person": 0.42834251377065596,
+        "share_unpaired_to_break_queue": 0.000500751126690035,
+        "true_pairs_found_automatically": 0.5748122763695006,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "Exact + tolerance rules": {
+        "auto_matches": 19021,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.00015748364323357094,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.9524787180771157,
+        "share_matched_by_exact_rules": 0.571156735102654,
+        "share_matched_after_exact": 0.3813219829744617,
+        "confirmations": 19970,
+        "share_sent_to_person": 0.04702053079619429,
+        "share_unpaired_to_break_queue": 0.000500751126690035,
+        "true_pairs_found_automatically": 0.9585748122763695,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "Exact + logistic regression, stated limit": {
+        "auto_matches": 17394,
+        "wrong_auto_matches": 1,
+        "wrong_share": 5.749108888122341e-05,
+        "wrong_share_upper95": 0.00027270058738759436,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.871006509764647,
+        "share_matched_by_exact_rules": 0.571156735102654,
+        "share_matched_after_exact": 0.299849774661993,
+        "confirmations": 19970,
+        "share_sent_to_person": 0.12684026039058588,
+        "share_unpaired_to_break_queue": 0.0021532298447671508,
+        "true_pairs_found_automatically": 0.8765307665171597,
+        "planted_breaks_hidden_by_wrong_match": 1
+      },
+      "Exact + LightGBM, plain 0.5 cut-off": {
+        "auto_matches": 19499,
+        "wrong_auto_matches": 2,
+        "wrong_share": 0.00010256936253141187,
+        "wrong_share_upper95": 0.0003228422047102173,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.9764146219328993,
+        "share_matched_by_exact_rules": 0.571156735102654,
+        "share_matched_after_exact": 0.4052578868302454,
+        "confirmations": 19970,
+        "share_sent_to_person": 0.01842764146219329,
+        "share_unpaired_to_break_queue": 0.005157736604907361,
+        "true_pairs_found_automatically": 0.9825631204958928,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "Exact + LightGBM, stated limit": {
+        "auto_matches": 17493,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.00017123853963432818,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.8759639459188783,
+        "share_matched_by_exact_rules": 0.571156735102654,
+        "share_matched_after_exact": 0.30480721081622436,
+        "confirmations": 19970,
+        "share_sent_to_person": 0.11887831747621432,
+        "share_unpaired_to_break_queue": 0.005157736604907361,
+        "true_pairs_found_automatically": 0.8815703270674797,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "Exact + LightGBM, stated limit, held-out brokers not routed": {
+        "auto_matches": 19403,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.00015438339545139007,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.971607411116675,
+        "share_matched_by_exact_rules": 0.571156735102654,
+        "share_matched_after_exact": 0.400450676014021,
+        "confirmations": 19970,
+        "share_sent_to_person": 0.023234852278417626,
+        "share_unpaired_to_break_queue": 0.005157736604907361,
+        "true_pairs_found_automatically": 0.9778259335785919,
+        "planted_breaks_hidden_by_wrong_match": 0
+      }
+    },
+    "valid_s4": {
+      "seed": 944,
+      "Exact rules only": {
+        "auto_matches": 11299,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.0002650973692924234,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.5628393524283936,
+        "share_matched_by_exact_rules": 0.5628393524283936,
+        "share_matched_after_exact": 0.0,
+        "confirmations": 20075,
+        "share_sent_to_person": 0.43696139476961393,
+        "share_unpaired_to_break_queue": 0.00019925280199252802,
+        "true_pairs_found_automatically": 0.5654589130217196,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "Exact + tolerance rules": {
+        "auto_matches": 19168,
+        "wrong_auto_matches": 1,
+        "wrong_share": 5.217028380634391e-05,
+        "wrong_share_upper95": 0.00024746459001434703,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.9548194271481942,
+        "share_matched_by_exact_rules": 0.5628393524283936,
+        "share_matched_after_exact": 0.39198007471980073,
+        "confirmations": 20075,
+        "share_sent_to_person": 0.0449813200498132,
+        "share_unpaired_to_break_queue": 0.00019925280199252802,
+        "true_pairs_found_automatically": 0.9592132919627665,
+        "planted_breaks_hidden_by_wrong_match": 1
+      },
+      "Exact + logistic regression, stated limit": {
+        "auto_matches": 17610,
+        "wrong_auto_matches": 3,
+        "wrong_share": 0.00017035775127768313,
+        "wrong_share_upper95": 0.000440239072678239,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.8772104607721046,
+        "share_matched_by_exact_rules": 0.5628393524283936,
+        "share_matched_after_exact": 0.31437110834371107,
+        "confirmations": 20075,
+        "share_sent_to_person": 0.12184308841843089,
+        "share_unpaired_to_break_queue": 0.0009464508094645081,
+        "true_pairs_found_automatically": 0.8811430287258533,
+        "planted_breaks_hidden_by_wrong_match": 3
+      },
+      "Exact + LightGBM, plain 0.5 cut-off": {
+        "auto_matches": 19633,
+        "wrong_auto_matches": 1,
+        "wrong_share": 5.093465084296847e-05,
+        "wrong_share_upper95": 0.0002416040458857824,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.9779825653798256,
+        "share_matched_by_exact_rules": 0.5628393524283936,
+        "share_matched_after_exact": 0.41514321295143214,
+        "confirmations": 20075,
+        "share_sent_to_person": 0.018829389788293897,
+        "share_unpaired_to_break_queue": 0.0031880448318804483,
+        "true_pairs_found_automatically": 0.982484235812231,
+        "planted_breaks_hidden_by_wrong_match": 1
+      },
+      "Exact + LightGBM, stated limit": {
+        "auto_matches": 17693,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.00016930303923067775,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.8813449564134496,
+        "share_matched_by_exact_rules": 0.5628393524283936,
+        "share_matched_after_exact": 0.31850560398505606,
+        "confirmations": 20075,
+        "share_sent_to_person": 0.11546699875467,
+        "share_unpaired_to_break_queue": 0.0031880448318804483,
+        "true_pairs_found_automatically": 0.8854469022119907,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "Exact + LightGBM, stated limit, held-out brokers not routed": {
+        "auto_matches": 19536,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.00015333244247598985,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.9731506849315068,
+        "share_matched_by_exact_rules": 0.5628393524283936,
+        "share_matched_after_exact": 0.4103113325031133,
+        "confirmations": 20075,
+        "share_sent_to_person": 0.023661270236612703,
+        "share_unpaired_to_break_queue": 0.0031880448318804483,
+        "true_pairs_found_automatically": 0.9776799119207287,
+        "planted_breaks_hidden_by_wrong_match": 0
+      }
+    },
+    "valid_s5": {
+      "seed": 955,
+      "Exact rules only": {
+        "auto_matches": 11493,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.0002606231513096688,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.5740759240759241,
+        "share_matched_by_exact_rules": 0.5740759240759241,
+        "share_matched_after_exact": 0.0,
+        "confirmations": 20020,
+        "share_sent_to_person": 0.42547452547452547,
+        "share_unpaired_to_break_queue": 0.00044955044955044955,
+        "true_pairs_found_automatically": 0.577363608962122,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "Exact + tolerance rules": {
+        "auto_matches": 19091,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.0001569062512622155,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.9535964035964036,
+        "share_matched_by_exact_rules": 0.5740759240759241,
+        "share_matched_after_exact": 0.3795204795204795,
+        "confirmations": 20020,
+        "share_sent_to_person": 0.04595404595404595,
+        "share_unpaired_to_break_queue": 0.00044955044955044955,
+        "true_pairs_found_automatically": 0.9590575705817341,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "Exact + logistic regression, stated limit": {
+        "auto_matches": 17595,
+        "wrong_auto_matches": 3,
+        "wrong_share": 0.00017050298380221653,
+        "wrong_share_upper95": 0.00044061433235520085,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.8788711288711288,
+        "share_matched_by_exact_rules": 0.5740759240759241,
+        "share_matched_after_exact": 0.3047952047952048,
+        "confirmations": 20020,
+        "share_sent_to_person": 0.11938061938061938,
+        "share_unpaired_to_break_queue": 0.0017482517482517483,
+        "true_pairs_found_automatically": 0.8837536421179544,
+        "planted_breaks_hidden_by_wrong_match": 3
+      },
+      "Exact + LightGBM, plain 0.5 cut-off": {
+        "auto_matches": 19591,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.00015290200811479262,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.9785714285714285,
+        "share_matched_by_exact_rules": 0.5740759240759241,
+        "share_matched_after_exact": 0.4044955044955045,
+        "confirmations": 20020,
+        "share_sent_to_person": 0.017582417582417582,
+        "share_unpaired_to_break_queue": 0.0038461538461538464,
+        "true_pairs_found_automatically": 0.9841756254395659,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "Exact + LightGBM, stated limit": {
+        "auto_matches": 17717,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.00016907371544979858,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.884965034965035,
+        "share_matched_by_exact_rules": 0.5740759240759241,
+        "share_matched_after_exact": 0.31088911088911086,
+        "confirmations": 20020,
+        "share_sent_to_person": 0.11118881118881119,
+        "share_unpaired_to_break_queue": 0.0038461538461538464,
+        "true_pairs_found_automatically": 0.8900331558324124,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "Exact + LightGBM, stated limit, held-out brokers not routed": {
+        "auto_matches": 19498,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.0001536312518520664,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.9739260739260739,
+        "share_matched_by_exact_rules": 0.5740759240759241,
+        "share_matched_after_exact": 0.3998501498501498,
+        "confirmations": 20020,
+        "share_sent_to_person": 0.022227772227772228,
+        "share_unpaired_to_break_queue": 0.0038461538461538464,
+        "true_pairs_found_automatically": 0.9795036672360092,
+        "planted_breaks_hidden_by_wrong_match": 0
+      }
+    }
+  },
+  "seeds_pooled": {
+    "Exact rules only": {
+      "auto_matches": 56666,
+      "wrong": 0,
+      "upper95": 5.28650882015821e-05,
+      "mean_share_auto": 0.5670410461146164,
+      "mean_share_person": 0.4325990648778973
+    },
+    "Exact + tolerance rules": {
+      "auto_matches": 95163,
+      "wrong": 1,
+      "upper95": 4.9848903500388106e-05,
+      "mean_share_auto": 0.9522753357201443,
+      "mean_share_person": 0.04736477527236921
+    },
+    "Exact + logistic regression, stated limit": {
+      "auto_matches": 87602,
+      "wrong": 7,
+      "upper95": 0.0001500839298449813,
+      "mean_share_auto": 0.8766069346899646,
+      "mean_share_person": 0.12177293972960981
+    },
+    "Exact + LightGBM, plain 0.5 cut-off": {
+      "auto_matches": 97741,
+      "wrong": 6,
+      "upper95": 0.00012115736200222968,
+      "mean_share_auto": 0.978067569347035,
+      "mean_share_person": 0.01795081104603748
+    },
+    "Exact + LightGBM, stated limit": {
+      "auto_matches": 88122,
+      "wrong": 0,
+      "upper95": 3.399470454311887e-05,
+      "mean_share_auto": 0.8818063077428597,
+      "mean_share_person": 0.11421207265021283
+    },
+    "Exact + LightGBM, stated limit, held-out brokers not routed": {
+      "auto_matches": 97220,
+      "wrong": 1,
+      "upper95": 4.879421084294872e-05,
+      "mean_share_auto": 0.9728498524614764,
+      "mean_share_person": 0.02316852793159601
+    }
+  },
+  "seeds_pooled_by_group": {
+    "Exact rules only": {
+      "seen_brokers": {
+        "auto_matches": 51316,
+        "wrong": 0,
+        "upper95": 5.8376429040201497e-05,
+        "confirmations": 83825,
+        "mean_share_auto": 0.612195523251972,
+        "mean_share_person": 0.3873872739922443
+      },
+      "held_out_brokers": {
+        "auto_matches": 5350,
+        "wrong": 0,
+        "upper95": 0.0005597932149534853,
+        "confirmations": 16108,
+        "mean_share_auto": 0.3320626024942138,
+        "mean_share_person": 0.6678752277824415
+      }
+    },
+    "Exact + tolerance rules": {
+      "seen_brokers": {
+        "auto_matches": 80005,
+        "wrong": 1,
+        "upper95": 5.929321322868549e-05,
+        "confirmations": 83825,
+        "mean_share_auto": 0.9544437302668041,
+        "mean_share_person": 0.045139066977412455
+      },
+      "held_out_brokers": {
+        "auto_matches": 15158,
+        "wrong": 0,
+        "upper95": 0.00019761421455099279,
+        "confirmations": 16108,
+        "mean_share_auto": 0.9409188436381347,
+        "mean_share_person": 0.05901898663852043
+      }
+    },
+    "Exact + logistic regression, stated limit": {
+      "seen_brokers": {
+        "auto_matches": 82252,
+        "wrong": 7,
+        "upper95": 0.00015984562578954178,
+        "confirmations": 83825,
+        "mean_share_auto": 0.9812395183416301,
+        "mean_share_person": 0.017067433403698228
+      },
+      "held_out_brokers": {
+        "auto_matches": 5350,
+        "wrong": 0,
+        "upper95": 0.0005597932149534853,
+        "confirmations": 16108,
+        "mean_share_auto": 0.3320626024942138,
+        "mean_share_person": 0.6666940056165551
+      }
+    },
+    "Exact + LightGBM, plain 0.5 cut-off": {
+      "seen_brokers": {
+        "auto_matches": 83200,
+        "wrong": 3,
+        "upper95": 9.319032484020982e-05,
+        "confirmations": 83825,
+        "mean_share_auto": 0.9925429763970973,
+        "mean_share_person": 0.004343851737091802
+      },
+      "held_out_brokers": {
+        "auto_matches": 14541,
+        "wrong": 3,
+        "upper95": 0.0005331400330365192,
+        "confirmations": 16108,
+        "mean_share_auto": 0.9028108508707655,
+        "mean_share_person": 0.0887128608012034
+      }
+    },
+    "Exact + LightGBM, stated limit": {
+      "seen_brokers": {
+        "auto_matches": 82772,
+        "wrong": 0,
+        "upper95": 3.619192556138867e-05,
+        "confirmations": 83825,
+        "mean_share_auto": 0.9874346735546174,
+        "mean_share_person": 0.009452154579571572
+      },
+      "held_out_brokers": {
+        "auto_matches": 5350,
+        "wrong": 0,
+        "upper95": 0.0005597932149534853,
+        "confirmations": 16108,
+        "mean_share_auto": 0.3320626024942138,
+        "mean_share_person": 0.6594611091777551
+      }
+    },
+    "Exact + LightGBM, stated limit, held-out brokers not routed": {
+      "seen_brokers": {
+        "auto_matches": 82772,
+        "wrong": 0,
+        "upper95": 3.619192556138867e-05,
+        "confirmations": 83825,
+        "mean_share_auto": 0.9874346735546174,
+        "mean_share_person": 0.009452154579571572
+      },
+      "held_out_brokers": {
+        "auto_matches": 14448,
+        "wrong": 1,
+        "upper95": 0.0003282980295844289,
+        "confirmations": 16108,
+        "mean_share_auto": 0.8970159351568435,
+        "mean_share_person": 0.09450777651512546
+      }
+    }
+  },
+  "seeds_by_group": {
+    "valid_s1": {
+      "Exact rules only": {
+        "seen_brokers": {
+          "auto_matches": 10421,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.00028742939470007266,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.6077802402892803,
+          "share_matched_by_exact_rules": 0.6077802402892803,
+          "share_matched_after_exact": 0.0,
+          "confirmations": 17146,
+          "share_sent_to_person": 0.3917531785839263,
+          "share_unpaired_to_break_queue": 0.00046658112679342123,
+          "true_pairs_found_automatically": 0.6118123642341338,
+          "planted_breaks_hidden_by_wrong_match": 0
+        },
+        "held_out_brokers": {
+          "auto_matches": 986,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.003033657160481918,
+          "within_limit": false,
+          "share_of_confirmations_auto_matched": 0.3170418006430868,
+          "share_matched_by_exact_rules": 0.3170418006430868,
+          "share_matched_after_exact": 0.0,
+          "confirmations": 3110,
+          "share_sent_to_person": 0.6829581993569132,
+          "share_unpaired_to_break_queue": 0.0,
+          "true_pairs_found_automatically": 0.31878435176204334,
+          "planted_breaks_hidden_by_wrong_match": 0
+        }
+      },
+      "Exact + tolerance rules": {
+        "seen_brokers": {
+          "auto_matches": 16301,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.00018375909567490563,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.9507173684824449,
+          "share_matched_by_exact_rules": 0.6077802402892803,
+          "share_matched_after_exact": 0.3429371281931646,
+          "confirmations": 17146,
+          "share_sent_to_person": 0.048816050390761694,
+          "share_unpaired_to_break_queue": 0.00046658112679342123,
+          "true_pairs_found_automatically": 0.9570245993072272,
+          "planted_breaks_hidden_by_wrong_match": 0
+        },
+        "held_out_brokers": {
+          "auto_matches": 2909,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.0010292850731115583,
+          "within_limit": false,
+          "share_of_confirmations_auto_matched": 0.9353697749196141,
+          "share_matched_by_exact_rules": 0.3170418006430868,
+          "share_matched_after_exact": 0.6183279742765273,
+          "confirmations": 3110,
+          "share_sent_to_person": 0.06463022508038585,
+          "share_unpaired_to_break_queue": 0.0,
+          "true_pairs_found_automatically": 0.9405108309085031,
+          "planted_breaks_hidden_by_wrong_match": 0
+        }
+      },
+      "Exact + logistic regression, stated limit": {
+        "seen_brokers": {
+          "auto_matches": 16797,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.00017833334203368499,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.979645398343637,
+          "share_matched_by_exact_rules": 0.6077802402892803,
+          "share_matched_after_exact": 0.3718651580543567,
+          "confirmations": 17146,
+          "share_sent_to_person": 0.01837163186749096,
+          "share_unpaired_to_break_queue": 0.00198296978887204,
+          "true_pairs_found_automatically": 0.9861445429460459,
+          "planted_breaks_hidden_by_wrong_match": 0
+        },
+        "held_out_brokers": {
+          "auto_matches": 986,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.003033657160481918,
+          "within_limit": false,
+          "share_of_confirmations_auto_matched": 0.3170418006430868,
+          "share_matched_by_exact_rules": 0.3170418006430868,
+          "share_matched_after_exact": 0.0,
+          "confirmations": 3110,
+          "share_sent_to_person": 0.6816720257234726,
+          "share_unpaired_to_break_queue": 0.0012861736334405145,
+          "true_pairs_found_automatically": 0.31878435176204334,
+          "planted_breaks_hidden_by_wrong_match": 0
+        }
+      },
+      "Exact + LightGBM, plain 0.5 cut-off": {
+        "seen_brokers": {
+          "auto_matches": 17012,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.00017607973912148563,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.9921847661262102,
+          "share_matched_by_exact_rules": 0.6077802402892803,
+          "share_matched_after_exact": 0.3844045258369299,
+          "confirmations": 17146,
+          "share_sent_to_person": 0.004432520704537502,
+          "share_unpaired_to_break_queue": 0.003382713169252304,
+          "true_pairs_found_automatically": 0.9987670991604533,
+          "planted_breaks_hidden_by_wrong_match": 0
+        },
+        "held_out_brokers": {
+          "auto_matches": 2806,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.0010670469336035934,
+          "within_limit": false,
+          "share_of_confirmations_auto_matched": 0.9022508038585209,
+          "share_matched_by_exact_rules": 0.3170418006430868,
+          "share_matched_after_exact": 0.5852090032154341,
+          "confirmations": 3110,
+          "share_sent_to_person": 0.08938906752411575,
+          "share_unpaired_to_break_queue": 0.008360128617363344,
+          "true_pairs_found_automatically": 0.9072098286453282,
+          "planted_breaks_hidden_by_wrong_match": 0
+        }
+      },
+      "Exact + LightGBM, stated limit": {
+        "seen_brokers": {
+          "auto_matches": 16922,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.00017701613989180688,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.9869357284497842,
+          "share_matched_by_exact_rules": 0.6077802402892803,
+          "share_matched_after_exact": 0.37915548816050393,
+          "confirmations": 17146,
+          "share_sent_to_person": 0.00968155838096349,
+          "share_unpaired_to_break_queue": 0.003382713169252304,
+          "true_pairs_found_automatically": 0.9934832384195386,
+          "planted_breaks_hidden_by_wrong_match": 0
+        },
+        "held_out_brokers": {
+          "auto_matches": 986,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.003033657160481918,
+          "within_limit": false,
+          "share_of_confirmations_auto_matched": 0.3170418006430868,
+          "share_matched_by_exact_rules": 0.3170418006430868,
+          "share_matched_after_exact": 0.0,
+          "confirmations": 3110,
+          "share_sent_to_person": 0.6745980707395498,
+          "share_unpaired_to_break_queue": 0.008360128617363344,
+          "true_pairs_found_automatically": 0.31878435176204334,
+          "planted_breaks_hidden_by_wrong_match": 0
+        }
+      },
+      "Exact + LightGBM, stated limit, held-out brokers not routed": {
+        "seen_brokers": {
+          "auto_matches": 16922,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.00017701613989180688,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.9869357284497842,
+          "share_matched_by_exact_rules": 0.6077802402892803,
+          "share_matched_after_exact": 0.37915548816050393,
+          "confirmations": 17146,
+          "share_sent_to_person": 0.00968155838096349,
+          "share_unpaired_to_break_queue": 0.003382713169252304,
+          "true_pairs_found_automatically": 0.9934832384195386,
+          "planted_breaks_hidden_by_wrong_match": 0
+        },
+        "held_out_brokers": {
+          "auto_matches": 2786,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.001074702880119136,
+          "within_limit": false,
+          "share_of_confirmations_auto_matched": 0.8958199356913183,
+          "share_matched_by_exact_rules": 0.3170418006430868,
+          "share_matched_after_exact": 0.5787781350482315,
+          "confirmations": 3110,
+          "share_sent_to_person": 0.09581993569131833,
+          "share_unpaired_to_break_queue": 0.008360128617363344,
+          "true_pairs_found_automatically": 0.9007436146136437,
+          "planted_breaks_hidden_by_wrong_match": 0
+        }
+      }
+    },
+    "valid_s2": {
+      "Exact rules only": {
+        "seen_brokers": {
+          "auto_matches": 10023,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.0002988411281302815,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.607270524083611,
+          "share_matched_by_exact_rules": 0.607270524083611,
+          "share_matched_after_exact": 0.0,
+          "confirmations": 16505,
+          "share_sent_to_person": 0.3924265374129052,
+          "share_unpaired_to_break_queue": 0.0003029385034837928,
+          "true_pairs_found_automatically": 0.6113822130047578,
+          "planted_breaks_hidden_by_wrong_match": 0
+        },
+        "held_out_brokers": {
+          "auto_matches": 1038,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.0028819012474834184,
+          "within_limit": false,
+          "share_of_confirmations_auto_matched": 0.3340843257161249,
+          "share_matched_by_exact_rules": 0.3340843257161249,
+          "share_matched_after_exact": 0.0,
+          "confirmations": 3107,
+          "share_sent_to_person": 0.6659156742838751,
+          "share_unpaired_to_break_queue": 0.0,
+          "true_pairs_found_automatically": 0.33646677471636954,
+          "planted_breaks_hidden_by_wrong_match": 0
+        }
+      },
+      "Exact + tolerance rules": {
+        "seen_brokers": {
+          "auto_matches": 15756,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.00019011471808401647,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.9546198121781279,
+          "share_matched_by_exact_rules": 0.607270524083611,
+          "share_matched_after_exact": 0.3473492880945168,
+          "confirmations": 16505,
+          "share_sent_to_person": 0.045077249318388364,
+          "share_unpaired_to_break_queue": 0.0003029385034837928,
+          "true_pairs_found_automatically": 0.9610833231670123,
+          "planted_breaks_hidden_by_wrong_match": 0
+        },
+        "held_out_brokers": {
+          "auto_matches": 2917,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.0010264636630871234,
+          "within_limit": false,
+          "share_of_confirmations_auto_matched": 0.9388477631155455,
+          "share_matched_by_exact_rules": 0.3340843257161249,
+          "share_matched_after_exact": 0.6047634373994206,
+          "confirmations": 3107,
+          "share_sent_to_person": 0.06115223688445446,
+          "share_unpaired_to_break_queue": 0.0,
+          "true_pairs_found_automatically": 0.9455429497568881,
+          "planted_breaks_hidden_by_wrong_match": 0
+        }
+      },
+      "Exact + logistic regression, stated limit": {
+        "seen_brokers": {
+          "auto_matches": 16182,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.00018511030741180865,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.980430172674947,
+          "share_matched_by_exact_rules": 0.607270524083611,
+          "share_matched_after_exact": 0.37315964859133594,
+          "confirmations": 16505,
+          "share_sent_to_person": 0.01811572250833081,
+          "share_unpaired_to_break_queue": 0.0014541048167222054,
+          "true_pairs_found_automatically": 0.9870684396730511,
+          "planted_breaks_hidden_by_wrong_match": 0
+        },
+        "held_out_brokers": {
+          "auto_matches": 1038,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.0028819012474834184,
+          "within_limit": false,
+          "share_of_confirmations_auto_matched": 0.3340843257161249,
+          "share_matched_by_exact_rules": 0.3340843257161249,
+          "share_matched_after_exact": 0.0,
+          "confirmations": 3107,
+          "share_sent_to_person": 0.6649501126488574,
+          "share_unpaired_to_break_queue": 0.0009655616350177019,
+          "true_pairs_found_automatically": 0.33646677471636954,
+          "planted_breaks_hidden_by_wrong_match": 0
+        }
+      },
+      "Exact + LightGBM, plain 0.5 cut-off": {
+        "seen_brokers": {
+          "auto_matches": 16376,
+          "wrong_auto_matches": 2,
+          "wrong_share": 0.00012212994626282364,
+          "wrong_share_upper95": 0.0003844020461983687,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.9921841866101181,
+          "share_matched_by_exact_rules": 0.607270524083611,
+          "share_matched_after_exact": 0.3849136625265071,
+          "confirmations": 16505,
+          "share_sent_to_person": 0.004968191457134201,
+          "share_unpaired_to_break_queue": 0.0028476219327476524,
+          "true_pairs_found_automatically": 0.9987800414785897,
+          "planted_breaks_hidden_by_wrong_match": 0
+        },
+        "held_out_brokers": {
+          "auto_matches": 2824,
+          "wrong_auto_matches": 1,
+          "wrong_share": 0.0003541076487252125,
+          "wrong_share_upper95": 0.0016787256142343514,
+          "within_limit": false,
+          "share_of_confirmations_auto_matched": 0.9089153524299968,
+          "share_matched_by_exact_rules": 0.3340843257161249,
+          "share_matched_after_exact": 0.5748310267138719,
+          "confirmations": 3107,
+          "share_sent_to_person": 0.08368200836820083,
+          "share_unpaired_to_break_queue": 0.007402639201802382,
+          "true_pairs_found_automatically": 0.9150729335494328,
+          "planted_breaks_hidden_by_wrong_match": 0
+        }
+      },
+      "Exact + LightGBM, stated limit": {
+        "seen_brokers": {
+          "auto_matches": 16273,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.00018407525010819036,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.985943653438352,
+          "share_matched_by_exact_rules": 0.607270524083611,
+          "share_matched_after_exact": 0.378673129354741,
+          "confirmations": 16505,
+          "share_sent_to_person": 0.011208724628900333,
+          "share_unpaired_to_break_queue": 0.0028476219327476524,
+          "true_pairs_found_automatically": 0.9926192509454679,
+          "planted_breaks_hidden_by_wrong_match": 0
+        },
+        "held_out_brokers": {
+          "auto_matches": 1038,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.0028819012474834184,
+          "within_limit": false,
+          "share_of_confirmations_auto_matched": 0.3340843257161249,
+          "share_matched_by_exact_rules": 0.3340843257161249,
+          "share_matched_after_exact": 0.0,
+          "confirmations": 3107,
+          "share_sent_to_person": 0.6585130350820727,
+          "share_unpaired_to_break_queue": 0.007402639201802382,
+          "true_pairs_found_automatically": 0.33646677471636954,
+          "planted_breaks_hidden_by_wrong_match": 0
+        }
+      },
+      "Exact + LightGBM, stated limit, held-out brokers not routed": {
+        "seen_brokers": {
+          "auto_matches": 16273,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.00018407525010819036,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.985943653438352,
+          "share_matched_by_exact_rules": 0.607270524083611,
+          "share_matched_after_exact": 0.378673129354741,
+          "confirmations": 16505,
+          "share_sent_to_person": 0.011208724628900333,
+          "share_unpaired_to_break_queue": 0.0028476219327476524,
+          "true_pairs_found_automatically": 0.9926192509454679,
+          "planted_breaks_hidden_by_wrong_match": 0
+        },
+        "held_out_brokers": {
+          "auto_matches": 2802,
+          "wrong_auto_matches": 1,
+          "wrong_share": 0.00035688793718772306,
+          "wrong_share_upper95": 0.001691897381652968,
+          "within_limit": false,
+          "share_of_confirmations_auto_matched": 0.9018345671065336,
+          "share_matched_by_exact_rules": 0.3340843257161249,
+          "share_matched_after_exact": 0.5677502413904087,
+          "confirmations": 3107,
+          "share_sent_to_person": 0.09076279369166398,
+          "share_unpaired_to_break_queue": 0.007402639201802382,
+          "true_pairs_found_automatically": 0.9079416531604538,
+          "planted_breaks_hidden_by_wrong_match": 0
+        }
+      }
+    },
+    "valid_s3": {
+      "Exact rules only": {
+        "seen_brokers": {
+          "auto_matches": 10316,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.00029035453085353365,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.620548604427334,
+          "share_matched_by_exact_rules": 0.620548604427334,
+          "share_matched_after_exact": 0.0,
+          "confirmations": 16624,
+          "share_sent_to_person": 0.37884985563041385,
+          "share_unpaired_to_break_queue": 0.0006015399422521655,
+          "true_pairs_found_automatically": 0.6249091349648656,
+          "planted_breaks_hidden_by_wrong_match": 0
+        },
+        "held_out_brokers": {
+          "auto_matches": 1090,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.002744604898804663,
+          "within_limit": false,
+          "share_of_confirmations_auto_matched": 0.32576210400478184,
+          "share_matched_by_exact_rules": 0.32576210400478184,
+          "share_matched_after_exact": 0.0,
+          "confirmations": 3346,
+          "share_sent_to_person": 0.6742378959952182,
+          "share_unpaired_to_break_queue": 0.0,
+          "true_pairs_found_automatically": 0.3268365817091454,
+          "planted_breaks_hidden_by_wrong_match": 0
+        }
+      },
+      "Exact + tolerance rules": {
+        "seen_brokers": {
+          "auto_matches": 15838,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.00018913050716259436,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.9527189605389798,
+          "share_matched_by_exact_rules": 0.620548604427334,
+          "share_matched_after_exact": 0.3321703561116458,
+          "confirmations": 16624,
+          "share_sent_to_person": 0.04667949951876805,
+          "share_unpaired_to_break_queue": 0.0006015399422521655,
+          "true_pairs_found_automatically": 0.9594136176399322,
+          "planted_breaks_hidden_by_wrong_match": 0
+        },
+        "held_out_brokers": {
+          "auto_matches": 3183,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.0009407235232846244,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.951285116557083,
+          "share_matched_by_exact_rules": 0.32576210400478184,
+          "share_matched_after_exact": 0.6255230125523012,
+          "confirmations": 3346,
+          "share_sent_to_person": 0.04871488344291692,
+          "share_unpaired_to_break_queue": 0.0,
+          "true_pairs_found_automatically": 0.9544227886056972,
+          "planted_breaks_hidden_by_wrong_match": 0
+        }
+      },
+      "Exact + logistic regression, stated limit": {
+        "seen_brokers": {
+          "auto_matches": 16304,
+          "wrong_auto_matches": 1,
+          "wrong_share": 6.133464180569185e-05,
+          "wrong_share_upper95": 0.00029092982640798365,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.9807507218479307,
+          "share_matched_by_exact_rules": 0.620548604427334,
+          "share_matched_after_exact": 0.3602021174205967,
+          "confirmations": 16624,
+          "share_sent_to_person": 0.01678296438883542,
+          "share_unpaired_to_break_queue": 0.002466313763233879,
+          "true_pairs_found_automatically": 0.987581778531621,
+          "planted_breaks_hidden_by_wrong_match": 1
+        },
+        "held_out_brokers": {
+          "auto_matches": 1090,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.002744604898804663,
+          "within_limit": false,
+          "share_of_confirmations_auto_matched": 0.32576210400478184,
+          "share_matched_by_exact_rules": 0.32576210400478184,
+          "share_matched_after_exact": 0.0,
+          "confirmations": 3346,
+          "share_sent_to_person": 0.6736401673640168,
+          "share_unpaired_to_break_queue": 0.0005977286312014345,
+          "true_pairs_found_automatically": 0.3268365817091454,
+          "planted_breaks_hidden_by_wrong_match": 0
+        }
+      },
+      "Exact + LightGBM, plain 0.5 cut-off": {
+        "seen_brokers": {
+          "auto_matches": 16482,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.0001817412960304899,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.9914581328200193,
+          "share_matched_by_exact_rules": 0.620548604427334,
+          "share_matched_after_exact": 0.37090952839268526,
+          "confirmations": 16624,
+          "share_sent_to_person": 0.004270933589990375,
+          "share_unpaired_to_break_queue": 0.004270933589990375,
+          "true_pairs_found_automatically": 0.998425006057669,
+          "planted_breaks_hidden_by_wrong_match": 0
+        },
+        "held_out_brokers": {
+          "auto_matches": 3017,
+          "wrong_auto_matches": 2,
+          "wrong_share": 0.0006629101756711965,
+          "wrong_share_upper95": 0.0020852876859586557,
+          "within_limit": false,
+          "share_of_confirmations_auto_matched": 0.9016736401673641,
+          "share_matched_by_exact_rules": 0.32576210400478184,
+          "share_matched_after_exact": 0.5759115361625822,
+          "confirmations": 3346,
+          "share_sent_to_person": 0.08876270173341302,
+          "share_unpaired_to_break_queue": 0.009563658099222952,
+          "true_pairs_found_automatically": 0.904047976011994,
+          "planted_breaks_hidden_by_wrong_match": 0
+        }
+      },
+      "Exact + LightGBM, stated limit": {
+        "seen_brokers": {
+          "auto_matches": 16403,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.00018261651710851055,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.9867059672762272,
+          "share_matched_by_exact_rules": 0.620548604427334,
+          "share_matched_after_exact": 0.36615736284889316,
+          "confirmations": 16624,
+          "share_sent_to_person": 0.009023099133782483,
+          "share_unpaired_to_break_queue": 0.004270933589990375,
+          "true_pairs_found_automatically": 0.9936394475405864,
+          "planted_breaks_hidden_by_wrong_match": 0
+        },
+        "held_out_brokers": {
+          "auto_matches": 1090,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.002744604898804663,
+          "within_limit": false,
+          "share_of_confirmations_auto_matched": 0.32576210400478184,
+          "share_matched_by_exact_rules": 0.32576210400478184,
+          "share_matched_after_exact": 0.0,
+          "confirmations": 3346,
+          "share_sent_to_person": 0.6646742378959952,
+          "share_unpaired_to_break_queue": 0.009563658099222952,
+          "true_pairs_found_automatically": 0.3268365817091454,
+          "planted_breaks_hidden_by_wrong_match": 0
+        }
+      },
+      "Exact + LightGBM, stated limit, held-out brokers not routed": {
+        "seen_brokers": {
+          "auto_matches": 16403,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.00018261651710851055,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.9867059672762272,
+          "share_matched_by_exact_rules": 0.620548604427334,
+          "share_matched_after_exact": 0.36615736284889316,
+          "confirmations": 16624,
+          "share_sent_to_person": 0.009023099133782483,
+          "share_unpaired_to_break_queue": 0.004270933589990375,
+          "true_pairs_found_automatically": 0.9936394475405864,
+          "planted_breaks_hidden_by_wrong_match": 0
+        },
+        "held_out_brokers": {
+          "auto_matches": 3000,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.0009980790119965867,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.8965929468021518,
+          "share_matched_by_exact_rules": 0.32576210400478184,
+          "share_matched_after_exact": 0.57083084279737,
+          "confirmations": 3346,
+          "share_sent_to_person": 0.09384339509862523,
+          "share_unpaired_to_break_queue": 0.009563658099222952,
+          "true_pairs_found_automatically": 0.8995502248875562,
+          "planted_breaks_hidden_by_wrong_match": 0
+        }
+      }
+    },
+    "valid_s4": {
+      "Exact rules only": {
+        "seen_brokers": {
+          "auto_matches": 10177,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.00029431968167839464,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.6076909297187556,
+          "share_matched_by_exact_rules": 0.6076909297187556,
+          "share_matched_after_exact": 0.0,
+          "confirmations": 16747,
+          "share_sent_to_person": 0.3920702215322147,
+          "share_unpaired_to_break_queue": 0.00023884874902967696,
+          "true_pairs_found_automatically": 0.6103148425787106,
+          "planted_breaks_hidden_by_wrong_match": 0
+        },
+        "held_out_brokers": {
+          "auto_matches": 1122,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.0026664318522904773,
+          "within_limit": false,
+          "share_of_confirmations_auto_matched": 0.3371394230769231,
+          "share_matched_by_exact_rules": 0.3371394230769231,
+          "share_matched_after_exact": 0.0,
+          "confirmations": 3328,
+          "share_sent_to_person": 0.6628605769230769,
+          "share_unpaired_to_break_queue": 0.0,
+          "true_pairs_found_automatically": 0.33928031448442697,
+          "planted_breaks_hidden_by_wrong_match": 0
+        }
+      },
+      "Exact + tolerance rules": {
+        "seen_brokers": {
+          "auto_matches": 16051,
+          "wrong_auto_matches": 1,
+          "wrong_share": 6.230141424210329e-05,
+          "wrong_share_upper95": 0.0002955150025379265,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.9584403176688362,
+          "share_matched_by_exact_rules": 0.6076909297187556,
+          "share_matched_after_exact": 0.3507493879500806,
+          "confirmations": 16747,
+          "share_sent_to_person": 0.04132083358213411,
+          "share_unpaired_to_break_queue": 0.00023884874902967696,
+          "true_pairs_found_automatically": 0.9625187406296851,
+          "planted_breaks_hidden_by_wrong_match": 1
+        },
+        "held_out_brokers": {
+          "auto_matches": 3117,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.0009606330264316166,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.9365985576923077,
+          "share_matched_by_exact_rules": 0.3371394230769231,
+          "share_matched_after_exact": 0.5994591346153846,
+          "confirmations": 3328,
+          "share_sent_to_person": 0.0634014423076923,
+          "share_unpaired_to_break_queue": 0.0,
+          "true_pairs_found_automatically": 0.9425461143029936,
+          "planted_breaks_hidden_by_wrong_match": 0
+        }
+      },
+      "Exact + logistic regression, stated limit": {
+        "seen_brokers": {
+          "auto_matches": 16488,
+          "wrong_auto_matches": 3,
+          "wrong_share": 0.0001819505094614265,
+          "wrong_share_upper95": 0.00047019279857979965,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.9845345435003284,
+          "share_matched_by_exact_rules": 0.6076909297187556,
+          "share_matched_after_exact": 0.37684361378157283,
+          "confirmations": 16747,
+          "share_sent_to_person": 0.014629485878067713,
+          "share_unpaired_to_break_queue": 0.0008359706216038693,
+          "true_pairs_found_automatically": 0.9886056971514243,
+          "planted_breaks_hidden_by_wrong_match": 3
+        },
+        "held_out_brokers": {
+          "auto_matches": 1122,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.0026664318522904773,
+          "within_limit": false,
+          "share_of_confirmations_auto_matched": 0.3371394230769231,
+          "share_matched_by_exact_rules": 0.3371394230769231,
+          "share_matched_after_exact": 0.0,
+          "confirmations": 3328,
+          "share_sent_to_person": 0.6613581730769231,
+          "share_unpaired_to_break_queue": 0.0015024038461538462,
+          "true_pairs_found_automatically": 0.33928031448442697,
+          "planted_breaks_hidden_by_wrong_match": 0
+        }
+      },
+      "Exact + LightGBM, plain 0.5 cut-off": {
+        "seen_brokers": {
+          "auto_matches": 16650,
+          "wrong_auto_matches": 1,
+          "wrong_share": 6.006006006006006e-05,
+          "wrong_share_upper95": 0.0002848847571685375,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.9942079178360304,
+          "share_matched_by_exact_rules": 0.6076909297187556,
+          "share_matched_after_exact": 0.38651698811727475,
+          "confirmations": 16747,
+          "share_sent_to_person": 0.004000716546247089,
+          "share_unpaired_to_break_queue": 0.0017913656177225771,
+          "true_pairs_found_automatically": 0.998440779610195,
+          "planted_breaks_hidden_by_wrong_match": 1
+        },
+        "held_out_brokers": {
+          "auto_matches": 2983,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.0010037641694742227,
+          "within_limit": false,
+          "share_of_confirmations_auto_matched": 0.8963341346153846,
+          "share_matched_by_exact_rules": 0.3371394230769231,
+          "share_matched_after_exact": 0.5591947115384616,
+          "confirmations": 3328,
+          "share_sent_to_person": 0.09344951923076923,
+          "share_unpaired_to_break_queue": 0.010216346153846154,
+          "true_pairs_found_automatically": 0.9020260054429997,
+          "planted_breaks_hidden_by_wrong_match": 0
+        }
+      },
+      "Exact + LightGBM, stated limit": {
+        "seen_brokers": {
+          "auto_matches": 16571,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.00018076528291592945,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.9894906550426942,
+          "share_matched_by_exact_rules": 0.6076909297187556,
+          "share_matched_after_exact": 0.38179972532393863,
+          "confirmations": 16747,
+          "share_sent_to_person": 0.00871797933958321,
+          "share_unpaired_to_break_queue": 0.0017913656177225771,
+          "true_pairs_found_automatically": 0.9937631184407796,
+          "planted_breaks_hidden_by_wrong_match": 0
+        },
+        "held_out_brokers": {
+          "auto_matches": 1122,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.0026664318522904773,
+          "within_limit": false,
+          "share_of_confirmations_auto_matched": 0.3371394230769231,
+          "share_matched_by_exact_rules": 0.3371394230769231,
+          "share_matched_after_exact": 0.0,
+          "confirmations": 3328,
+          "share_sent_to_person": 0.6526442307692307,
+          "share_unpaired_to_break_queue": 0.010216346153846154,
+          "true_pairs_found_automatically": 0.33928031448442697,
+          "planted_breaks_hidden_by_wrong_match": 0
+        }
+      },
+      "Exact + LightGBM, stated limit, held-out brokers not routed": {
+        "seen_brokers": {
+          "auto_matches": 16571,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.00018076528291592945,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.9894906550426942,
+          "share_matched_by_exact_rules": 0.6076909297187556,
+          "share_matched_after_exact": 0.38179972532393863,
+          "confirmations": 16747,
+          "share_sent_to_person": 0.00871797933958321,
+          "share_unpaired_to_break_queue": 0.0017913656177225771,
+          "true_pairs_found_automatically": 0.9937631184407796,
+          "planted_breaks_hidden_by_wrong_match": 0
+        },
+        "held_out_brokers": {
+          "auto_matches": 2965,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.0010098547695022203,
+          "within_limit": false,
+          "share_of_confirmations_auto_matched": 0.8909254807692307,
+          "share_matched_by_exact_rules": 0.3371394230769231,
+          "share_matched_after_exact": 0.5537860576923077,
+          "confirmations": 3328,
+          "share_sent_to_person": 0.09885817307692307,
+          "share_unpaired_to_break_queue": 0.010216346153846154,
+          "true_pairs_found_automatically": 0.8965830057453885,
+          "planted_breaks_hidden_by_wrong_match": 0
+        }
+      }
+    },
+    "valid_s5": {
+      "Exact rules only": {
+        "seen_brokers": {
+          "auto_matches": 10379,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.00028859234801558895,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.6176873177408796,
+          "share_matched_by_exact_rules": 0.6176873177408796,
+          "share_matched_after_exact": 0.0,
+          "confirmations": 16803,
+          "share_sent_to_person": 0.3818365768017616,
+          "share_unpaired_to_break_queue": 0.00047610545735880496,
+          "true_pairs_found_automatically": 0.6210879061695889,
+          "planted_breaks_hidden_by_wrong_match": 0
+        },
+        "held_out_brokers": {
+          "auto_matches": 1114,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.002685554640298111,
+          "within_limit": false,
+          "share_of_confirmations_auto_matched": 0.34628535903015234,
+          "share_matched_by_exact_rules": 0.34628535903015234,
+          "share_matched_after_exact": 0.0,
+          "confirmations": 3217,
+          "share_sent_to_person": 0.6534037923531241,
+          "share_unpaired_to_break_queue": 0.00031084861672365556,
+          "true_pairs_found_automatically": 0.3486697965571205,
+          "planted_breaks_hidden_by_wrong_match": 0
+        }
+      },
+      "Exact + tolerance rules": {
+        "seen_brokers": {
+          "auto_matches": 16059,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.00018652798249696982,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.9557221924656312,
+          "share_matched_by_exact_rules": 0.6176873177408796,
+          "share_matched_after_exact": 0.3380348747247515,
+          "confirmations": 16803,
+          "share_sent_to_person": 0.043801702077010056,
+          "share_unpaired_to_break_queue": 0.00047610545735880496,
+          "true_pairs_found_automatically": 0.960983783136856,
+          "planted_breaks_hidden_by_wrong_match": 0
+        },
+        "held_out_brokers": {
+          "auto_matches": 3032,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.0009875503996255384,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.9424930059061237,
+          "share_matched_by_exact_rules": 0.34628535903015234,
+          "share_matched_after_exact": 0.5962076468759714,
+          "confirmations": 3217,
+          "share_sent_to_person": 0.05719614547715263,
+          "share_unpaired_to_break_queue": 0.00031084861672365556,
+          "true_pairs_found_automatically": 0.9489827856025039,
+          "planted_breaks_hidden_by_wrong_match": 0
+        }
+      },
+      "Exact + logistic regression, stated limit": {
+        "seen_brokers": {
+          "auto_matches": 16481,
+          "wrong_auto_matches": 3,
+          "wrong_share": 0.00018202778957587525,
+          "wrong_share_upper95": 0.00047039247547496076,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.9808367553413081,
+          "share_matched_by_exact_rules": 0.6176873177408796,
+          "share_matched_after_exact": 0.3631494376004285,
+          "confirmations": 16803,
+          "share_sent_to_person": 0.017437362375766232,
+          "share_unpaired_to_break_queue": 0.0017258822829256681,
+          "true_pairs_found_automatically": 0.9860570881455328,
+          "planted_breaks_hidden_by_wrong_match": 3
+        },
+        "held_out_brokers": {
+          "auto_matches": 1114,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.002685554640298111,
+          "within_limit": false,
+          "share_of_confirmations_auto_matched": 0.34628535903015234,
+          "share_matched_by_exact_rules": 0.34628535903015234,
+          "share_matched_after_exact": 0.0,
+          "confirmations": 3217,
+          "share_sent_to_person": 0.6518495492695058,
+          "share_unpaired_to_break_queue": 0.0018650917003419335,
+          "true_pairs_found_automatically": 0.3486697965571205,
+          "planted_breaks_hidden_by_wrong_match": 0
+        }
+      },
+      "Exact + LightGBM, plain 0.5 cut-off": {
+        "seen_brokers": {
+          "auto_matches": 16680,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.00017958412904775292,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.9926798785931084,
+          "share_matched_by_exact_rules": 0.6176873177408796,
+          "share_matched_after_exact": 0.37499256085222876,
+          "confirmations": 16803,
+          "share_sent_to_person": 0.004046896387549842,
+          "share_unpaired_to_break_queue": 0.003273225019341784,
+          "true_pairs_found_automatically": 0.9981449344742984,
+          "planted_breaks_hidden_by_wrong_match": 0
+        },
+        "held_out_brokers": {
+          "auto_matches": 2911,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.0010285782675180618,
+          "within_limit": false,
+          "share_of_confirmations_auto_matched": 0.9048803232825614,
+          "share_matched_by_exact_rules": 0.34628535903015234,
+          "share_matched_after_exact": 0.5585949642524091,
+          "confirmations": 3217,
+          "share_sent_to_person": 0.08828100714951818,
+          "share_unpaired_to_break_queue": 0.006838669567920423,
+          "true_pairs_found_automatically": 0.9111111111111111,
+          "planted_breaks_hidden_by_wrong_match": 0
+        }
+      },
+      "Exact + LightGBM, stated limit": {
+        "seen_brokers": {
+          "auto_matches": 16603,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.00018041691411438374,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.9880973635660298,
+          "share_matched_by_exact_rules": 0.6176873177408796,
+          "share_matched_after_exact": 0.37041004582515025,
+          "confirmations": 16803,
+          "share_sent_to_person": 0.00862941141462834,
+          "share_unpaired_to_break_queue": 0.003273225019341784,
+          "true_pairs_found_automatically": 0.9935371910717491,
+          "planted_breaks_hidden_by_wrong_match": 0
+        },
+        "held_out_brokers": {
+          "auto_matches": 1114,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.002685554640298111,
+          "within_limit": false,
+          "share_of_confirmations_auto_matched": 0.34628535903015234,
+          "share_matched_by_exact_rules": 0.34628535903015234,
+          "share_matched_after_exact": 0.0,
+          "confirmations": 3217,
+          "share_sent_to_person": 0.6468759714019272,
+          "share_unpaired_to_break_queue": 0.006838669567920423,
+          "true_pairs_found_automatically": 0.3486697965571205,
+          "planted_breaks_hidden_by_wrong_match": 0
+        }
+      },
+      "Exact + LightGBM, stated limit, held-out brokers not routed": {
+        "seen_brokers": {
+          "auto_matches": 16603,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.00018041691411438374,
+          "within_limit": true,
+          "share_of_confirmations_auto_matched": 0.9880973635660298,
+          "share_matched_by_exact_rules": 0.6176873177408796,
+          "share_matched_after_exact": 0.37041004582515025,
+          "confirmations": 16803,
+          "share_sent_to_person": 0.00862941141462834,
+          "share_unpaired_to_break_queue": 0.003273225019341784,
+          "true_pairs_found_automatically": 0.9935371910717491,
+          "planted_breaks_hidden_by_wrong_match": 0
+        },
+        "held_out_brokers": {
+          "auto_matches": 2895,
+          "wrong_auto_matches": 0,
+          "wrong_share": 0.0,
+          "wrong_share_upper95": 0.0010342600425832012,
+          "within_limit": false,
+          "share_of_confirmations_auto_matched": 0.899906745414983,
+          "share_matched_by_exact_rules": 0.34628535903015234,
+          "share_matched_after_exact": 0.5536213863848306,
+          "confirmations": 3217,
+          "share_sent_to_person": 0.09325458501709667,
+          "share_unpaired_to_break_queue": 0.006838669567920423,
+          "true_pairs_found_automatically": 0.9061032863849765,
+          "planted_breaks_hidden_by_wrong_match": 0
+        }
+      }
+    }
+  },
+  "curves": {
+    "lgbm": [
+      {
+        "lambda": 0.3,
+        "coverage": 0.9865719742181905,
+        "wrong": 2,
+        "m": 33062,
+        "wrong_share": 6.049240820277055e-05,
+        "upper95": 0.00019041148822093612
+      },
+      {
+        "lambda": 0.31,
+        "coverage": 0.9866614943900692,
+        "wrong": 2,
+        "m": 33065,
+        "wrong_share": 6.048691970361409e-05,
+        "upper95": 0.000190394213236582
+      },
+      {
+        "lambda": 0.32,
+        "coverage": 0.9866614943900692,
+        "wrong": 2,
+        "m": 33065,
+        "wrong_share": 6.048691970361409e-05,
+        "upper95": 0.000190394213236582
+      },
+      {
+        "lambda": 0.33,
+        "coverage": 0.9866614943900692,
+        "wrong": 2,
+        "m": 33065,
+        "wrong_share": 6.048691970361409e-05,
+        "upper95": 0.000190394213236582
+      },
+      {
+        "lambda": 0.34,
+        "coverage": 0.9866614943900692,
+        "wrong": 2,
+        "m": 33065,
+        "wrong_share": 6.048691970361409e-05,
+        "upper95": 0.000190394213236582
+      },
+      {
+        "lambda": 0.35,
+        "coverage": 0.9866614943900692,
+        "wrong": 2,
+        "m": 33065,
+        "wrong_share": 6.048691970361409e-05,
+        "upper95": 0.000190394213236582
+      },
+      {
+        "lambda": 0.36,
+        "coverage": 0.9866614943900692,
+        "wrong": 2,
+        "m": 33065,
+        "wrong_share": 6.048691970361409e-05,
+        "upper95": 0.000190394213236582
+      },
+      {
+        "lambda": 0.37,
+        "coverage": 0.9866614943900692,
+        "wrong": 2,
+        "m": 33065,
+        "wrong_share": 6.048691970361409e-05,
+        "upper95": 0.000190394213236582
+      },
+      {
+        "lambda": 0.38,
+        "coverage": 0.9866614943900692,
+        "wrong": 2,
+        "m": 33065,
+        "wrong_share": 6.048691970361409e-05,
+        "upper95": 0.000190394213236582
+      },
+      {
+        "lambda": 0.39,
+        "coverage": 0.9866614943900692,
+        "wrong": 2,
+        "m": 33065,
+        "wrong_share": 6.048691970361409e-05,
+        "upper95": 0.000190394213236582
+      },
+      {
+        "lambda": 0.4,
+        "coverage": 0.9866614943900692,
+        "wrong": 2,
+        "m": 33065,
+        "wrong_share": 6.048691970361409e-05,
+        "upper95": 0.000190394213236582
+      },
+      {
+        "lambda": 0.41,
+        "coverage": 0.9866614943900692,
+        "wrong": 2,
+        "m": 33065,
+        "wrong_share": 6.048691970361409e-05,
+        "upper95": 0.000190394213236582
+      },
+      {
+        "lambda": 0.42,
+        "coverage": 0.9866614943900692,
+        "wrong": 2,
+        "m": 33065,
+        "wrong_share": 6.048691970361409e-05,
+        "upper95": 0.000190394213236582
+      },
+      {
+        "lambda": 0.43,
+        "coverage": 0.986721174504655,
+        "wrong": 2,
+        "m": 33067,
+        "wrong_share": 6.0483261257447e-05,
+        "upper95": 0.0001903826983216606
+      },
+      {
+        "lambda": 0.44,
+        "coverage": 0.986721174504655,
+        "wrong": 2,
+        "m": 33067,
+        "wrong_share": 6.0483261257447e-05,
+        "upper95": 0.0001903826983216606
+      },
+      {
+        "lambda": 0.45,
+        "coverage": 0.986721174504655,
+        "wrong": 2,
+        "m": 33067,
+        "wrong_share": 6.0483261257447e-05,
+        "upper95": 0.0001903826983216606
+      },
+      {
+        "lambda": 0.46,
+        "coverage": 0.986721174504655,
+        "wrong": 2,
+        "m": 33067,
+        "wrong_share": 6.0483261257447e-05,
+        "upper95": 0.0001903826983216606
+      },
+      {
+        "lambda": 0.47,
+        "coverage": 0.986721174504655,
+        "wrong": 2,
+        "m": 33067,
+        "wrong_share": 6.0483261257447e-05,
+        "upper95": 0.0001903826983216606
+      },
+      {
+        "lambda": 0.48,
+        "coverage": 0.986721174504655,
+        "wrong": 2,
+        "m": 33067,
+        "wrong_share": 6.0483261257447e-05,
+        "upper95": 0.0001903826983216606
+      },
+      {
+        "lambda": 0.49,
+        "coverage": 0.986721174504655,
+        "wrong": 2,
+        "m": 33067,
+        "wrong_share": 6.0483261257447e-05,
+        "upper95": 0.0001903826983216606
+      },
+      {
+        "lambda": 0.5,
+        "coverage": 0.986721174504655,
+        "wrong": 2,
+        "m": 33067,
+        "wrong_share": 6.0483261257447e-05,
+        "upper95": 0.0001903826983216606
+      },
+      {
+        "lambda": 0.51,
+        "coverage": 0.986721174504655,
+        "wrong": 2,
+        "m": 33067,
+        "wrong_share": 6.0483261257447e-05,
+        "upper95": 0.0001903826983216606
+      },
+      {
+        "lambda": 0.52,
+        "coverage": 0.986721174504655,
+        "wrong": 2,
+        "m": 33067,
+        "wrong_share": 6.0483261257447e-05,
+        "upper95": 0.0001903826983216606
+      },
+      {
+        "lambda": 0.53,
+        "coverage": 0.986721174504655,
+        "wrong": 2,
+        "m": 33067,
+        "wrong_share": 6.0483261257447e-05,
+        "upper95": 0.0001903826983216606
+      },
+      {
+        "lambda": 0.54,
+        "coverage": 0.986721174504655,
+        "wrong": 2,
+        "m": 33067,
+        "wrong_share": 6.0483261257447e-05,
+        "upper95": 0.0001903826983216606
+      },
+      {
+        "lambda": 0.55,
+        "coverage": 0.986721174504655,
+        "wrong": 2,
+        "m": 33067,
+        "wrong_share": 6.0483261257447e-05,
+        "upper95": 0.0001903826983216606
+      },
+      {
+        "lambda": 0.56,
+        "coverage": 0.986721174504655,
+        "wrong": 2,
+        "m": 33067,
+        "wrong_share": 6.0483261257447e-05,
+        "upper95": 0.0001903826983216606
+      },
+      {
+        "lambda": 0.57,
+        "coverage": 0.986721174504655,
+        "wrong": 2,
+        "m": 33067,
+        "wrong_share": 6.0483261257447e-05,
+        "upper95": 0.0001903826983216606
+      },
+      {
+        "lambda": 0.58,
+        "coverage": 0.986721174504655,
+        "wrong": 2,
+        "m": 33067,
+        "wrong_share": 6.0483261257447e-05,
+        "upper95": 0.0001903826983216606
+      },
+      {
+        "lambda": 0.59,
+        "coverage": 0.986721174504655,
+        "wrong": 2,
+        "m": 33067,
+        "wrong_share": 6.0483261257447e-05,
+        "upper95": 0.0001903826983216606
+      },
+      {
+        "lambda": 0.6,
+        "coverage": 0.986721174504655,
+        "wrong": 2,
+        "m": 33067,
+        "wrong_share": 6.0483261257447e-05,
+        "upper95": 0.0001903826983216606
+      },
+      {
+        "lambda": 0.61,
+        "coverage": 0.9866913344473621,
+        "wrong": 2,
+        "m": 33066,
+        "wrong_share": 6.048509042521019e-05,
+        "upper95": 0.00019038845560503863
+      },
+      {
+        "lambda": 0.62,
+        "coverage": 0.9866913344473621,
+        "wrong": 2,
+        "m": 33066,
+        "wrong_share": 6.048509042521019e-05,
+        "upper95": 0.00019038845560503863
+      },
+      {
+        "lambda": 0.63,
+        "coverage": 0.9866913344473621,
+        "wrong": 2,
+        "m": 33066,
+        "wrong_share": 6.048509042521019e-05,
+        "upper95": 0.00019038845560503863
+      },
+      {
+        "lambda": 0.64,
+        "coverage": 0.9866913344473621,
+        "wrong": 2,
+        "m": 33066,
+        "wrong_share": 6.048509042521019e-05,
+        "upper95": 0.00019038845560503863
+      },
+      {
+        "lambda": 0.65,
+        "coverage": 0.9866913344473621,
+        "wrong": 2,
+        "m": 33066,
+        "wrong_share": 6.048509042521019e-05,
+        "upper95": 0.00019038845560503863
+      },
+      {
+        "lambda": 0.66,
+        "coverage": 0.9866913344473621,
+        "wrong": 2,
+        "m": 33066,
+        "wrong_share": 6.048509042521019e-05,
+        "upper95": 0.00019038845560503863
+      },
+      {
+        "lambda": 0.67,
+        "coverage": 0.9867510145619479,
+        "wrong": 2,
+        "m": 33068,
+        "wrong_share": 6.0481432200314504e-05,
+        "upper95": 0.00019037694138647287
+      },
+      {
+        "lambda": 0.68,
+        "coverage": 0.9867510145619479,
+        "wrong": 2,
+        "m": 33068,
+        "wrong_share": 6.0481432200314504e-05,
+        "upper95": 0.00019037694138647287
+      },
+      {
+        "lambda": 0.69,
+        "coverage": 0.9867510145619479,
+        "wrong": 2,
+        "m": 33068,
+        "wrong_share": 6.0481432200314504e-05,
+        "upper95": 0.00019037694138647287
+      },
+      {
+        "lambda": 0.7,
+        "coverage": 0.985736452613989,
+        "wrong": 1,
+        "m": 33034,
+        "wrong_share": 3.027184113337773e-05,
+        "upper95": 0.0001435973756457482
+      },
+      {
+        "lambda": 0.71,
+        "coverage": 0.985736452613989,
+        "wrong": 1,
+        "m": 33034,
+        "wrong_share": 3.027184113337773e-05,
+        "upper95": 0.0001435973756457482
+      },
+      {
+        "lambda": 0.72,
+        "coverage": 0.9855275722129386,
+        "wrong": 1,
+        "m": 33027,
+        "wrong_share": 3.0278257183516515e-05,
+        "upper95": 0.0001436278090685855
+      },
+      {
+        "lambda": 0.73,
+        "coverage": 0.9854678920983528,
+        "wrong": 1,
+        "m": 33025,
+        "wrong_share": 3.028009084027252e-05,
+        "upper95": 0.00014363650670181944
+      },
+      {
+        "lambda": 0.74,
+        "coverage": 0.9854678920983528,
+        "wrong": 1,
+        "m": 33025,
+        "wrong_share": 3.028009084027252e-05,
+        "upper95": 0.00014363650670181944
+      },
+      {
+        "lambda": 0.75,
+        "coverage": 0.9852888517545954,
+        "wrong": 1,
+        "m": 33019,
+        "wrong_share": 3.0285593143341713e-05,
+        "upper95": 0.00014366260592286044
+      },
+      {
+        "lambda": 0.76,
+        "coverage": 0.9852888517545954,
+        "wrong": 1,
+        "m": 33019,
+        "wrong_share": 3.0285593143341713e-05,
+        "upper95": 0.00014366260592286044
+      },
+      {
+        "lambda": 0.77,
+        "coverage": 0.9852888517545954,
+        "wrong": 1,
+        "m": 33019,
+        "wrong_share": 3.0285593143341713e-05,
+        "upper95": 0.00014366260592286044
+      },
+      {
+        "lambda": 0.78,
+        "coverage": 0.9852590116973025,
+        "wrong": 1,
+        "m": 33018,
+        "wrong_share": 3.0286510388273062e-05,
+        "upper95": 0.00014366695671522465
+      },
+      {
+        "lambda": 0.79,
+        "coverage": 0.9851694915254238,
+        "wrong": 1,
+        "m": 33015,
+        "wrong_share": 3.0289262456459185e-05,
+        "upper95": 0.0001436800106735507
+      },
+      {
+        "lambda": 0.8,
+        "coverage": 0.9851098114108379,
+        "wrong": 1,
+        "m": 33013,
+        "wrong_share": 3.0291097446460486e-05,
+        "upper95": 0.00014368871463039717
+      },
+      {
+        "lambda": 0.81,
+        "coverage": 0.9687276199570303,
+        "wrong": 1,
+        "m": 32464,
+        "wrong_share": 3.0803351404632826e-05,
+        "upper95": 0.00014611850010678353
+      },
+      {
+        "lambda": 0.82,
+        "coverage": 0.9687276199570303,
+        "wrong": 1,
+        "m": 32464,
+        "wrong_share": 3.0803351404632826e-05,
+        "upper95": 0.00014611850010678353
+      },
+      {
+        "lambda": 0.83,
+        "coverage": 0.9687276199570303,
+        "wrong": 1,
+        "m": 32464,
+        "wrong_share": 3.0803351404632826e-05,
+        "upper95": 0.00014611850010678353
+      },
+      {
+        "lambda": 0.84,
+        "coverage": 0.9686977798997374,
+        "wrong": 1,
+        "m": 32463,
+        "wrong_share": 3.0804300280319136e-05,
+        "upper95": 0.00014612300092545493
+      },
+      {
+        "lambda": 0.85,
+        "coverage": 0.9686977798997374,
+        "wrong": 1,
+        "m": 32463,
+        "wrong_share": 3.0804300280319136e-05,
+        "upper95": 0.00014612300092545493
+      },
+      {
+        "lambda": 0.86,
+        "coverage": 0.9686977798997374,
+        "wrong": 1,
+        "m": 32463,
+        "wrong_share": 3.0804300280319136e-05,
+        "upper95": 0.00014612300092545493
+      },
+      {
+        "lambda": 0.87,
+        "coverage": 0.9686977798997374,
+        "wrong": 1,
+        "m": 32463,
+        "wrong_share": 3.0804300280319136e-05,
+        "upper95": 0.00014612300092545493
+      },
+      {
+        "lambda": 0.88,
+        "coverage": 0.9686977798997374,
+        "wrong": 1,
+        "m": 32463,
+        "wrong_share": 3.0804300280319136e-05,
+        "upper95": 0.00014612300092545493
+      },
+      {
+        "lambda": 0.89,
+        "coverage": 0.9686977798997374,
+        "wrong": 1,
+        "m": 32463,
+        "wrong_share": 3.0804300280319136e-05,
+        "upper95": 0.00014612300092545493
+      },
+      {
+        "lambda": 0.9,
+        "coverage": 0.9686977798997374,
+        "wrong": 1,
+        "m": 32463,
+        "wrong_share": 3.0804300280319136e-05,
+        "upper95": 0.00014612300092545493
+      },
+      {
+        "lambda": 0.91,
+        "coverage": 0.9597457627118644,
+        "wrong": 1,
+        "m": 32163,
+        "wrong_share": 3.109162702484221e-05,
+        "upper95": 0.00014748588215307104
+      },
+      {
+        "lambda": 0.92,
+        "coverage": 0.9596562425399857,
+        "wrong": 1,
+        "m": 32160,
+        "wrong_share": 3.109452736318408e-05,
+        "upper95": 0.00014749963936367777
+      },
+      {
+        "lambda": 0.93,
+        "coverage": 0.9596264024826928,
+        "wrong": 1,
+        "m": 32159,
+        "wrong_share": 3.109549426288131e-05,
+        "upper95": 0.000147504225670887
+      },
+      {
+        "lambda": 0.94,
+        "coverage": 0.9596264024826928,
+        "wrong": 1,
+        "m": 32159,
+        "wrong_share": 3.109549426288131e-05,
+        "upper95": 0.000147504225670887
+      },
+      {
+        "lambda": 0.95,
+        "coverage": 0.959536882310814,
+        "wrong": 1,
+        "m": 32156,
+        "wrong_share": 3.109839532280134e-05,
+        "upper95": 0.00014751798630396564
+      },
+      {
+        "lambda": 0.96,
+        "coverage": 0.9594772021962282,
+        "wrong": 1,
+        "m": 32154,
+        "wrong_share": 3.110032966349443e-05,
+        "upper95": 0.00014752716148577714
+      },
+      {
+        "lambda": 0.97,
+        "coverage": 0.9593876820243495,
+        "wrong": 1,
+        "m": 32151,
+        "wrong_share": 3.1103231625765914e-05,
+        "upper95": 0.00014754092639876089
+      },
+      {
+        "lambda": 0.98,
+        "coverage": 0.9593578419670565,
+        "wrong": 1,
+        "m": 32150,
+        "wrong_share": 3.110419906687403e-05,
+        "upper95": 0.00014754551527384395
+      },
+      {
+        "lambda": 0.99,
+        "coverage": 0.9134936739078539,
+        "wrong": 1,
+        "m": 30613,
+        "wrong_share": 3.2665860908764253e-05,
+        "upper95": 0.00015495294316529684
+      },
+      {
+        "lambda": 1.0,
+        "coverage": 0.8909942707089997,
+        "wrong": 1,
+        "m": 29859,
+        "wrong_share": 3.349073981044241e-05,
+        "upper95": 0.00015886557234132798
+      }
+    ],
+    "logreg": [
+      {
+        "lambda": 0.3,
+        "coverage": 0.9832895679159704,
+        "wrong": 2,
+        "m": 32952,
+        "wrong_share": 6.0694343287205633e-05,
+        "upper95": 0.00019104707630158922
+      },
+      {
+        "lambda": 0.31,
+        "coverage": 0.9832895679159704,
+        "wrong": 2,
+        "m": 32952,
+        "wrong_share": 6.0694343287205633e-05,
+        "upper95": 0.00019104707630158922
+      },
+      {
+        "lambda": 0.32,
+        "coverage": 0.9832895679159704,
+        "wrong": 2,
+        "m": 32952,
+        "wrong_share": 6.0694343287205633e-05,
+        "upper95": 0.00019104707630158922
+      },
+      {
+        "lambda": 0.33,
+        "coverage": 0.9832895679159704,
+        "wrong": 2,
+        "m": 32952,
+        "wrong_share": 6.0694343287205633e-05,
+        "upper95": 0.00019104707630158922
+      },
+      {
+        "lambda": 0.34,
+        "coverage": 0.9832895679159704,
+        "wrong": 2,
+        "m": 32952,
+        "wrong_share": 6.0694343287205633e-05,
+        "upper95": 0.00019104707630158922
+      },
+      {
+        "lambda": 0.35,
+        "coverage": 0.9832895679159704,
+        "wrong": 2,
+        "m": 32952,
+        "wrong_share": 6.0694343287205633e-05,
+        "upper95": 0.00019104707630158922
+      },
+      {
+        "lambda": 0.36,
+        "coverage": 0.9832895679159704,
+        "wrong": 2,
+        "m": 32952,
+        "wrong_share": 6.0694343287205633e-05,
+        "upper95": 0.00019104707630158922
+      },
+      {
+        "lambda": 0.37,
+        "coverage": 0.9832895679159704,
+        "wrong": 2,
+        "m": 32952,
+        "wrong_share": 6.0694343287205633e-05,
+        "upper95": 0.00019104707630158922
+      },
+      {
+        "lambda": 0.38,
+        "coverage": 0.9832895679159704,
+        "wrong": 2,
+        "m": 32952,
+        "wrong_share": 6.0694343287205633e-05,
+        "upper95": 0.00019104707630158922
+      },
+      {
+        "lambda": 0.39,
+        "coverage": 0.983408928145142,
+        "wrong": 2,
+        "m": 32956,
+        "wrong_share": 6.068697657482704e-05,
+        "upper95": 0.0001910238896739513
+      },
+      {
+        "lambda": 0.4,
+        "coverage": 0.983408928145142,
+        "wrong": 2,
+        "m": 32956,
+        "wrong_share": 6.068697657482704e-05,
+        "upper95": 0.0001910238896739513
+      },
+      {
+        "lambda": 0.41,
+        "coverage": 0.983408928145142,
+        "wrong": 2,
+        "m": 32956,
+        "wrong_share": 6.068697657482704e-05,
+        "upper95": 0.0001910238896739513
+      },
+      {
+        "lambda": 0.42,
+        "coverage": 0.983408928145142,
+        "wrong": 2,
+        "m": 32956,
+        "wrong_share": 6.068697657482704e-05,
+        "upper95": 0.0001910238896739513
+      },
+      {
+        "lambda": 0.43,
+        "coverage": 0.9835581284316066,
+        "wrong": 2,
+        "m": 32961,
+        "wrong_share": 6.067777069870453e-05,
+        "upper95": 0.0001909949143028259
+      },
+      {
+        "lambda": 0.44,
+        "coverage": 0.9835581284316066,
+        "wrong": 2,
+        "m": 32961,
+        "wrong_share": 6.067777069870453e-05,
+        "upper95": 0.0001909949143028259
+      },
+      {
+        "lambda": 0.45,
+        "coverage": 0.9835581284316066,
+        "wrong": 2,
+        "m": 32961,
+        "wrong_share": 6.067777069870453e-05,
+        "upper95": 0.0001909949143028259
+      },
+      {
+        "lambda": 0.46,
+        "coverage": 0.9835581284316066,
+        "wrong": 2,
+        "m": 32961,
+        "wrong_share": 6.067777069870453e-05,
+        "upper95": 0.0001909949143028259
+      },
+      {
+        "lambda": 0.47,
+        "coverage": 0.9798281212699929,
+        "wrong": 5,
+        "m": 32836,
+        "wrong_share": 0.00015227189669874528,
+        "upper95": 0.00032014107625921056
+      },
+      {
+        "lambda": 0.48,
+        "coverage": 0.9798281212699929,
+        "wrong": 5,
+        "m": 32836,
+        "wrong_share": 0.00015227189669874528,
+        "upper95": 0.00032014107625921056
+      },
+      {
+        "lambda": 0.49,
+        "coverage": 0.9798281212699929,
+        "wrong": 5,
+        "m": 32836,
+        "wrong_share": 0.00015227189669874528,
+        "upper95": 0.00032014107625921056
+      },
+      {
+        "lambda": 0.5,
+        "coverage": 0.9798281212699929,
+        "wrong": 5,
+        "m": 32836,
+        "wrong_share": 0.00015227189669874528,
+        "upper95": 0.00032014107625921056
+      },
+      {
+        "lambda": 0.51,
+        "coverage": 0.9798281212699929,
+        "wrong": 6,
+        "m": 32836,
+        "wrong_share": 0.00018272627603849433,
+        "upper95": 0.0003606207252425663
+      },
+      {
+        "lambda": 0.52,
+        "coverage": 0.9798281212699929,
+        "wrong": 6,
+        "m": 32836,
+        "wrong_share": 0.00018272627603849433,
+        "upper95": 0.0003606207252425663
+      },
+      {
+        "lambda": 0.53,
+        "coverage": 0.9798281212699929,
+        "wrong": 6,
+        "m": 32836,
+        "wrong_share": 0.00018272627603849433,
+        "upper95": 0.0003606207252425663
+      },
+      {
+        "lambda": 0.54,
+        "coverage": 0.9798281212699929,
+        "wrong": 6,
+        "m": 32836,
+        "wrong_share": 0.00018272627603849433,
+        "upper95": 0.0003606207252425663
+      },
+      {
+        "lambda": 0.55,
+        "coverage": 0.9798579613272858,
+        "wrong": 6,
+        "m": 32837,
+        "wrong_share": 0.00018272071139263635,
+        "upper95": 0.00036060974407358363
+      },
+      {
+        "lambda": 0.56,
+        "coverage": 0.9798579613272858,
+        "wrong": 6,
+        "m": 32837,
+        "wrong_share": 0.00018272071139263635,
+        "upper95": 0.00036060974407358363
+      },
+      {
+        "lambda": 0.57,
+        "coverage": 0.9798579613272858,
+        "wrong": 6,
+        "m": 32837,
+        "wrong_share": 0.00018272071139263635,
+        "upper95": 0.00036060974407358363
+      },
+      {
+        "lambda": 0.58,
+        "coverage": 0.9798579613272858,
+        "wrong": 6,
+        "m": 32837,
+        "wrong_share": 0.00018272071139263635,
+        "upper95": 0.00036060974407358363
+      },
+      {
+        "lambda": 0.59,
+        "coverage": 0.9798579613272858,
+        "wrong": 6,
+        "m": 32837,
+        "wrong_share": 0.00018272071139263635,
+        "upper95": 0.00036060974407358363
+      },
+      {
+        "lambda": 0.6,
+        "coverage": 0.9798579613272858,
+        "wrong": 6,
+        "m": 32837,
+        "wrong_share": 0.00018272071139263635,
+        "upper95": 0.00036060974407358363
+      },
+      {
+        "lambda": 0.61,
+        "coverage": 0.9798579613272858,
+        "wrong": 6,
+        "m": 32837,
+        "wrong_share": 0.00018272071139263635,
+        "upper95": 0.00036060974407358363
+      },
+      {
+        "lambda": 0.62,
+        "coverage": 0.9798579613272858,
+        "wrong": 6,
+        "m": 32837,
+        "wrong_share": 0.00018272071139263635,
+        "upper95": 0.00036060974407358363
+      },
+      {
+        "lambda": 0.63,
+        "coverage": 0.9798579613272858,
+        "wrong": 6,
+        "m": 32837,
+        "wrong_share": 0.00018272071139263635,
+        "upper95": 0.00036060974407358363
+      },
+      {
+        "lambda": 0.64,
+        "coverage": 0.9798579613272858,
+        "wrong": 6,
+        "m": 32837,
+        "wrong_share": 0.00018272071139263635,
+        "upper95": 0.00036060974407358363
+      },
+      {
+        "lambda": 0.65,
+        "coverage": 0.9798579613272858,
+        "wrong": 6,
+        "m": 32837,
+        "wrong_share": 0.00018272071139263635,
+        "upper95": 0.00036060974407358363
+      },
+      {
+        "lambda": 0.66,
+        "coverage": 0.9798579613272858,
+        "wrong": 6,
+        "m": 32837,
+        "wrong_share": 0.00018272071139263635,
+        "upper95": 0.00036060974407358363
+      },
+      {
+        "lambda": 0.67,
+        "coverage": 0.9798579613272858,
+        "wrong": 6,
+        "m": 32837,
+        "wrong_share": 0.00018272071139263635,
+        "upper95": 0.00036060974407358363
+      },
+      {
+        "lambda": 0.68,
+        "coverage": 0.9798579613272858,
+        "wrong": 6,
+        "m": 32837,
+        "wrong_share": 0.00018272071139263635,
+        "upper95": 0.00036060974407358363
+      },
+      {
+        "lambda": 0.69,
+        "coverage": 0.9798579613272858,
+        "wrong": 6,
+        "m": 32837,
+        "wrong_share": 0.00018272071139263635,
+        "upper95": 0.00036060974407358363
+      },
+      {
+        "lambda": 0.7,
+        "coverage": 0.9798579613272858,
+        "wrong": 6,
+        "m": 32837,
+        "wrong_share": 0.00018272071139263635,
+        "upper95": 0.00036060974407358363
+      },
+      {
+        "lambda": 0.71,
+        "coverage": 0.9798579613272858,
+        "wrong": 6,
+        "m": 32837,
+        "wrong_share": 0.00018272071139263635,
+        "upper95": 0.00036060974407358363
+      },
+      {
+        "lambda": 0.72,
+        "coverage": 0.9798579613272858,
+        "wrong": 5,
+        "m": 32837,
+        "wrong_share": 0.00015226725949386364,
+        "upper95": 0.0003201313276768248
+      },
+      {
+        "lambda": 0.73,
+        "coverage": 0.9798579613272858,
+        "wrong": 5,
+        "m": 32837,
+        "wrong_share": 0.00015226725949386364,
+        "upper95": 0.0003201313276768248
+      },
+      {
+        "lambda": 0.74,
+        "coverage": 0.9798579613272858,
+        "wrong": 5,
+        "m": 32837,
+        "wrong_share": 0.00015226725949386364,
+        "upper95": 0.0003201313276768248
+      },
+      {
+        "lambda": 0.75,
+        "coverage": 0.9798579613272858,
+        "wrong": 5,
+        "m": 32837,
+        "wrong_share": 0.00015226725949386364,
+        "upper95": 0.0003201313276768248
+      },
+      {
+        "lambda": 0.76,
+        "coverage": 0.9797684411554071,
+        "wrong": 5,
+        "m": 32834,
+        "wrong_share": 0.00015228117195589938,
+        "upper95": 0.0003201605752053298
+      },
+      {
+        "lambda": 0.77,
+        "coverage": 0.9797684411554071,
+        "wrong": 5,
+        "m": 32834,
+        "wrong_share": 0.00015228117195589938,
+        "upper95": 0.0003201605752053298
+      },
+      {
+        "lambda": 0.78,
+        "coverage": 0.9798281212699929,
+        "wrong": 5,
+        "m": 32836,
+        "wrong_share": 0.00015227189669874528,
+        "upper95": 0.00032014107625921056
+      },
+      {
+        "lambda": 0.79,
+        "coverage": 0.9765158749104799,
+        "wrong": 2,
+        "m": 32725,
+        "wrong_share": 6.111535523300229e-05,
+        "upper95": 0.00019237220509862876
+      },
+      {
+        "lambda": 0.8,
+        "coverage": 0.9765158749104799,
+        "wrong": 2,
+        "m": 32725,
+        "wrong_share": 6.111535523300229e-05,
+        "upper95": 0.00019237220509862876
+      },
+      {
+        "lambda": 0.81,
+        "coverage": 0.9765158749104799,
+        "wrong": 2,
+        "m": 32725,
+        "wrong_share": 6.111535523300229e-05,
+        "upper95": 0.00019237220509862876
+      },
+      {
+        "lambda": 0.82,
+        "coverage": 0.9765158749104799,
+        "wrong": 2,
+        "m": 32725,
+        "wrong_share": 6.111535523300229e-05,
+        "upper95": 0.00019237220509862876
+      },
+      {
+        "lambda": 0.83,
+        "coverage": 0.9765158749104799,
+        "wrong": 2,
+        "m": 32725,
+        "wrong_share": 6.111535523300229e-05,
+        "upper95": 0.00019237220509862876
+      },
+      {
+        "lambda": 0.84,
+        "coverage": 0.9765158749104799,
+        "wrong": 2,
+        "m": 32725,
+        "wrong_share": 6.111535523300229e-05,
+        "upper95": 0.00019237220509862876
+      },
+      {
+        "lambda": 0.85,
+        "coverage": 0.9765158749104799,
+        "wrong": 2,
+        "m": 32725,
+        "wrong_share": 6.111535523300229e-05,
+        "upper95": 0.00019237220509862876
+      },
+      {
+        "lambda": 0.86,
+        "coverage": 0.9765158749104799,
+        "wrong": 2,
+        "m": 32725,
+        "wrong_share": 6.111535523300229e-05,
+        "upper95": 0.00019237220509862876
+      },
+      {
+        "lambda": 0.87,
+        "coverage": 0.9765158749104799,
+        "wrong": 2,
+        "m": 32725,
+        "wrong_share": 6.111535523300229e-05,
+        "upper95": 0.00019237220509862876
+      },
+      {
+        "lambda": 0.88,
+        "coverage": 0.9765158749104799,
+        "wrong": 2,
+        "m": 32725,
+        "wrong_share": 6.111535523300229e-05,
+        "upper95": 0.00019237220509862876
+      },
+      {
+        "lambda": 0.89,
+        "coverage": 0.9765158749104799,
+        "wrong": 2,
+        "m": 32725,
+        "wrong_share": 6.111535523300229e-05,
+        "upper95": 0.00019237220509862876
+      },
+      {
+        "lambda": 0.9,
+        "coverage": 0.9765158749104799,
+        "wrong": 2,
+        "m": 32725,
+        "wrong_share": 6.111535523300229e-05,
+        "upper95": 0.00019237220509862876
+      },
+      {
+        "lambda": 0.91,
+        "coverage": 0.975143232275006,
+        "wrong": 2,
+        "m": 32679,
+        "wrong_share": 6.120138315125921e-05,
+        "upper95": 0.00019264297653606873
+      },
+      {
+        "lambda": 0.92,
+        "coverage": 0.975143232275006,
+        "wrong": 2,
+        "m": 32679,
+        "wrong_share": 6.120138315125921e-05,
+        "upper95": 0.00019264297653606873
+      },
+      {
+        "lambda": 0.93,
+        "coverage": 0.975143232275006,
+        "wrong": 2,
+        "m": 32679,
+        "wrong_share": 6.120138315125921e-05,
+        "upper95": 0.00019264297653606873
+      },
+      {
+        "lambda": 0.94,
+        "coverage": 0.975143232275006,
+        "wrong": 2,
+        "m": 32679,
+        "wrong_share": 6.120138315125921e-05,
+        "upper95": 0.00019264297653606873
+      },
+      {
+        "lambda": 0.95,
+        "coverage": 0.9731141083790881,
+        "wrong": 1,
+        "m": 32611,
+        "wrong_share": 3.0664499708687254e-05,
+        "upper95": 0.00014545988226113743
+      },
+      {
+        "lambda": 0.96,
+        "coverage": 0.9731141083790881,
+        "wrong": 1,
+        "m": 32611,
+        "wrong_share": 3.0664499708687254e-05,
+        "upper95": 0.00014545988226113743
+      },
+      {
+        "lambda": 0.97,
+        "coverage": 0.9731141083790881,
+        "wrong": 1,
+        "m": 32611,
+        "wrong_share": 3.0664499708687254e-05,
+        "upper95": 0.00014545988226113743
+      },
+      {
+        "lambda": 0.98,
+        "coverage": 0.971472905227978,
+        "wrong": 1,
+        "m": 32556,
+        "wrong_share": 3.071630421427694e-05,
+        "upper95": 0.00014570560758121105
+      },
+      {
+        "lambda": 0.99,
+        "coverage": 0.9511219861542134,
+        "wrong": 2,
+        "m": 31874,
+        "wrong_share": 6.274706657463764e-05,
+        "upper95": 0.000197507980798114
+      },
+      {
+        "lambda": 1.0,
+        "coverage": 0.6449928383862497,
+        "wrong": 1,
+        "m": 21615,
+        "wrong_share": 4.626416840157298e-05,
+        "upper95": 0.00021945194094188296
+      }
+    ]
+  },
+  "threshold_table_lgbm_matches": [
+    {
+      "lambda": 0.5,
+      "m": 14623,
+      "k": 0,
+      "upper": 0.0005203359446415169
+    },
+    {
+      "lambda": 0.505,
+      "m": 14623,
+      "k": 0,
+      "upper": 0.0005203359446415169
+    },
+    {
+      "lambda": 0.51,
+      "m": 14623,
+      "k": 0,
+      "upper": 0.0005203359446415169
+    },
+    {
+      "lambda": 0.515,
+      "m": 14623,
+      "k": 0,
+      "upper": 0.0005203359446415169
+    },
+    {
+      "lambda": 0.52,
+      "m": 14623,
+      "k": 0,
+      "upper": 0.0005203359446415169
+    },
+    {
+      "lambda": 0.525,
+      "m": 14623,
+      "k": 0,
+      "upper": 0.0005203359446415169
+    },
+    {
+      "lambda": 0.53,
+      "m": 14623,
+      "k": 0,
+      "upper": 0.0005203359446415169
+    },
+    {
+      "lambda": 0.535,
+      "m": 14623,
+      "k": 0,
+      "upper": 0.0005203359446415169
+    },
+    {
+      "lambda": 0.54,
+      "m": 14623,
+      "k": 0,
+      "upper": 0.0005203359446415169
+    },
+    {
+      "lambda": 0.545,
+      "m": 14623,
+      "k": 0,
+      "upper": 0.0005203359446415169
+    },
+    {
+      "lambda": 0.55,
+      "m": 14623,
+      "k": 0,
+      "upper": 0.0005203359446415169
+    },
+    {
+      "lambda": 0.555,
+      "m": 14623,
+      "k": 0,
+      "upper": 0.0005203359446415169
+    },
+    {
+      "lambda": 0.56,
+      "m": 14634,
+      "k": 0,
+      "upper": 0.0005199449232440988
+    },
+    {
+      "lambda": 0.565,
+      "m": 14634,
+      "k": 0,
+      "upper": 0.0005199449232440988
+    },
+    {
+      "lambda": 0.57,
+      "m": 14634,
+      "k": 0,
+      "upper": 0.0005199449232440988
+    },
+    {
+      "lambda": 0.575,
+      "m": 14634,
+      "k": 0,
+      "upper": 0.0005199449232440988
+    },
+    {
+      "lambda": 0.58,
+      "m": 14634,
+      "k": 0,
+      "upper": 0.0005199449232440988
+    },
+    {
+      "lambda": 0.585,
+      "m": 14633,
+      "k": 0,
+      "upper": 0.0005199804463575555
+    },
+    {
+      "lambda": 0.59,
+      "m": 14633,
+      "k": 0,
+      "upper": 0.0005199804463575555
+    },
+    {
+      "lambda": 0.595,
+      "m": 14633,
+      "k": 0,
+      "upper": 0.0005199804463575555
+    },
+    {
+      "lambda": 0.6,
+      "m": 14633,
+      "k": 0,
+      "upper": 0.0005199804463575555
+    },
+    {
+      "lambda": 0.605,
+      "m": 14633,
+      "k": 0,
+      "upper": 0.0005199804463575555
+    },
+    {
+      "lambda": 0.61,
+      "m": 14633,
+      "k": 0,
+      "upper": 0.0005199804463575555
+    },
+    {
+      "lambda": 0.615,
+      "m": 14633,
+      "k": 0,
+      "upper": 0.0005199804463575555
+    },
+    {
+      "lambda": 0.62,
+      "m": 14633,
+      "k": 0,
+      "upper": 0.0005199804463575555
+    },
+    {
+      "lambda": 0.625,
+      "m": 14633,
+      "k": 0,
+      "upper": 0.0005199804463575555
+    },
+    {
+      "lambda": 0.63,
+      "m": 14633,
+      "k": 0,
+      "upper": 0.0005199804463575555
+    },
+    {
+      "lambda": 0.635,
+      "m": 14633,
+      "k": 0,
+      "upper": 0.0005199804463575555
+    },
+    {
+      "lambda": 0.64,
+      "m": 14633,
+      "k": 0,
+      "upper": 0.0005199804463575555
+    },
+    {
+      "lambda": 0.645,
+      "m": 14633,
+      "k": 0,
+      "upper": 0.0005199804463575555
+    },
+    {
+      "lambda": 0.65,
+      "m": 14633,
+      "k": 0,
+      "upper": 0.0005199804463575555
+    },
+    {
+      "lambda": 0.655,
+      "m": 14633,
+      "k": 0,
+      "upper": 0.0005199804463575555
+    },
+    {
+      "lambda": 0.66,
+      "m": 14633,
+      "k": 0,
+      "upper": 0.0005199804463575555
+    },
+    {
+      "lambda": 0.665,
+      "m": 14633,
+      "k": 0,
+      "upper": 0.0005199804463575555
+    },
+    {
+      "lambda": 0.67,
+      "m": 14633,
+      "k": 0,
+      "upper": 0.0005199804463575555
+    },
+    {
+      "lambda": 0.675,
+      "m": 14633,
+      "k": 0,
+      "upper": 0.0005199804463575555
+    },
+    {
+      "lambda": 0.68,
+      "m": 14633,
+      "k": 0,
+      "upper": 0.0005199804463575555
+    },
+    {
+      "lambda": 0.685,
+      "m": 14633,
+      "k": 0,
+      "upper": 0.0005199804463575555
+    },
+    {
+      "lambda": 0.69,
+      "m": 14633,
+      "k": 0,
+      "upper": 0.0005199804463575555
+    },
+    {
+      "lambda": 0.695,
+      "m": 14629,
+      "k": 0,
+      "upper": 0.0005201225873640829
+    },
+    {
+      "lambda": 0.7,
+      "m": 14629,
+      "k": 0,
+      "upper": 0.0005201225873640829
+    },
+    {
+      "lambda": 0.705,
+      "m": 14629,
+      "k": 0,
+      "upper": 0.0005201225873640829
+    },
+    {
+      "lambda": 0.71,
+      "m": 14629,
+      "k": 0,
+      "upper": 0.0005201225873640829
+    },
+    {
+      "lambda": 0.715,
+      "m": 14629,
+      "k": 0,
+      "upper": 0.0005201225873640829
+    },
+    {
+      "lambda": 0.72,
+      "m": 14629,
+      "k": 0,
+      "upper": 0.0005201225873640829
+    },
+    {
+      "lambda": 0.725,
+      "m": 14629,
+      "k": 0,
+      "upper": 0.0005201225873640829
+    },
+    {
+      "lambda": 0.73,
+      "m": 14629,
+      "k": 0,
+      "upper": 0.0005201225873640829
+    },
+    {
+      "lambda": 0.735,
+      "m": 14629,
+      "k": 0,
+      "upper": 0.0005201225873640829
+    },
+    {
+      "lambda": 0.74,
+      "m": 14629,
+      "k": 0,
+      "upper": 0.0005201225873640829
+    },
+    {
+      "lambda": 0.745,
+      "m": 14629,
+      "k": 0,
+      "upper": 0.0005201225873640829
+    },
+    {
+      "lambda": 0.75,
+      "m": 14629,
+      "k": 0,
+      "upper": 0.0005201225873640829
+    },
+    {
+      "lambda": 0.755,
+      "m": 14629,
+      "k": 0,
+      "upper": 0.0005201225873640829
+    },
+    {
+      "lambda": 0.76,
+      "m": 14629,
+      "k": 0,
+      "upper": 0.0005201225873640829
+    },
+    {
+      "lambda": 0.765,
+      "m": 14629,
+      "k": 0,
+      "upper": 0.0005201225873640829
+    },
+    {
+      "lambda": 0.77,
+      "m": 14628,
+      "k": 0,
+      "upper": 0.0005201581347588673
+    },
+    {
+      "lambda": 0.775,
+      "m": 14628,
+      "k": 0,
+      "upper": 0.0005201581347588673
+    },
+    {
+      "lambda": 0.78,
+      "m": 14628,
+      "k": 0,
+      "upper": 0.0005201581347588673
+    },
+    {
+      "lambda": 0.785,
+      "m": 14627,
+      "k": 0,
+      "upper": 0.0005201936870129047
+    },
+    {
+      "lambda": 0.79,
+      "m": 14627,
+      "k": 0,
+      "upper": 0.0005201936870129047
+    },
+    {
+      "lambda": 0.795,
+      "m": 14627,
+      "k": 0,
+      "upper": 0.0005201936870129047
+    },
+    {
+      "lambda": 0.8,
+      "m": 14627,
+      "k": 0,
+      "upper": 0.0005201936870129047
+    },
+    {
+      "lambda": 0.805,
+      "m": 14618,
+      "k": 0,
+      "upper": 0.0005205138761301282
+    },
+    {
+      "lambda": 0.81,
+      "m": 14618,
+      "k": 0,
+      "upper": 0.0005205138761301282
+    },
+    {
+      "lambda": 0.815,
+      "m": 14618,
+      "k": 0,
+      "upper": 0.0005205138761301282
+    },
+    {
+      "lambda": 0.82,
+      "m": 14618,
+      "k": 0,
+      "upper": 0.0005205138761301282
+    },
+    {
+      "lambda": 0.825,
+      "m": 14618,
+      "k": 0,
+      "upper": 0.0005205138761301282
+    },
+    {
+      "lambda": 0.83,
+      "m": 14618,
+      "k": 0,
+      "upper": 0.0005205138761301282
+    },
+    {
+      "lambda": 0.835,
+      "m": 14618,
+      "k": 0,
+      "upper": 0.0005205138761301282
+    },
+    {
+      "lambda": 0.84,
+      "m": 14618,
+      "k": 0,
+      "upper": 0.0005205138761301282
+    },
+    {
+      "lambda": 0.845,
+      "m": 14618,
+      "k": 0,
+      "upper": 0.0005205138761301282
+    },
+    {
+      "lambda": 0.85,
+      "m": 14618,
+      "k": 0,
+      "upper": 0.0005205138761301282
+    },
+    {
+      "lambda": 0.855,
+      "m": 14618,
+      "k": 0,
+      "upper": 0.0005205138761301282
+    },
+    {
+      "lambda": 0.86,
+      "m": 14618,
+      "k": 0,
+      "upper": 0.0005205138761301282
+    },
+    {
+      "lambda": 0.865,
+      "m": 14618,
+      "k": 0,
+      "upper": 0.0005205138761301282
+    },
+    {
+      "lambda": 0.87,
+      "m": 14618,
+      "k": 0,
+      "upper": 0.0005205138761301282
+    },
+    {
+      "lambda": 0.875,
+      "m": 14618,
+      "k": 0,
+      "upper": 0.0005205138761301282
+    },
+    {
+      "lambda": 0.88,
+      "m": 14618,
+      "k": 0,
+      "upper": 0.0005205138761301282
+    },
+    {
+      "lambda": 0.885,
+      "m": 14618,
+      "k": 0,
+      "upper": 0.0005205138761301282
+    },
+    {
+      "lambda": 0.89,
+      "m": 14618,
+      "k": 0,
+      "upper": 0.0005205138761301282
+    },
+    {
+      "lambda": 0.895,
+      "m": 14618,
+      "k": 0,
+      "upper": 0.0005205138761301282
+    },
+    {
+      "lambda": 0.9,
+      "m": 14618,
+      "k": 0,
+      "upper": 0.0005205138761301282
+    },
+    {
+      "lambda": 0.905,
+      "m": 14610,
+      "k": 0,
+      "upper": 0.0005207988197638554
+    },
+    {
+      "lambda": 0.91,
+      "m": 14610,
+      "k": 0,
+      "upper": 0.0005207988197638554
+    },
+    {
+      "lambda": 0.915,
+      "m": 14610,
+      "k": 0,
+      "upper": 0.0005207988197638554
+    },
+    {
+      "lambda": 0.92,
+      "m": 14610,
+      "k": 0,
+      "upper": 0.0005207988197638554
+    },
+    {
+      "lambda": 0.925,
+      "m": 14610,
+      "k": 0,
+      "upper": 0.0005207988197638554
+    },
+    {
+      "lambda": 0.93,
+      "m": 14610,
+      "k": 0,
+      "upper": 0.0005207988197638554
+    },
+    {
+      "lambda": 0.935,
+      "m": 14610,
+      "k": 0,
+      "upper": 0.0005207988197638554
+    },
+    {
+      "lambda": 0.94,
+      "m": 14610,
+      "k": 0,
+      "upper": 0.0005207988197638554
+    },
+    {
+      "lambda": 0.945,
+      "m": 14610,
+      "k": 0,
+      "upper": 0.0005207988197638554
+    },
+    {
+      "lambda": 0.95,
+      "m": 14610,
+      "k": 0,
+      "upper": 0.0005207988197638554
+    },
+    {
+      "lambda": 0.955,
+      "m": 14610,
+      "k": 0,
+      "upper": 0.0005207988197638554
+    },
+    {
+      "lambda": 0.96,
+      "m": 14610,
+      "k": 0,
+      "upper": 0.0005207988197638554
+    },
+    {
+      "lambda": 0.965,
+      "m": 14610,
+      "k": 0,
+      "upper": 0.0005207988197638554
+    },
+    {
+      "lambda": 0.97,
+      "m": 14611,
+      "k": 0,
+      "upper": 0.0005207631847498391
+    },
+    {
+      "lambda": 0.975,
+      "m": 14611,
+      "k": 0,
+      "upper": 0.0005207631847498391
+    },
+    {
+      "lambda": 0.98,
+      "m": 14611,
+      "k": 0,
+      "upper": 0.0005207631847498391
+    },
+    {
+      "lambda": 0.985,
+      "m": 14611,
+      "k": 0,
+      "upper": 0.0005207631847498391
+    },
+    {
+      "lambda": 0.99,
+      "m": 14504,
+      "k": 0,
+      "upper": 0.0005246039902047675
+    },
+    {
+      "lambda": 0.995,
+      "m": 14502,
+      "k": 0,
+      "upper": 0.0005246763204133573
+    },
+    {
+      "lambda": 1.0,
+      "m": 14165,
+      "k": 0,
+      "upper": 0.0005371555595764817
+    }
+  ],
+  "threshold_table_lgbm_pairs": [
+    {
+      "lambda": 0.5,
+      "m": 15198,
+      "k": 22,
+      "upper": 0.002770228838768333
+    },
+    {
+      "lambda": 0.505,
+      "m": 15198,
+      "k": 22,
+      "upper": 0.002770228838768333
+    },
+    {
+      "lambda": 0.51,
+      "m": 15198,
+      "k": 22,
+      "upper": 0.002770228838768333
+    },
+    {
+      "lambda": 0.515,
+      "m": 15198,
+      "k": 22,
+      "upper": 0.002770228838768333
+    },
+    {
+      "lambda": 0.52,
+      "m": 15198,
+      "k": 22,
+      "upper": 0.002770228838768333
+    },
+    {
+      "lambda": 0.525,
+      "m": 15198,
+      "k": 22,
+      "upper": 0.002770228838768333
+    },
+    {
+      "lambda": 0.53,
+      "m": 15198,
+      "k": 22,
+      "upper": 0.002770228838768333
+    },
+    {
+      "lambda": 0.535,
+      "m": 15198,
+      "k": 22,
+      "upper": 0.002770228838768333
+    },
+    {
+      "lambda": 0.54,
+      "m": 15198,
+      "k": 22,
+      "upper": 0.002770228838768333
+    },
+    {
+      "lambda": 0.545,
+      "m": 15198,
+      "k": 22,
+      "upper": 0.002770228838768333
+    },
+    {
+      "lambda": 0.55,
+      "m": 15198,
+      "k": 22,
+      "upper": 0.002770228838768333
+    },
+    {
+      "lambda": 0.555,
+      "m": 15198,
+      "k": 22,
+      "upper": 0.002770228838768333
+    },
+    {
+      "lambda": 0.56,
+      "m": 15186,
+      "k": 13,
+      "upper": 0.0019525073792036152
+    },
+    {
+      "lambda": 0.565,
+      "m": 15186,
+      "k": 13,
+      "upper": 0.0019525073792036152
+    },
+    {
+      "lambda": 0.57,
+      "m": 15186,
+      "k": 13,
+      "upper": 0.0019525073792036152
+    },
+    {
+      "lambda": 0.575,
+      "m": 15186,
+      "k": 13,
+      "upper": 0.0019525073792036152
+    },
+    {
+      "lambda": 0.58,
+      "m": 15186,
+      "k": 13,
+      "upper": 0.0019525073792036152
+    },
+    {
+      "lambda": 0.585,
+      "m": 15185,
+      "k": 13,
+      "upper": 0.0019526358899444472
+    },
+    {
+      "lambda": 0.59,
+      "m": 15185,
+      "k": 13,
+      "upper": 0.0019526358899444472
+    },
+    {
+      "lambda": 0.595,
+      "m": 15185,
+      "k": 13,
+      "upper": 0.0019526358899444472
+    },
+    {
+      "lambda": 0.6,
+      "m": 15185,
+      "k": 13,
+      "upper": 0.0019526358899444472
+    },
+    {
+      "lambda": 0.605,
+      "m": 15185,
+      "k": 13,
+      "upper": 0.0019526358899444472
+    },
+    {
+      "lambda": 0.61,
+      "m": 15185,
+      "k": 13,
+      "upper": 0.0019526358899444472
+    },
+    {
+      "lambda": 0.615,
+      "m": 15185,
+      "k": 13,
+      "upper": 0.0019526358899444472
+    },
+    {
+      "lambda": 0.62,
+      "m": 15185,
+      "k": 13,
+      "upper": 0.0019526358899444472
+    },
+    {
+      "lambda": 0.625,
+      "m": 15185,
+      "k": 13,
+      "upper": 0.0019526358899444472
+    },
+    {
+      "lambda": 0.63,
+      "m": 15185,
+      "k": 13,
+      "upper": 0.0019526358899444472
+    },
+    {
+      "lambda": 0.635,
+      "m": 15185,
+      "k": 13,
+      "upper": 0.0019526358899444472
+    },
+    {
+      "lambda": 0.64,
+      "m": 15185,
+      "k": 13,
+      "upper": 0.0019526358899444472
+    },
+    {
+      "lambda": 0.645,
+      "m": 15185,
+      "k": 13,
+      "upper": 0.0019526358899444472
+    },
+    {
+      "lambda": 0.65,
+      "m": 15185,
+      "k": 13,
+      "upper": 0.0019526358899444472
+    },
+    {
+      "lambda": 0.655,
+      "m": 15185,
+      "k": 13,
+      "upper": 0.0019526358899444472
+    },
+    {
+      "lambda": 0.66,
+      "m": 15185,
+      "k": 13,
+      "upper": 0.0019526358899444472
+    },
+    {
+      "lambda": 0.665,
+      "m": 15185,
+      "k": 13,
+      "upper": 0.0019526358899444472
+    },
+    {
+      "lambda": 0.67,
+      "m": 15185,
+      "k": 13,
+      "upper": 0.0019526358899444472
+    },
+    {
+      "lambda": 0.675,
+      "m": 15185,
+      "k": 13,
+      "upper": 0.0019526358899444472
+    },
+    {
+      "lambda": 0.68,
+      "m": 15185,
+      "k": 13,
+      "upper": 0.0019526358899444472
+    },
+    {
+      "lambda": 0.685,
+      "m": 15185,
+      "k": 13,
+      "upper": 0.0019526358899444472
+    },
+    {
+      "lambda": 0.69,
+      "m": 15185,
+      "k": 13,
+      "upper": 0.0019526358899444472
+    },
+    {
+      "lambda": 0.695,
+      "m": 15179,
+      "k": 12,
+      "upper": 0.001858162176837143
+    },
+    {
+      "lambda": 0.7,
+      "m": 15179,
+      "k": 12,
+      "upper": 0.001858162176837143
+    },
+    {
+      "lambda": 0.705,
+      "m": 15179,
+      "k": 12,
+      "upper": 0.001858162176837143
+    },
+    {
+      "lambda": 0.71,
+      "m": 15179,
+      "k": 12,
+      "upper": 0.001858162176837143
+    },
+    {
+      "lambda": 0.715,
+      "m": 15179,
+      "k": 12,
+      "upper": 0.001858162176837143
+    },
+    {
+      "lambda": 0.72,
+      "m": 15179,
+      "k": 12,
+      "upper": 0.001858162176837143
+    },
+    {
+      "lambda": 0.725,
+      "m": 15179,
+      "k": 12,
+      "upper": 0.001858162176837143
+    },
+    {
+      "lambda": 0.73,
+      "m": 15179,
+      "k": 12,
+      "upper": 0.001858162176837143
+    },
+    {
+      "lambda": 0.735,
+      "m": 15179,
+      "k": 12,
+      "upper": 0.001858162176837143
+    },
+    {
+      "lambda": 0.74,
+      "m": 15179,
+      "k": 12,
+      "upper": 0.001858162176837143
+    },
+    {
+      "lambda": 0.745,
+      "m": 15179,
+      "k": 12,
+      "upper": 0.001858162176837143
+    },
+    {
+      "lambda": 0.75,
+      "m": 15179,
+      "k": 12,
+      "upper": 0.001858162176837143
+    },
+    {
+      "lambda": 0.755,
+      "m": 15179,
+      "k": 12,
+      "upper": 0.001858162176837143
+    },
+    {
+      "lambda": 0.76,
+      "m": 15179,
+      "k": 12,
+      "upper": 0.001858162176837143
+    },
+    {
+      "lambda": 0.765,
+      "m": 15179,
+      "k": 12,
+      "upper": 0.001858162176837143
+    },
+    {
+      "lambda": 0.77,
+      "m": 15178,
+      "k": 12,
+      "upper": 0.0018582845361140086
+    },
+    {
+      "lambda": 0.775,
+      "m": 15178,
+      "k": 12,
+      "upper": 0.0018582845361140086
+    },
+    {
+      "lambda": 0.78,
+      "m": 15178,
+      "k": 12,
+      "upper": 0.0018582845361140086
+    },
+    {
+      "lambda": 0.785,
+      "m": 15176,
+      "k": 11,
+      "upper": 0.001762109999501005
+    },
+    {
+      "lambda": 0.79,
+      "m": 15176,
+      "k": 11,
+      "upper": 0.001762109999501005
+    },
+    {
+      "lambda": 0.795,
+      "m": 15176,
+      "k": 11,
+      "upper": 0.001762109999501005
+    },
+    {
+      "lambda": 0.8,
+      "m": 15176,
+      "k": 11,
+      "upper": 0.001762109999501005
+    },
+    {
+      "lambda": 0.805,
+      "m": 15136,
+      "k": 7,
+      "upper": 0.0013649112547970352
+    },
+    {
+      "lambda": 0.81,
+      "m": 15136,
+      "k": 7,
+      "upper": 0.0013649112547970352
+    },
+    {
+      "lambda": 0.815,
+      "m": 15136,
+      "k": 7,
+      "upper": 0.0013649112547970352
+    },
+    {
+      "lambda": 0.82,
+      "m": 15136,
+      "k": 7,
+      "upper": 0.0013649112547970352
+    },
+    {
+      "lambda": 0.825,
+      "m": 15136,
+      "k": 7,
+      "upper": 0.0013649112547970352
+    },
+    {
+      "lambda": 0.83,
+      "m": 15136,
+      "k": 7,
+      "upper": 0.0013649112547970352
+    },
+    {
+      "lambda": 0.835,
+      "m": 15136,
+      "k": 7,
+      "upper": 0.0013649112547970352
+    },
+    {
+      "lambda": 0.84,
+      "m": 15136,
+      "k": 7,
+      "upper": 0.0013649112547970352
+    },
+    {
+      "lambda": 0.845,
+      "m": 15136,
+      "k": 7,
+      "upper": 0.0013649112547970352
+    },
+    {
+      "lambda": 0.85,
+      "m": 15136,
+      "k": 7,
+      "upper": 0.0013649112547970352
+    },
+    {
+      "lambda": 0.855,
+      "m": 15136,
+      "k": 7,
+      "upper": 0.0013649112547970352
+    },
+    {
+      "lambda": 0.86,
+      "m": 15136,
+      "k": 7,
+      "upper": 0.0013649112547970352
+    },
+    {
+      "lambda": 0.865,
+      "m": 15136,
+      "k": 7,
+      "upper": 0.0013649112547970352
+    },
+    {
+      "lambda": 0.87,
+      "m": 15136,
+      "k": 7,
+      "upper": 0.0013649112547970352
+    },
+    {
+      "lambda": 0.875,
+      "m": 15136,
+      "k": 7,
+      "upper": 0.0013649112547970352
+    },
+    {
+      "lambda": 0.88,
+      "m": 15136,
+      "k": 7,
+      "upper": 0.0013649112547970352
+    },
+    {
+      "lambda": 0.885,
+      "m": 15136,
+      "k": 7,
+      "upper": 0.0013649112547970352
+    },
+    {
+      "lambda": 0.89,
+      "m": 15136,
+      "k": 7,
+      "upper": 0.0013649112547970352
+    },
+    {
+      "lambda": 0.895,
+      "m": 15136,
+      "k": 7,
+      "upper": 0.0013649112547970352
+    },
+    {
+      "lambda": 0.9,
+      "m": 15136,
+      "k": 7,
+      "upper": 0.0013649112547970352
+    },
+    {
+      "lambda": 0.905,
+      "m": 15117,
+      "k": 6,
+      "upper": 0.0012608697099399286
+    },
+    {
+      "lambda": 0.91,
+      "m": 15117,
+      "k": 6,
+      "upper": 0.0012608697099399286
+    },
+    {
+      "lambda": 0.915,
+      "m": 15117,
+      "k": 6,
+      "upper": 0.0012608697099399286
+    },
+    {
+      "lambda": 0.92,
+      "m": 15117,
+      "k": 6,
+      "upper": 0.0012608697099399286
+    },
+    {
+      "lambda": 0.925,
+      "m": 15117,
+      "k": 6,
+      "upper": 0.0012608697099399286
+    },
+    {
+      "lambda": 0.93,
+      "m": 15117,
+      "k": 6,
+      "upper": 0.0012608697099399286
+    },
+    {
+      "lambda": 0.935,
+      "m": 15117,
+      "k": 6,
+      "upper": 0.0012608697099399286
+    },
+    {
+      "lambda": 0.94,
+      "m": 15117,
+      "k": 6,
+      "upper": 0.0012608697099399286
+    },
+    {
+      "lambda": 0.945,
+      "m": 15117,
+      "k": 6,
+      "upper": 0.0012608697099399286
+    },
+    {
+      "lambda": 0.95,
+      "m": 15117,
+      "k": 6,
+      "upper": 0.0012608697099399286
+    },
+    {
+      "lambda": 0.955,
+      "m": 15117,
+      "k": 6,
+      "upper": 0.0012608697099399286
+    },
+    {
+      "lambda": 0.96,
+      "m": 15117,
+      "k": 6,
+      "upper": 0.0012608697099399286
+    },
+    {
+      "lambda": 0.965,
+      "m": 15117,
+      "k": 6,
+      "upper": 0.0012608697099399286
+    },
+    {
+      "lambda": 0.97,
+      "m": 15116,
+      "k": 6,
+      "upper": 0.0012609530868009523
+    },
+    {
+      "lambda": 0.975,
+      "m": 15116,
+      "k": 6,
+      "upper": 0.0012609530868009523
+    },
+    {
+      "lambda": 0.98,
+      "m": 15116,
+      "k": 6,
+      "upper": 0.0012609530868009523
+    },
+    {
+      "lambda": 0.985,
+      "m": 15116,
+      "k": 6,
+      "upper": 0.0012609530868009523
+    },
+    {
+      "lambda": 0.99,
+      "m": 14936,
+      "k": 1,
+      "upper": 0.000669965454658067
+    },
+    {
+      "lambda": 0.995,
+      "m": 14934,
+      "k": 1,
+      "upper": 0.000670055151105803
+    },
+    {
+      "lambda": 1.0,
+      "m": 14511,
+      "k": 1,
+      "upper": 0.0006895813964472619
+    }
+  ],
+  "threshold_table_logreg_matches": [
+    {
+      "lambda": 0.5,
+      "m": 14561,
+      "k": 2,
+      "upper": 0.0008281690561374076
+    },
+    {
+      "lambda": 0.505,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.51,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.515,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.52,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.525,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.53,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.535,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.54,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.545,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.55,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.555,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.56,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.565,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.57,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.575,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.58,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.585,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.59,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.595,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.6,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.605,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.61,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.615,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.62,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.625,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.63,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.635,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.64,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.645,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.65,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.655,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.66,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.665,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.67,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.675,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.68,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.685,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.69,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.695,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.7,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.705,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.71,
+      "m": 14557,
+      "k": 2,
+      "upper": 0.0008283965433442701
+    },
+    {
+      "lambda": 0.715,
+      "m": 14558,
+      "k": 2,
+      "upper": 0.0008283396598268838
+    },
+    {
+      "lambda": 0.72,
+      "m": 14558,
+      "k": 2,
+      "upper": 0.0008283396598268838
+    },
+    {
+      "lambda": 0.725,
+      "m": 14558,
+      "k": 2,
+      "upper": 0.0008283396598268838
+    },
+    {
+      "lambda": 0.73,
+      "m": 14558,
+      "k": 2,
+      "upper": 0.0008283396598268838
+    },
+    {
+      "lambda": 0.735,
+      "m": 14558,
+      "k": 2,
+      "upper": 0.0008283396598268838
+    },
+    {
+      "lambda": 0.74,
+      "m": 14558,
+      "k": 2,
+      "upper": 0.0008283396598268838
+    },
+    {
+      "lambda": 0.745,
+      "m": 14558,
+      "k": 2,
+      "upper": 0.0008283396598268838
+    },
+    {
+      "lambda": 0.75,
+      "m": 14558,
+      "k": 2,
+      "upper": 0.0008283396598268838
+    },
+    {
+      "lambda": 0.755,
+      "m": 14549,
+      "k": 2,
+      "upper": 0.0008288518928905191
+    },
+    {
+      "lambda": 0.76,
+      "m": 14549,
+      "k": 2,
+      "upper": 0.0008288518928905191
+    },
+    {
+      "lambda": 0.765,
+      "m": 14549,
+      "k": 2,
+      "upper": 0.0008288518928905191
+    },
+    {
+      "lambda": 0.77,
+      "m": 14549,
+      "k": 2,
+      "upper": 0.0008288518928905191
+    },
+    {
+      "lambda": 0.775,
+      "m": 14549,
+      "k": 2,
+      "upper": 0.0008288518928905191
+    },
+    {
+      "lambda": 0.78,
+      "m": 14548,
+      "k": 2,
+      "upper": 0.0008289088467839644
+    },
+    {
+      "lambda": 0.785,
+      "m": 14460,
+      "k": 0,
+      "upper": 0.000526199875507737
+    },
+    {
+      "lambda": 0.79,
+      "m": 14453,
+      "k": 0,
+      "upper": 0.0005264546620148349
+    },
+    {
+      "lambda": 0.795,
+      "m": 14453,
+      "k": 0,
+      "upper": 0.0005264546620148349
+    },
+    {
+      "lambda": 0.8,
+      "m": 14453,
+      "k": 0,
+      "upper": 0.0005264546620148349
+    },
+    {
+      "lambda": 0.805,
+      "m": 14453,
+      "k": 0,
+      "upper": 0.0005264546620148349
+    },
+    {
+      "lambda": 0.81,
+      "m": 14453,
+      "k": 0,
+      "upper": 0.0005264546620148349
+    },
+    {
+      "lambda": 0.815,
+      "m": 14453,
+      "k": 0,
+      "upper": 0.0005264546620148349
+    },
+    {
+      "lambda": 0.82,
+      "m": 14453,
+      "k": 0,
+      "upper": 0.0005264546620148349
+    },
+    {
+      "lambda": 0.825,
+      "m": 14453,
+      "k": 0,
+      "upper": 0.0005264546620148349
+    },
+    {
+      "lambda": 0.83,
+      "m": 14453,
+      "k": 0,
+      "upper": 0.0005264546620148349
+    },
+    {
+      "lambda": 0.835,
+      "m": 14453,
+      "k": 0,
+      "upper": 0.0005264546620148349
+    },
+    {
+      "lambda": 0.84,
+      "m": 14453,
+      "k": 0,
+      "upper": 0.0005264546620148349
+    },
+    {
+      "lambda": 0.845,
+      "m": 14453,
+      "k": 0,
+      "upper": 0.0005264546620148349
+    },
+    {
+      "lambda": 0.85,
+      "m": 14453,
+      "k": 0,
+      "upper": 0.0005264546620148349
+    },
+    {
+      "lambda": 0.855,
+      "m": 14453,
+      "k": 0,
+      "upper": 0.0005264546620148349
+    },
+    {
+      "lambda": 0.86,
+      "m": 14453,
+      "k": 0,
+      "upper": 0.0005264546620148349
+    },
+    {
+      "lambda": 0.865,
+      "m": 14453,
+      "k": 0,
+      "upper": 0.0005264546620148349
+    },
+    {
+      "lambda": 0.87,
+      "m": 14453,
+      "k": 0,
+      "upper": 0.0005264546620148349
+    },
+    {
+      "lambda": 0.875,
+      "m": 14453,
+      "k": 0,
+      "upper": 0.0005264546620148349
+    },
+    {
+      "lambda": 0.88,
+      "m": 14453,
+      "k": 0,
+      "upper": 0.0005264546620148349
+    },
+    {
+      "lambda": 0.885,
+      "m": 14453,
+      "k": 0,
+      "upper": 0.0005264546620148349
+    },
+    {
+      "lambda": 0.89,
+      "m": 14453,
+      "k": 0,
+      "upper": 0.0005264546620148349
+    },
+    {
+      "lambda": 0.895,
+      "m": 14453,
+      "k": 0,
+      "upper": 0.0005264546620148349
+    },
+    {
+      "lambda": 0.9,
+      "m": 14453,
+      "k": 0,
+      "upper": 0.0005264546620148349
+    },
+    {
+      "lambda": 0.905,
+      "m": 14453,
+      "k": 0,
+      "upper": 0.0005264546620148349
+    },
+    {
+      "lambda": 0.91,
+      "m": 14386,
+      "k": 0,
+      "upper": 0.0005289058738046015
+    },
+    {
+      "lambda": 0.915,
+      "m": 14385,
+      "k": 0,
+      "upper": 0.0005289426319532774
+    },
+    {
+      "lambda": 0.92,
+      "m": 14385,
+      "k": 0,
+      "upper": 0.0005289426319532774
+    },
+    {
+      "lambda": 0.925,
+      "m": 14384,
+      "k": 0,
+      "upper": 0.0005289793952115785
+    },
+    {
+      "lambda": 0.93,
+      "m": 14384,
+      "k": 0,
+      "upper": 0.0005289793952115785
+    },
+    {
+      "lambda": 0.935,
+      "m": 14384,
+      "k": 0,
+      "upper": 0.0005289793952115785
+    },
+    {
+      "lambda": 0.94,
+      "m": 14384,
+      "k": 0,
+      "upper": 0.0005289793952115785
+    },
+    {
+      "lambda": 0.945,
+      "m": 14290,
+      "k": 0,
+      "upper": 0.0005324581091945778
+    },
+    {
+      "lambda": 0.95,
+      "m": 14290,
+      "k": 0,
+      "upper": 0.0005324581091945778
+    },
+    {
+      "lambda": 0.955,
+      "m": 14290,
+      "k": 0,
+      "upper": 0.0005324581091945778
+    },
+    {
+      "lambda": 0.96,
+      "m": 14290,
+      "k": 0,
+      "upper": 0.0005324581091945778
+    },
+    {
+      "lambda": 0.965,
+      "m": 14290,
+      "k": 0,
+      "upper": 0.0005324581091945778
+    },
+    {
+      "lambda": 0.97,
+      "m": 14290,
+      "k": 0,
+      "upper": 0.0005324581091945778
+    },
+    {
+      "lambda": 0.975,
+      "m": 14290,
+      "k": 0,
+      "upper": 0.0005324581091945778
+    },
+    {
+      "lambda": 0.98,
+      "m": 14218,
+      "k": 0,
+      "upper": 0.0005351537572425289
+    },
+    {
+      "lambda": 0.985,
+      "m": 14218,
+      "k": 0,
+      "upper": 0.0005351537572425289
+    },
+    {
+      "lambda": 0.99,
+      "m": 13380,
+      "k": 2,
+      "upper": 0.0009012407958041072
+    },
+    {
+      "lambda": 0.995,
+      "m": 13380,
+      "k": 2,
+      "upper": 0.0009012407958041072
+    },
+    {
+      "lambda": 1.0,
+      "m": 1227,
+      "k": 3,
+      "upper": 0.011315715506753213
+    }
+  ],
+  "feature_importance_gain": {
+    "rank_in_theirs": 926493.1347589232,
+    "qty_rel": 66185.65127970651,
+    "time_mod_hour": 11699.39895767346,
+    "gross_rel": 7641.320196278393,
+    "time_diff_min": 4053.5059204716235,
+    "px_rel": 2611.2655158266425,
+    "px_rel_unit": 1115.115762643516,
+    "acct_equal": 779.956947889179,
+    "ref_equal": 606.8539321832359,
+    "qty_log_ratio": 579.1773360986263,
+    "n_cand_ours": 516.3885496277362,
+    "ref_both": 276.1460268609226,
+    "comm_rel": 249.03027764335275,
+    "n_cand_theirs": 192.12080086395144,
+    "td_diff": 79.894516736269,
+    "sd_diff": 4.085949819535017,
+    "comm_theirs_zero": 0.0,
+    "inst_score": 0.0
+  },
+  "diagnostics_valid": {
+    "records_with_name_only": 9781,
+    "name_to_isin_accuracy": 1.0,
+    "leftover_true_pairs": 17080,
+    "blocking_recall": 0.9999414519906323,
+    "candidate_pairs": 100063,
+    "exact_matches": 22690
+  },
+  "wrong_match_examples_valid": {
+    "Exact rules only": [
+      {
+        "stage": "exact",
+        "ours_trade_break": "none",
+        "ours_detail": "",
+        "theirs_trade_break": "Quantity",
+        "theirs_detail": "quantity 63 vs 36 (digits swapped)"
+      }
+    ],
+    "Exact + tolerance rules": [
+      {
+        "stage": "exact",
+        "ours_trade_break": "none",
+        "ours_detail": "",
+        "theirs_trade_break": "Quantity",
+        "theirs_detail": "quantity 63 vs 36 (digits swapped)"
+      }
+    ],
+    "Exact + logistic regression, stated limit": [
+      {
+        "stage": "exact",
+        "ours_trade_break": "none",
+        "ours_detail": "",
+        "theirs_trade_break": "Quantity",
+        "theirs_detail": "quantity 63 vs 36 (digits swapped)"
+      },
+      {
+        "stage": "logreg",
+        "ours_trade_break": "Account",
+        "ours_detail": "account 129 vs 211",
+        "theirs_trade_break": "Missing",
+        "theirs_detail": "trade not booked in our blotter"
+      },
+      {
+        "stage": "logreg",
+        "ours_trade_break": "Date",
+        "ours_detail": "trade date 2026-10-27 vs 2026-10-26",
+        "theirs_trade_break": "Missing",
+        "theirs_detail": "trade not booked in our blotter"
+      },
+      {
+        "stage": "logreg",
+        "ours_trade_break": "Quantity",
+        "ours_detail": "quantity 63 vs 36 (digits swapped)",
+        "theirs_trade_break": "none",
+        "theirs_detail": ""
+      },
+      {
+        "stage": "logreg",
+        "ours_trade_break": "Account",
+        "ours_detail": "account 134 vs 217",
+        "theirs_trade_break": "Quantity",
+        "theirs_detail": "quantity 198 vs 1980 (x10)"
+      }
+    ],
+    "Exact + LightGBM, plain 0.5 cut-off": [
+      {
+        "stage": "exact",
+        "ours_trade_break": "none",
+        "ours_detail": "",
+        "theirs_trade_break": "Quantity",
+        "theirs_detail": "quantity 63 vs 36 (digits swapped)"
+      },
+      {
+        "stage": "lgbm 0.5",
+        "ours_trade_break": "Quantity",
+        "ours_detail": "quantity 63 vs 36 (digits swapped)",
+        "theirs_trade_break": "none",
+        "theirs_detail": ""
+      }
+    ],
+    "Exact + LightGBM, stated limit": [
+      {
+        "stage": "exact",
+        "ours_trade_break": "none",
+        "ours_detail": "",
+        "theirs_trade_break": "Quantity",
+        "theirs_detail": "quantity 63 vs 36 (digits swapped)"
+      },
+      {
+        "stage": "lgbm",
+        "ours_trade_break": "Quantity",
+        "ours_detail": "quantity 63 vs 36 (digits swapped)",
+        "theirs_trade_break": "none",
+        "theirs_detail": ""
+      }
+    ]
+  },
+  "calibration_valid": {
+    "raw": [
+      {
+        "bin": 0,
+        "mean_pred": 8.736435296714835e-05,
+        "observed": 0.0011708895138997863,
+        "n": 82843
+      },
+      {
+        "bin": 1,
+        "mean_pred": 0.16141252692157315,
+        "observed": 0.9552845528455285,
+        "n": 246
+      },
+      {
+        "bin": 2,
+        "mean_pred": 0.23513523243605747,
+        "observed": 0.9719626168224299,
+        "n": 107
+      },
+      {
+        "bin": 3,
+        "mean_pred": 0.3401683494305493,
+        "observed": 0.9433962264150944,
+        "n": 53
+      },
+      {
+        "bin": 4,
+        "mean_pred": 0.4454899864903809,
+        "observed": 0.9259259259259259,
+        "n": 27
+      },
+      {
+        "bin": 5,
+        "mean_pred": 0.5541638522200353,
+        "observed": 0.8333333333333334,
+        "n": 18
+      },
+      {
+        "bin": 6,
+        "mean_pred": 0.6578480773335859,
+        "observed": 0.8275862068965517,
+        "n": 29
+      },
+      {
+        "bin": 7,
+        "mean_pred": 0.759561132440032,
+        "observed": 0.9705882352941176,
+        "n": 102
+      },
+      {
+        "bin": 8,
+        "mean_pred": 0.8653875480767114,
+        "observed": 0.9943396226415094,
+        "n": 530
+      },
+      {
+        "bin": 9,
+        "mean_pred": 0.9972743354733099,
+        "observed": 0.9995654333250559,
+        "n": 16108
+      }
+    ],
+    "calibrated": [
+      {
+        "bin": 0,
+        "mean_pred": 0.00011284371107808517,
+        "observed": 0.0005800323851415037,
+        "n": 82754
+      },
+      {
+        "bin": 1,
+        "mean_pred": 0.13536935317078497,
+        "observed": 0.6386554621848739,
+        "n": 119
+      },
+      {
+        "bin": 2,
+        "mean_pred": 0.20902710088087623,
+        "observed": 0.75,
+        "n": 4
+      },
+      {
+        "bin": 3,
+        "mean_pred": 0.30982981881279853,
+        "observed": 0.9703947368421053,
+        "n": 304
+      },
+      {
+        "bin": 4,
+        "mean_pred": 0.45569963661217094,
+        "observed": 0.9,
+        "n": 10
+      },
+      {
+        "bin": 5,
+        "mean_pred": 0.554697497024229,
+        "observed": 0.9431818181818182,
+        "n": 88
+      },
+      {
+        "bin": 6,
+        "mean_pred": 0.6902727779251133,
+        "observed": 0.9099099099099099,
+        "n": 111
+      },
+      {
+        "bin": 7,
+        "mean_pred": 0.7497041748253811,
+        "observed": 0.9803921568627451,
+        "n": 51
+      },
+      {
+        "bin": 8,
+        "mean_pred": 0.8000554598711397,
+        "observed": 0.9955223880597015,
+        "n": 1340
+      },
+      {
+        "bin": 9,
+        "mean_pred": 0.9952809091523137,
+        "observed": 0.9997382541552153,
+        "n": 15282
+      }
+    ]
+  },
+  "runtime_seconds": 112.3
+}

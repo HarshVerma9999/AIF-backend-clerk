@@ -1,0 +1,89 @@
+{
+  "note": "Locked test set. Generated once; scored once, for the final report.",
+  "config": {
+    "split": "test",
+    "start": "2026-12-14",
+    "n_days": 10,
+    "seed": 404,
+    "trades_per_day": 4000,
+    "include_held_out_brokers": true,
+    "held_out_break_type": "Account",
+    "include_held_out_break_type": true,
+    "break_rate": 0.05,
+    "break_weights": {
+      "Price": 0.18,
+      "Quantity": 0.16,
+      "Fee": 0.16,
+      "Date": 0.14,
+      "Account": 0.12,
+      "Missing": 0.14,
+      "Duplicate": 0.1
+    },
+    "price_rounding": true,
+    "timezone_conventions": true,
+    "missing_client_ref": true,
+    "account_formats": true,
+    "pence_mislabel": true,
+    "fee_booked_next_day": 0.02,
+    "settlement_cycle": 2,
+    "n_accounts": 400
+  },
+  "files": {
+    "ours_blotter.csv": {
+      "rows": 39851,
+      "sha256": "370841b0fd2268f8e90858128c5f17153e81e6e6b76b933eb2d3a30d2ddfe3dd"
+    },
+    "confirmations/B01_confirmations.fix": {
+      "rows": 5814,
+      "sha256": "eac24d899660c3e0de194c1dc138474ecd5ebf39955fe480a474e43a4b169252"
+    },
+    "confirmations/B02_confirmations.fix": {
+      "rows": 4722,
+      "sha256": "224c7b730a89e80f2733bb9fb4770812dd8fa1f8669705aa270cc81cd7c04599"
+    },
+    "confirmations/B03_confirmations.csv": {
+      "rows": 4035,
+      "sha256": "8927c4970aa3af3273254516b4b4991162f1d1b7dfe38621d8d22290a012f8b7"
+    },
+    "confirmations/B04_avis_execution.csv": {
+      "rows": 3194,
+      "sha256": "ba788b9d6264a2b493619f4830032da36f320db192aeb1f1a0c7b0d310346319"
+    },
+    "confirmations/B05_confirmations.csv": {
+      "rows": 3737,
+      "sha256": "4626f128f50f20af2350bef7508f7387972e9bfd0b6bedba53f06786d49f48b1"
+    },
+    "confirmations/B06_confirmations.fix": {
+      "rows": 4351,
+      "sha256": "6336474c7b05b322548237dae8ecb656bd91484551b54d49fa288226046b8c41"
+    },
+    "confirmations/B07_confirmations.csv": {
+      "rows": 2800,
+      "sha256": "738125ca382d7a0741e18d47470c6ba39c02a20084a418b9143a6db1f4eb156b"
+    },
+    "confirmations/B08_avis_execution.csv": {
+      "rows": 2525,
+      "sha256": "b45c8d73ab10affb25f2eabc32ac568f1e2aba7f13809b0478a982b80e8fb941"
+    },
+    "confirmations/B09_avis_execution.csv": {
+      "rows": 2188,
+      "sha256": "e7c24fd37569b85dc097e7ccb51a0cf67f9c8f6f29bb970ff083d16a1dbff010"
+    },
+    "confirmations/B10_confirmations.csv": {
+      "rows": 2481,
+      "sha256": "ca9bdbe73e910a4e965c5637ea743cc248ef8ced9a4572ad428a856cc6e45a0f"
+    },
+    "confirmations/B11_confirmations.fix": {
+      "rows": 2240,
+      "sha256": "211a38b444d5b7306a266611854e722a748ab135aefda7db2388610832178ce0"
+    },
+    "confirmations/B12_avis_execution.csv": {
+      "rows": 1787,
+      "sha256": "ab1fbfdf54d96b8fdaaee553545ffeaeed47c69edcda42312b7c6abc326cee30"
+    },
+    "answer_key.csv": {
+      "rows": 79725,
+      "sha256": "cb969efce77b0e57250a66672dce1031500f7c399d607ef595a2a7720b1ec4f7"
+    }
+  }
+}

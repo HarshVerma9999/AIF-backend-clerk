@@ -8,7 +8,7 @@ An AI clerk that checks every trade after it is done, finds and explains every m
 | **Faculty** | Dr. Debashis Guha |
 | **Focus area** | Back-office automation with AI |
 | **Team** | Harsh Verma, Krishna Mathur, Atharva Soundankar, Yash Petkar |
-| **Status (8 December 2026)** | Proposal written. Planning and design complete. **No product code yet.** |
+| **Status (8 December 2026)** | Proposal written. Milestone M1 built: simulator, locked test set, scorecard, rules baseline and a v0 learned matcher in `src/` (rebuild every number with `python run_all.py`). Interim report and slides in `interim-submission/`. |
 
 "Counterfoil" is a working name. No trademark check has been done.
 

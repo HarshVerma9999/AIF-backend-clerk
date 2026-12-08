@@ -1,0 +1,13 @@
+broker_code,legal_name,our_name,layout
+B01,Halbury Securities Ltd,Halbury Sec,FIX
+B02,Norcastle Capital Markets LLP,Norcastle CM,FIX
+B03,Brevik Execution Services Ltd,Brevik Exec,CSV_A
+B04,Aldmoor Trading Europe SA,Aldmoor TE,CSV_B
+B05,Pellworth and Co Brokerage,Pellworth,CSV_A
+B06,Quillan Markets Ltd,Quillan Mkts,FIX
+B07,Tamsworth Partners LLP,Tamsworth,CSV_A
+B08,Oberlin Handelshaus GmbH,Oberlin,CSV_B
+B09,Vauclair Bourse SA,Vauclair,CSV_B
+B10,Rydal Street Capital Ltd,Rydal St,CSV_A
+B11,Marlowe Grant Securities LLP,Marlowe G,FIX
+B12,Ostrava Fintrade AS,Ostrava FT,CSV_B

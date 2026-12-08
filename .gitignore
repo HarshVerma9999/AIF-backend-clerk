@@ -27,3 +27,7 @@ _deck_preview.html
 # Real files from partners or demo accounts stay off GitHub until a person has checked them
 2-data/private/
 2-data/raw/
+
+# Simulated data is rebuilt from fixed seeds by run_all.py (about 130 MB). The test-set lock file stays in Git.
+data/sim/
+.pytest_cache/
