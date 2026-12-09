@@ -1,0 +1,13 @@
+# Versions used for the committed results (Python 3.13). Free packages only.
+# Other versions run, but a few counts can move by one or two matches.
+pandas==3.0.5
+numpy==2.5.3
+scipy==1.18.1
+scikit-learn==1.9.1
+lightgbm==4.7.0
+rapidfuzz==3.14.7
+pydantic==2.13.5
+matplotlib==3.11.2
+python-docx==1.2.0
+python-pptx==1.0.2
+pytest==9.1.1

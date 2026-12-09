@@ -20,6 +20,7 @@ import pandas as pd
 
 from src.ingest.readers import read_split
 from src.matcher.candidates import FEATURES, candidate_pairs, exact_rules, prepare
+from src.matcher.compare import differences
 from src.common.stats import cp_upper
 from src.matcher.scorer import GRID, PairScorer, select_threshold
 from src.scorecard.labels import label_pairs
@@ -104,6 +105,11 @@ def decide_model(stage: Stage, p: np.ndarray, lam: float | None, blocked_brokers
     return matches, _status(stage, matches, unsure_t, unsure_o)
 
 
+def with_differences(stage: Stage, matches: pd.DataFrame) -> pd.DataFrame:
+    """Add the field comparison: '' for a clean match, else the fields that disagree."""
+    return matches.assign(differences=differences(matches, stage.o, stage.t).values)
+
+
 def unique_above(cand: pd.DataFrame, p: np.ndarray, lam: float) -> np.ndarray:
     """Mask of candidate pairs that become automatic matches at threshold lam
     (above lam, and no rival pair above lam for either record)."""
@@ -117,15 +123,21 @@ def unique_above(cand: pd.DataFrame, p: np.ndarray, lam: float) -> np.ndarray:
 
 
 def select_threshold_on_matches(cand: pd.DataFrame, p: np.ndarray, y: np.ndarray, alpha: float,
-                                delta: float = 0.05, grid: np.ndarray = GRID):
+                                delta: float = 0.05, grid: np.ndarray = GRID,
+                                m_exact: int = 0, k_exact: int = 0):
     """Equation (3) applied to what the limit measures: the automatic matches the system
-    actually makes at each threshold (after the one-to-one doubt rule), not every pair."""
+    actually makes at each threshold (after the one-to-one doubt rule), not every pair.
+
+    The limit is on every automatic match, so the exact-rule matches made on the same
+    calibration days (m_exact of them, k_exact wrong) are counted at every threshold."""
     level = 1 - delta / len(grid)
     rows = []
     for lam in grid:
         mask = unique_above(cand, p, lam)
-        m, k = int(mask.sum()), int((y[mask] == 0).sum())
-        rows.append({"lambda": float(lam), "m": m, "k": k, "upper": cp_upper(k, m, level)})
+        m_model, k_model = int(mask.sum()), int((y[mask] == 0).sum())
+        m, k = m_exact + m_model, k_exact + k_model
+        rows.append({"lambda": float(lam), "m": m, "k": k, "upper": cp_upper(k, m, level),
+                     "m_model": m_model, "k_model": k_model, "m_exact": m_exact, "k_exact": k_exact})
     table = pd.DataFrame(rows)
     ok = table[(table["upper"] <= alpha) & (table["m"] > 0)]
     return (float(ok["lambda"].min()) if len(ok) else None), table
@@ -149,12 +161,15 @@ class Matcher:
         y_cf = label_pairs(cf.cand, "cal_fit", purpose="train")
         cs = Stage("cal_select")
         y_cs = label_pairs(cs.cand, "cal_select", purpose="train").to_numpy()
+        y_ex = label_pairs(cs.exact, "cal_select", purpose="train").to_numpy()
+        m_exact, k_exact = int(len(y_ex)), int((y_ex == 0).sum())
         for kind in ("logreg", "lgbm"):
             s = PairScorer(kind).fit(tr.cand[FEATURES], y).calibrate(cf.cand[FEATURES], y_cf)
             self.scorers[kind] = s
             p_cs = s.proba(cs.cand[FEATURES])
             for a in self.alphas:
-                lam, table = select_threshold_on_matches(cs.cand, p_cs, y_cs, a, self.delta)
+                lam, table = select_threshold_on_matches(cs.cand, p_cs, y_cs, a, self.delta,
+                                                         m_exact=m_exact, k_exact=k_exact)
                 self.thresholds[(kind, a)] = lam
                 self.threshold_tables[(kind, a)] = table
                 lam_p, table_p = select_threshold(p_cs, y_cs, a, self.delta)
@@ -165,6 +180,7 @@ class Matcher:
             "train_exact_matches": int(len(tr.exact)),
             "cal_fit_pairs": int(len(cf.cand)), "cal_select_pairs": int(len(cs.cand)),
             "cal_select_positive_pairs": int(y_cs.sum()),
+            "cal_select_exact_matches": m_exact, "cal_select_exact_wrong": k_exact,
             "seen_brokers": sorted(self.seen_brokers),
             "thresholds": {f"{k}@{a}": v for (k, a), v in self.thresholds.items()},
             "thresholds_pair_level": {f"{k}@{a}": v for (k, a), v in self.thresholds_pair.items()},
@@ -194,4 +210,5 @@ class Matcher:
         for a in self.alphas:
             out[f"LightGBM limit alpha={a}"] = decide_model(st, p["lgbm"], self.thresholds[("lgbm", a)],
                                                             held, stage_name="lgbm")
+        out = {name: (with_differences(st, m), s) for name, (m, s) in out.items()}
         return {"methods": out, "stage": st, "p": p, "held_out_brokers": sorted(held)}

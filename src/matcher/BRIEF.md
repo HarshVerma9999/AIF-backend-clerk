@@ -8,7 +8,7 @@ the final report.
 
 - **In:** `src.ingest.readers.read_split(folder)` gives two tables in the shared record format
   (`src/common/contracts.py`), plus `data/reference/instruments.csv`.
-- **Out:** for each method, `matches` (ours_id, theirs_id, stage, score) and a status per record:
+- **Out:** for each method, `matches` (ours_id, theirs_id, stage, score, differences) and a status per record:
   `matched`, `not_sure` or `unpaired`.
 - **Labels:** only through `src.scorecard.labels.label_pairs(pairs, split, purpose="train")`, and only
   for `train`, `cal_fit` and `cal_select`. Validation and test labels raise `PermissionError`.
@@ -23,10 +23,13 @@ the final report.
    security names resolved to ISINs with RapidFuzz, top 8 candidates per confirmation, 18 features.
 3. `scorer.PairScorer`: LightGBM (main) and logistic regression (baseline); isotonic calibration on `cal_fit`.
 4. `pipeline.select_threshold_on_matches`: equation (3) on `cal_select`, Clopper-Pearson at delta/|grid|,
-   applied to the matches the system actually makes (after the doubt rule). The pair-level version from
+   applied to the matches the system actually makes (after the doubt rule), plus the exact-rule matches
+   on the same days, because the limit is on every automatic match. The pair-level version from
    the proposal is kept as `scorer.select_threshold` for comparison.
 5. Doubt rule: two pairs above the threshold for one record means Not sure for both.
    Brokers not seen in training go to Not sure.
+6. `compare.differences`: plain code compares the fields of every automatic match. A match is clean,
+   or matched with differences (flagged for triage). Pairing alone does not say two records agree.
 
 ## Open points for you (M2)
 

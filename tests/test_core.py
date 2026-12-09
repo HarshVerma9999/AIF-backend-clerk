@@ -63,3 +63,28 @@ def test_locked_test_set_unchanged():
     if not LOCK_FILE.exists():
         pytest.skip("data not generated yet: run python run_all.py")
     assert check_lock()
+
+
+def test_field_comparison_flags_what_disagrees():
+    import pandas as pd
+    from datetime import date
+    from src.matcher.compare import differences
+    base = dict(quantity=100.0, price=4.312, gross_amount=431.20, commission=5.0,
+                trade_date=date(2026, 10, 20), settle_date=date(2026, 10, 22), acct_n="42")
+    o = pd.DataFrame([dict(record_id="T1", **base), dict(record_id="T2", **base)])
+    t = pd.DataFrame([dict(record_id="B1", **{**base, "price": 4.31}),                       # rounded price: clean
+                      dict(record_id="B2", **{**base, "quantity": 10.0, "gross_amount": 43.12})])
+    m = pd.DataFrame({"ours_id": ["T1", "T2"], "theirs_id": ["B1", "B2"]})
+    assert list(differences(m, o, t)) == ["", "quantity;gross"]
+
+
+def test_stated_limit_counts_exact_rule_matches():
+    import numpy as np
+    import pandas as pd
+    from src.matcher.pipeline import select_threshold_on_matches
+    cand = pd.DataFrame({"ours_id": [f"T{i}" for i in range(4000)], "theirs_id": [f"B{i}" for i in range(4000)]})
+    p, y = np.full(4000, 0.9), np.ones(4000, dtype=int)
+    lam, table = select_threshold_on_matches(cand, p, y, alpha=0.001, m_exact=6000, k_exact=0)
+    assert lam == 0.5 and table.iloc[0]["m"] == 10000
+    lam_bad, table_bad = select_threshold_on_matches(cand, p, y, alpha=0.001, m_exact=6000, k_exact=30)
+    assert lam_bad is None and table_bad.iloc[0]["k"] == 30          # wrong exact matches count against the limit

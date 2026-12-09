@@ -5,7 +5,7 @@ One command rebuilds every number and chart in the interim report:
 ```
 pip install pandas numpy scipy scikit-learn lightgbm rapidfuzz pydantic matplotlib
 python run_all.py          # about 2 minutes on a laptop
-python -m pytest -q        # 7 checks
+python -m pytest -q        # 9 checks
 ```
 
 On a Mac use `python3`. Output: `results/interim_results.json`, `results/results_tables.md`,
