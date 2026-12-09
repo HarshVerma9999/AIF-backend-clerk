@@ -82,9 +82,9 @@ flowchart LR
 
 ### 1.2 Why manual reconciliation is inefficient
 
-In most firms the check is still partly manual. Clerks load files into spreadsheets, compare columns and chase the other side by email or phone. A year after the United States moved to T+1, a ValueExchange study cited by Swift (2025) found that 51% of post-trade exceptions were still resolved by email or phone. The UK Accelerated Settlement Taskforce (2024) reported that trade data still moves between firms as email, PDF, Excel and even paper.
+In most firms the check is still partly manual. Clerks load files into spreadsheets, compare columns and chase the other side by email or phone. A year after the United States moved to T+1, a ValueExchange study cited by Swift (n.d.) found that 51% of post-trade exceptions were still resolved by email or phone. The UK Accelerated Settlement Taskforce (2024) reported that trade data still moves between firms as email, PDF, Excel and even paper.
 
-The time available is about to halve: the EU and the UK move to T+1 settlement on 11 October 2027 (Euroclear, n.d.). Under the settlement-discipline rules of the Central Securities Depositories Regulation (Regulation (EU) No 909/2014; Commission Delegated Regulation (EU) 2018/1229), late matching and failed settlement carry cash penalties, which DTCC (2025), citing ECB figures, puts at about EUR 70 million a month across the EU. ESMA (2025) reports that 7.2% of EU equity settlement instructions at central securities depositories failed in 2024 by number. Vendor figures, such as the 76% cut in manual reconciliation time reported in trials (A-Team Insight, 2026), are the vendors' own claims and have not been checked independently.
+The time available is about to halve: the EU and the UK move to T+1 settlement on 11 October 2027 (Euroclear, n.d.). Under the settlement-discipline rules of the Central Securities Depositories Regulation (Regulation (EU) No 909/2014; Commission Delegated Regulation (EU) 2018/1229), late matching and failed settlement carry cash penalties, which a DTCC article (Wotton, 2025), citing ECB figures, puts at about EUR 70 million a month across the EU. ESMA (2025) reports that 7.2% of EU equity settlement instructions at central securities depositories failed in 2024 by number. Vendor figures, such as the 76% cut in manual reconciliation time reported in trials (A-Team Insight, n.d.), are the vendors' own claims and have not been checked independently.
 
 ### 1.3 What a break is
 
@@ -1306,7 +1306,7 @@ No number in the report or slides is typed by hand: both are generated from `res
 
 From the literature survey ([`1-literature-survey/README.md`](../1-literature-survey/README.md)), APA style, as cited in this document:
 
-A-Team Insight. (2026). *Duco maps a path towards agentic post-trade operations*. https://a-teaminsight.com/blog/duco-maps-a-path-towards-agentic-post-trade-operations/
+A-Team Insight. (n.d.). *Duco maps a path towards agentic post-trade operations*. Retrieved December 9, 2026, from https://a-teaminsight.com/blog/duco-maps-a-path-towards-agentic-post-trade-operations/
 
 Accelerated Settlement Taskforce. (2024). *Accelerated Settlement Taskforce report*. HM Treasury. https://assets.publishing.service.gov.uk/media/6603f31bc34a860011be762c/Accelerated_Settlement_Taskforce_Report.pdf
 
@@ -1320,13 +1320,11 @@ Commission Delegated Regulation (EU) 2018/1229 of 25 May 2018 supplementing Regu
 
 Debenedetti, E., Shumailov, I., Fan, T., Hayes, J., Carlini, N., Fabian, D., Kern, C., Shi, C., Terzis, A., & Tramèr, F. (2025). *Defeating prompt injections by design* (arXiv:2503.18813). arXiv. https://arxiv.org/abs/2503.18813
 
-DTCC. (2025, September 16). *Cracking the European T+1 code for APAC firms*. https://www.dtcc.com/dtcc-connection/articles/2025/september/16/cracking-the-european-t1-code-for-apac-firms
-
 Euroclear. (n.d.). *T+1 in Europe*. Retrieved November 24, 2026, from https://www.euroclear.com/campaigns/en/t1.html
 
 Fellegi, I. P., & Sunter, A. B. (1969). A theory for record linkage. *Journal of the American Statistical Association, 64*(328), 1183-1210. https://doi.org/10.1080/01621459.1969.10501049
 
-Geifman, Y., & El-Yaniv, R. (2017). Selective classification for deep neural networks. In *Advances in Neural Information Processing Systems 30*.
+Geifman, Y., & El-Yaniv, R. (2017). Selective classification for deep neural networks. In *Advances in Neural Information Processing Systems 30* (pp. 4878-4887).
 
 Greshake, K., Abdelnabi, S., Mishra, S., Endres, C., Holz, T., & Fritz, M. (2023). Not what you've signed up for: Compromising real-world LLM-integrated applications with indirect prompt injection. In *Proceedings of the 16th ACM Workshop on Artificial Intelligence and Security* (pp. 79-90). ACM. https://doi.org/10.1145/3605764.3623985
 
@@ -1348,7 +1346,9 @@ Parasuraman, R., Sheridan, T. B., & Wickens, C. D. (2000). A model for types and
 
 Regulation (EU) No 909/2014 of the European Parliament and of the Council of 23 July 2014 on improving securities settlement in the European Union and on central securities depositories. (2014). *Official Journal of the European Union, L 257*, 1-72.
 
-Swift. (2025). *T+1: One year on… A new chapter begins. What we're learning along the way*. Retrieved December 1, 2026, from https://www.swift.com/securities/preparing-t1-settlement/t1-one-year-new-chapter-begins/what-were-learning-along-way
+Swift. (n.d.). *T+1: One year on… A new chapter begins. What we’re learning along the way*. Retrieved December 9, 2026, from https://www.swift.com/securities/preparing-t1-settlement/t1-one-year-new-chapter-begins/what-were-learning-along-way
+
+Wotton, V. (2025, September 16). *Cracking the European T+1 code for APAC firms*. DTCC. https://www.dtcc.com/dtcc-connection/articles/2025/september/16/cracking-the-european-t1-code-for-apac-firms
 
 Xu, Y., Li, M., Cui, L., Huang, S., Wei, F., & Zhou, M. (2020). LayoutLM: Pre-training of text and layout for document image understanding. In *Proceedings of the 26th ACM SIGKDD International Conference on Knowledge Discovery & Data Mining* (pp. 1192-1200). ACM. https://doi.org/10.1145/3394486.3403172
 
