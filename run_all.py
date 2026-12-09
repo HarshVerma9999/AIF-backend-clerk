@@ -153,15 +153,38 @@ def write_tables(r: dict) -> None:
          f"Generated {r['generated_at']} by `python run_all.py`. Stated limit alpha = {r['alpha']} "
          f"(1 in 1,000 automatic matches), delta = {r['delta']}.", "",
          "## Matching: every method on the same validation days", "",
-         "| Method | Matched automatically | Wrong automatic matches | 95% upper bound | Within limit | Sent to a person | No partner (break queue) | Breaks hidden by a wrong match |",
-         "|---|---|---|---|---|---|---|---|"]
+         "Matched automatically = matched clean + matched with differences. A plain field comparison after pairing "
+         "decides which; a match with differences is flagged for triage.", "",
+         "| Method | Matched automatically | of which clean | with differences | Wrong automatic matches | 95% upper bound | Within limit | Sent to a person | No partner (break queue) | Breaks hidden by a wrong match |",
+         "|---|---|---|---|---|---|---|---|---|---|"]
     for n in TABLE_METHODS + ["Exact + LightGBM, stated limit, held-out brokers not routed",
                               "Exact + LightGBM, limit certified on all pairs (first version)"]:
         a = r["valid"][n]["all"]
-        L.append(f"| {n} | {pct(a['share_of_confirmations_auto_matched'])} | {a['wrong_auto_matches']} of "
+        L.append(f"| {n} | {pct(a['share_of_confirmations_auto_matched'])} | {pct(a['share_matched_clean'])} | "
+                 f"{pct(a['share_matched_with_differences'])} | {a['wrong_auto_matches']} of "
                  f"{a['auto_matches']:,} | {pct(a['wrong_share_upper95'], 3)} | "
                  f"{'yes' if a['within_limit'] else 'no'} | {pct(a['share_sent_to_person'])} | "
                  f"{pct(a['share_unpaired_to_break_queue'], 2)} | {a['planted_breaks_hidden_by_wrong_match']} |")
+    for n in ["Exact + tolerance rules", MAIN]:
+        b = r["valid"][n]["seen_brokers"]["break_outcomes"]
+        L += ["", f"## Where each planted break ended up: {n}, seen brokers", "",
+              "A break has passed as clean only if every record of the trade sits in a clean match.", "",
+              "| Planted break | Trades | Matched with differences | Sent to a person | No partner (break queue) | Passed as clean |",
+              "|---|---|---|---|---|---|"]
+        for bt, v in sorted(b["by_type"].items(), key=lambda kv: -kv[1]["total"]):
+            L.append(f"| {bt} | {v['total']:,} | {v['matched_with_differences']:,} | {v['sent_to_person']:,} | "
+                     f"{v['break_queue']:,} | {v['passed_as_clean']:,} |")
+        L.append(f"| Total | {b['planted_breaks']:,} | | | | {b['planted_breaks_passed_as_clean']:,} |")
+        L.append("")
+        L.append(f"Trades with no planted break that were flagged with differences (lookalikes for triage): "
+                 f"{b['trades_without_break_flagged']:,} of {b['trades_without_break']:,}.")
+    t0 = r["threshold_table_lgbm_matches"][0]
+    L += ["", "## What the stated limit was certified on (calibration-selection days, threshold 0.50)", "",
+          "| Automatic matches | Count | Wrong |", "|---|---|---|",
+          f"| Exact rules | {t0['m_exact']:,} | {t0['k_exact']} |",
+          f"| Model (after the doubt rule) | {t0['m_model']:,} | {t0['k_model']} |",
+          f"| All automatic matches | {t0['m']:,} | {t0['k']} |", "",
+          f"Clopper-Pearson upper bound at delta / 101: {pct(t0['upper'], 3)} (limit {pct(r['alpha'], 1)})."]
     L += ["", "## Seen brokers vs held-out brokers (LightGBM, stated limit)", "",
           "| Policy | Brokers | Matched automatically | Wrong | 95% upper bound |", "|---|---|---|---|---|"]
     for n, label in [(MAIN, "held-out brokers sent to a person"),

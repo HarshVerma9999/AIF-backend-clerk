@@ -317,7 +317,7 @@ s = new_slide("Literature survey", "Each strand gives a piece; none joins them f
     "reading financial documents, not in matching trades. Document AI reads varied layouts, but there are no public "
     "trade confirmations. And language-model agents can use tools, but they cite numbers nobody checked. Three ideas "
     "are already in our code: the review band became our Not sure answer; selective risk is exactly what our "
-    "threshold controls; and the leakage catalogue is why the break planter and the matcher are kept apart. Our gap: "
+    "threshold controls; and the leakage catalogue is why the break planter and the matcher sit in separate code with separate owners. Our gap: "
     "a trade matcher with an error limit stated in advance, tested on held-out conditions. Yash will show the data."),
     "Krishna")
 strands = [("Settlement fails and T+1", "Fleming & Garbade 2005; Gurrola-Perez et al. 2019; ECSDA 2023",
@@ -343,8 +343,8 @@ kicker(s, 0.6, 5.3, 6, "How the survey shaped our code")
 for i, (src, use) in enumerate([("Review band (Fellegi & Sunter):", "becomes our Not sure answer"),
                                 ("Selective risk (Geifman & El-Yaniv):", "our threshold controls errors among the "
                                  "matches made"),
-                                ("Leakage catalogue (Kapoor & Narayanan):", "planter and matcher kept apart, checked "
-                                 "by a test")]):
+                                ("Leakage catalogue (Kapoor & Narayanan):", "planter and matcher in separate code, "
+                                 "checked by a test")]):
     xx = 0.6 + i * 4.1
     box(s, xx, 5.58, 3.93, 0.72, fill=BLUE_PALE)
     text(s, xx + 0.18, 5.6, 3.6, 0.68, [[(src + " ", {"bold": True, "color": BLUE_DARK}), (use, {})]], size=11.5,
@@ -365,7 +365,8 @@ s = new_slide("Data", "Real public facts in, simulated trades out, with an answe
     f"calibration halves, validation, and a locked test set that is checksummed and cannot be scored before the final "
     f"report. Validation adds {N_HELD} brokers and one break type, Account, that training never saw. It also has "
     f"{VALID_LOOKALIKES:,} lookalikes: records that look wrong but are not, such as a clock in another time zone. "
-    f"I plant the breaks and Atharva writes the matcher, and a test checks the matcher never opens the answer key. "
+    f"I plant the breaks and Atharva owns the matcher. Its first version was drafted with an AI coding tool and "
+    f"still awaits his review. A test checks the matcher never opens the answer key. "
     f"Atharva will now explain the method."), "Yash")
 cols = [("Real backbone", ["UK bank holidays (official GOV.UK file)", "TARGET2 closing days, T+2 settlement",
                            "ISIN format with check digit", "GBX pence convention on XLON",
@@ -408,8 +409,7 @@ bullets(s, 8.17, 4.45, 4.56, 1.55, [
     [("Held out: ", {"bold": True}), (f"brokers B10 to B12 and the Account break type appear only in validation "
                                       "and test.", {})],
     [("Locked: ", {"bold": True}), ("test files are checksummed; scoring them early raises an error.", {})],
-    [("Kept apart: ", {"bold": True}), ("break planter (Yash) and matcher (Atharva); a test checks the matcher never "
-                                        "reads the answer key.", {})]], size=11.5, gap=3)
+    [("Kept apart: ", {"bold": True}), ("break planter (Yash) and matcher (owner Atharva; v0 drafted with an AI tool, his review is due in M2) in separate code; a test checks the matcher never reads the answer key.", {})]], size=11.5, gap=3)
 box(s, 8.17, 6.05, 4.56, 0.93, fill=AMBER_PALE)
 text(s, 8.33, 6.07, 4.26, 0.89, [[("Validation: ", {"bold": True, "color": NAVY}),
                                   (f"{VALID_BREAKS:,} real breaks hidden among {VALID_LOOKALIKES:,} lookalikes: "
@@ -428,7 +428,7 @@ s = new_slide("Model and methodology", "Code decides every match, under an error
     f"Clopper-Pearson 95% upper bound on wrong automatic matches is within alpha, 1 in 1,000. Step six, the doubt "
     f"rule: if a record has two partners above the threshold, neither is matched; both are Not sure. Brokers never "
     f"seen in training go to a person, because the bound only holds for data like the calibration data. The chart "
-    f"shows the calibration data: {CAL_K} wrong in {CAL_M:,} automatic matches, a bound of {pct(CAL_U, 3)}, under the "
+    f"shows the calibration data: {CAL_K} wrong in {CAL_M:,} automatic matches, exact rules and model together, a bound of {pct(CAL_U, 3)}, under the "
     f"limit at every threshold, so the threshold is {LAM:.2f}. Yash will now show the results."), "Atharva")
 kicker(s, 0.6, 1.36, 12, "The pipeline  ·  agents think, code decides, a person approves")
 stages = [("Sort", "agent (language model)", CARD, NAVY, MUTED),
@@ -446,7 +446,7 @@ for i, (st, sub, fill, hc, sc) in enumerate(stages):
     if i < 5:
         arrow(s, xx + 1.88, 1.87, w=0.15, h=0.24)
 text(s, 0.6, 2.44, 12.13, 0.25, "Also built for this interim (M1): the simulator and break planter, readers for 3 broker "
-     "layouts, and an automatic scorecard with 7 checks.", size=11, color=MUTED, italic=True)
+     "layouts, and an automatic scorecard with 9 checks.", size=11, color=MUTED, italic=True)
 kicker(s, 0.6, 2.86, 6, "The matcher, step by step")
 steps = [("1", "Exact rules", "Pair records whose key fields all agree, when the pairing is unique"),
          ("2", "Blocking", "Same broker, ISIN and side, ±2 days; RapidFuzz maps names to ISINs"),
@@ -513,13 +513,18 @@ s = new_slide("Results  ·  validation days, simulated data", "Far less manual w
     f"{pct(S_EX['share_of_confirmations_auto_matched'])} of confirmations and send "
     f"{pct(S_EX['share_sent_to_person'])} to a person. With LightGBM and the stated limit, "
     f"{pct(S_MAIN['share_of_confirmations_auto_matched'])} are matched automatically and only "
-    f"{pct(S_MAIN['share_sent_to_person'])} go to a person. {S_MAIN['wrong_auto_matches']} of "
+    f"{pct(S_MAIN['share_sent_to_person'])} go to a person. Matched means the two records are the same trade, not that "
+    f"they agree: a plain field comparison finds {pct(S_MAIN['share_matched_clean'])} clean and "
+    f"{pct(S_MAIN['share_matched_with_differences'])} matched with differences, which are flagged for triage. No planted "
+    f"break passed as a clean match. {S_MAIN['wrong_auto_matches']} of "
     f"{S_MAIN['auto_matches']:,} automatic matches were wrong; the 95% upper bound is "
     f"{pct(S_MAIN['wrong_share_upper95'], 3)}, against a limit of 0.1%. On five fresh simulated weeks: "
     f"{SEEN_MAIN['wrong']} wrong in {SEEN_MAIN['auto_matches']:,}. The table compares simpler methods: tolerance rules are "
     f"strong but their error is only measured afterwards; logistic regression makes more errors; the plain 0.5 cut-off "
-    f"made {PG[NAIVE]['seen_brokers']['wrong']} errors on the fresh seeds where ours made {SEEN_MAIN['wrong']}, which is "
-    f"the doubt rule at work. New brokers go to a person by default; even when we applied the threshold to them as a "
+    f"made {sum(PG[NAIVE][g]['wrong'] for g in ('seen_brokers', 'held_out_brokers'))} wrong matches on the fresh seeds, "
+    f"across all brokers, where the doubt rule alone made "
+    f"{sum(PG[NOT_ROUTED][g]['wrong'] for g in ('seen_brokers', 'held_out_brokers'))}: small counts, so a sign that the "
+    f"doubt rule helps, not proof. New brokers go to a person by default; even when we applied the threshold to them as a "
     f"test, none of {H_APPLIED['auto_matches']:,} matches was wrong. Honest notes: both wrong matches come from one "
     f"broker typo that swapped two pairs; and on this data the limit does not bind yet. "
     f"HARSH closes. Limits: all of this is simulated data and the locked test set is not scored yet. Next: by 16 "
@@ -529,7 +534,9 @@ s = new_slide("Results  ·  validation days, simulated data", "Far less manual w
     footer="AI Back-Office Clerk  ·  all results on simulated data  ·  rebuild every number: python run_all.py")
 for i, (big, lab, col, fill) in enumerate([
         (pct(S_MAIN["share_of_confirmations_auto_matched"]),
-         f"matched automatically (exact rules alone: {pct(S_EX['share_of_confirmations_auto_matched'])})",
+         f"matched automatically: {pct(S_MAIN['share_matched_clean'])} clean, "
+         f"{pct(S_MAIN['share_matched_with_differences'])} with differences flagged (exact rules: "
+         f"{pct(S_EX['share_of_confirmations_auto_matched'])})",
          BLUE_DARK, BLUE_PALE),
         (pct(S_MAIN["share_sent_to_person"]),
          f"sent to a person (exact rules {pct(S_EX['share_sent_to_person'])}, tolerance rules "

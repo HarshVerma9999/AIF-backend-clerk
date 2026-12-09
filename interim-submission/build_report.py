@@ -62,6 +62,7 @@ FI_SHARE = {k: v / sum(FI.values()) for k, v in FI.items()}
 BRK = {k: v for k, v in D["valid"]["breaks_by_type"].items() if k != "none"}
 LK = D["valid"]["lookalikes"]
 SEEN_B = FIT["seen_brokers"]
+BO = V["Exact + LightGBM, stated limit"]["seen_brokers"]["break_outcomes"]
 HELD_B = R["held_out_brokers"]
 
 # ---------------- document helpers ----------------
@@ -298,8 +299,8 @@ note("Every number in this report comes from one command",
       "been generated and checksummed but **not scored**.".replace("`", "")])
 page_break()
 
-# ======================= Summary =======================
-h("Summary", 1)
+# ======================= Abstract =======================
+h("Abstract", 1)
 para(f"After every trade, a firm's own record and the broker's confirmation must agree; a disagreement is a break. "
      f"Much of this checking is still done by hand, and the EU and UK move to one-day settlement (T+1) on 11 October 2027 "
      f"halves the time to find and fix a break. Automating the matching is risky in one specific way: a confident wrong "
@@ -313,8 +314,11 @@ para(f"For this interim we built the safety net first. A Trade World Simulator, 
      f"blocking, a LightGBM pair scorer with isotonic calibration, and a threshold chosen with an exact Clopper-Pearson bound.")
 para(f"On the validation days, for the nine brokers seen in training, exact rules alone matched "
      f"{pct(S[EXACT]['share_of_confirmations_auto_matched'])} of confirmations and sent {pct(S[EXACT]['share_sent_to_person'])} "
-     f"to a person. The learned matcher with the stated limit matched {pct(S[MAIN]['share_of_confirmations_auto_matched'])} and sent "
-     f"{pct(S[MAIN]['share_sent_to_person'])} to a person. {S[MAIN]['wrong_auto_matches']} of {n(S[MAIN]['auto_matches'])} automatic "
+     f"to a person. The learned matcher with the stated limit paired {pct(S[MAIN]['share_of_confirmations_auto_matched'])} "
+     f"automatically and sent {pct(S[MAIN]['share_sent_to_person'])} to a person. A plain field comparison then found "
+     f"{pct(S[MAIN]['share_matched_clean'])} of confirmations matched clean and {pct(S[MAIN]['share_matched_with_differences'])} matched "
+     f"with differences, which are flagged for triage; {BO['planted_breaks_passed_as_clean']} of {n(BO['planted_breaks'])} planted "
+     f"breaks passed as a clean match. {S[MAIN]['wrong_auto_matches']} of {n(S[MAIN]['auto_matches'])} automatic "
      f"matches were wrong (95% upper bound {pct(S[MAIN]['wrong_share_upper95'], 3)}, against a limit of 0.1%). On five fresh "
      f"simulated weeks it made {PG[MAIN]['seen_brokers']['wrong']} wrong matches in {n(PG[MAIN]['seen_brokers']['auto_matches'])}. "
      f"Brokers never seen in training are sent to a person by design. We also report what the results do not show: the "
@@ -426,7 +430,8 @@ table([["Layout", "Brokers", "What makes it hard"],
        ["Continental CSV", "B04, B08, B09, B12", "Semicolons, decimal commas, French headers, Central European time, no ISIN"]],
       [4.4, 3.8, 8.2], "The three broker file layouts. Brokers B10 to B12 are held out (Section 3.4).")
 h("3.3 Planted breaks and lookalikes", 2)
-para(f"A break planter, written by a different person from the matcher, changes a share of trades on purpose and records each "
+para(f"A break planter, owned by a different team member from the matcher (the v0 matcher was drafted with an AI coding "
+     f"tool and awaits its owner's review; Appendix B), changes a share of trades on purpose and records each "
      f"change in an answer key: the true trade behind every record, the break type, a reason code and a plain description. It "
      f"also adds **lookalikes**: differences that look like breaks but are not, which a good matcher must still pair. Every kind "
      f"of mess is a switch that can be turned on or off. The table below shows the counts in the validation split.")
@@ -499,6 +504,10 @@ bullets(["**Exact rules.** A pair is matched when broker, ISIN, side, quantity, 
          "confirmation, by a simple pre-score, are kept.",
          "**Pair scorer.** LightGBM (Ke et al., 2017) scores each candidate pair on the 18 features listed below. Logistic regression on "
          "the same features is the baseline.",
+         "**Field comparison.** Pairing says two records are the same trade; it does not say they agree. Plain code then "
+         "compares quantity, price, gross amount, commission, trade and settlement dates and account on every automatic match. "
+         "A match is clean when all agree (money to one penny or cent, price to half a penny or cent); otherwise it is "
+         "matched with differences and goes to triage.",
          "**Calibration.** Isotonic regression (Zadrozny & Elkan, 2002), fitted on a separate calibration half (cal_fit), turns "
          "scores into probabilities.",
          "**Stated-limit threshold and doubt rule.** Sections 4.4 and 4.5."])
@@ -518,7 +527,8 @@ para("The threshold controls the selective risk (Geifman & El-Yaniv, 2017): the 
      "given that the system matched it automatically,")
 equation("R(λ) = P( y = 0 | matched automatically at threshold λ )", 2)
 para("For each λ in a grid Λ of 101 values from 0.50 to 1.00, let *m*(λ) be the number of automatic matches the system "
-     "makes on the calibration half cal_select, and *k*(λ) the number of those that are wrong. With *U*(*k*, *m*, δ′) the "
+     "makes on the calibration half cal_select, by exact rules and by the model together, and *k*(λ) the number of those that "
+     "are wrong. Exact-rule matches are counted because the limit is on every automatic match, not only on the model's. With *U*(*k*, *m*, δ′) the "
      "exact Clopper-Pearson upper bound at level 1 − δ′ (Clopper & Pearson, 1934), the threshold is")
 equation("λ̂ = min { λ ∈ Λ : U( k(λ), m(λ), δ / |Λ| ) ≤ α }", 3)
 para("with δ = 0.05. Dividing δ by the grid size makes the statement hold for whichever threshold is chosen. If calibration and "
@@ -530,8 +540,9 @@ note("A change from the proposal, and why",
       f"confirmations automatically; for logistic regression no threshold qualified at all.",
       f"But the limit is defined on automatic **matches**, and the system never matches every pair above λ: the doubt rule "
       f"(Section 4.5) sends rival pairs to a person. On cal_select at λ = 0.50, {n(TP['m'])} pairs score at least 0.50 and "
-      f"{TP['k']} of them are wrong, yet the {n(TM['m'])} matches the system actually makes contain {TM['k']} wrong: every wrong "
-      f"pair had a rival above the threshold. Certifying what the limit measures gives λ̂ = {LAM:.2f} and "
+      f"{TP['k']} of them are wrong, yet the {n(TM['m_model'])} matches the model actually makes contain {TM['k_model']} wrong: every "
+      f"wrong pair had a rival above the threshold. With the {n(TM['m_exact'])} exact-rule matches on the same days "
+      f"({TM['k_exact']} wrong), the limit is certified on {n(TM['m'])} automatic matches. Certifying what the limit measures gives λ̂ = {LAM:.2f} and "
       f"{pct(S[MAIN]['share_of_confirmations_auto_matched'])} automatic. Both versions are in results/results_tables.md. Atharva will confirm "
       "or reject this change, and the wording of the formulation, in M2."])
 h("4.5 Doubt rule and new brokers", 2)
@@ -543,15 +554,16 @@ bullets(["**Doubt rule.** If a record has two candidate partners above the thres
 h("4.6 Baselines, measures and protocol", 2)
 table([["Method", "What it is"],
        ["Exact rules only", "Stage one alone; everything else goes to a person"],
-       ["Exact + tolerance rules", "Exact rules, then a hand-written rule that accepts small differences in price, quantity, "
-        "dates and time"],
+       ["Exact + tolerance rules", "Exact rules, then a hand-written rule for the rest: same quantity, trade date and account, "
+        "price within 0.5%, and a unique partner on both sides"],
        ["Logistic regression + limit", "Same features, calibration, threshold and doubt rule as ours, with a linear model"],
        ["LightGBM, plain 0.5 cut-off", "Our scorer with a fixed 0.5 cut-off and best partner wins: the usual practice"],
        ["LightGBM + limit + doubt rule (ours)", "Calibrated LightGBM, threshold from equation (3), doubt rule, new brokers to a person"]],
       [5.2, 11.2], "Methods compared. Each AI part must beat a simpler method on data it never saw.", highlight=5)
 para("The measures follow the proposal: the share of automatic matches that are wrong with its exact 95% upper bound; the "
-     "share of broker confirmations matched automatically; the share sent to a person; and the number of planted breaks hidden "
-     "by a wrong match. All results are on the validation split, reported separately for the nine seen brokers and the three "
+     "share of broker confirmations matched automatically; the share sent to a person; the number of planted breaks hidden "
+     "by a wrong match; and, after the field comparison, the shares matched clean and matched with differences and the number "
+     "of planted breaks that passed as a clean match. All results are on the validation split, reported separately for the nine seen brokers and the three "
      "held-out brokers, and repeated on five fresh simulated weeks with new seeds. The locked test set is not used.")
 
 # ======================= 5. Results =======================
@@ -559,21 +571,41 @@ h("5. Results", 1)
 note("Read this first", "All results below are on **simulated data**, validation split (unless stated), with the locked test set "
      "untouched. Results on real files will be reported separately from M4.", fill="FDF3DA")
 h("5.1 Headline result (RQ2)", 2)
-rows = [["Method (seen brokers)", "Matched automatically", "Sent to a person", "Wrong automatic matches", "95% upper bound",
-         "Wrong on 5 fresh seeds"]]
+rows = [["Method (seen brokers)", "Matched automatically", "of which clean", "with differences", "Sent to a person",
+         "Wrong automatic matches", "95% upper bound", "Wrong on 5 fresh seeds"]]
 for key, lab in [(EXACT, "Exact rules only"), (TOL, "Exact + tolerance rules"), (LR, "Logistic regression + limit"),
                  (NAIVE, "LightGBM, plain 0.5 cut-off"), (MAIN, "LightGBM + limit + doubt rule (ours)")]:
     a, g = S[key], PG[key]["seen_brokers"]
-    rows.append([lab, pct(a["share_of_confirmations_auto_matched"]), pct(a["share_sent_to_person"]),
+    rows.append([lab, pct(a["share_of_confirmations_auto_matched"]), pct(a["share_matched_clean"]),
+                 pct(a["share_matched_with_differences"]), pct(a["share_sent_to_person"]),
                  f"{a['wrong_auto_matches']} of {n(a['auto_matches'])}", pct(a["wrong_share_upper95"], 3),
                  f"{g['wrong']} of {n(g['auto_matches'])}"])
-table(rows, [4.6, 2.3, 2.1, 2.7, 2.1, 2.6], f"Every method on the same validation days, nine brokers seen in training "
-      f"({n(S[MAIN]['confirmations'])} broker confirmations). Last column: five fresh simulated weeks pooled, same brokers.", highlight=5)
-para(f"The answer to RQ2 on this data is yes. Compared with exact rules, the learned matcher cuts the share of confirmations "
+table(rows, [3.9, 1.9, 1.5, 1.8, 1.6, 2.3, 1.6, 1.8], f"Every method on the same validation days, nine brokers seen in training "
+      f"({n(S[MAIN]['confirmations'])} broker confirmations). A match is clean when every compared field agrees; a match with differences is flagged for triage. Last column: "
+      f"five fresh simulated weeks pooled, same brokers.", highlight=5, size=8.5)
+para(f"On this data the result is consistent with a yes to RQ2, but it is not yet a test of it: the limit does not bind "
+     f"(Section 5.3), so the bound was never under pressure. Compared with exact rules, the learned matcher cuts the share of confirmations "
      f"sent to a person from {pct(S[EXACT]['share_sent_to_person'])} to {pct(S[MAIN]['share_sent_to_person'])}, while the 95% upper "
      f"bound on wrong automatic matches stays at {pct(S[MAIN]['wrong_share_upper95'], 3)}, about a fifth of the limit. It found "
      f"{pct(S[MAIN]['true_pairs_found_automatically'])} of true pairs automatically; {pct(S[MAIN]['share_unpaired_to_break_queue'], 2)} "
      f"of confirmations had no partner and went to the break queue.")
+para(f"Matched automatically does not mean the two records agree. Of the {pct(S[MAIN]['share_of_confirmations_auto_matched'])} "
+     f"paired automatically, {pct(S[MAIN]['share_matched_clean'])} of confirmations were clean and "
+     f"{pct(S[MAIN]['share_matched_with_differences'])} were matched with differences, which still need triage (a classifier "
+     f"planned for M2; until then, a person). So the share of confirmations that needs no further look is "
+     f"{pct(S[MAIN]['share_matched_clean'])} for our method, {pct(S[TOL]['share_matched_clean'])} for tolerance rules and "
+     f"{pct(S[EXACT]['share_matched_clean'])} for exact rules. {BO['planted_breaks_passed_as_clean']} of the "
+     f"{n(BO['planted_breaks'])} planted breaks at seen brokers passed as a clean match (Table {TAB_N[0] + 1}); "
+     f"{n(BO['trades_without_break_flagged'])} trades with no planted break were flagged with differences, mostly lookalikes "
+     f"such as a fee booked a day later.")
+rows = [["Planted break", "Trades", "Matched with differences", "Sent to a person", "No partner (break queue)", "Passed as clean"]]
+for bt, v in sorted(BO["by_type"].items(), key=lambda kv: -kv[1]["total"]):
+    rows.append([bt, n(v["total"]), n(v["matched_with_differences"]), n(v["sent_to_person"]), n(v["break_queue"]),
+                 n(v["passed_as_clean"])])
+rows.append(["Total", n(BO["planted_breaks"])] + [n(sum(v[o] for v in BO["by_type"].values())) for o in
+            ("matched_with_differences", "sent_to_person", "break_queue", "passed_as_clean")])
+table(rows, [3.0, 1.8, 3.2, 2.6, 3.2, 2.6], "Where each planted break ended up: our method, validation split, brokers seen "
+      "in training. A break has passed as clean only if every record of the trade sits in a clean match.")
 figure(FIG / "fig_r1_where_confirmations_went.png", TEXT_W, "Where each broker confirmation went, validation split, brokers "
        "seen in training.")
 h("5.2 Comparison with simpler methods", 2)
@@ -581,19 +613,22 @@ figure(FIG / "fig_r2_risk_coverage.png", TEXT_W, "Share sent to a person (left) 
        "matches (right), against the stated limit of 1 in 1,000.")
 bullets([f"**Tolerance rules** are a strong baseline: {pct(S[TOL]['share_sent_to_person'])} to a person and "
          f"{S[TOL]['wrong_auto_matches']} wrong. But their error rate is known only after the fact; ours is bounded before testing, "
-         "and the learned matcher sends about a fifth as many cases to people.",
+         "and the learned matcher sends about a fifth as many cases to people. Once matches with differences are counted, "
+         f"the gap is small: {pct(S[TOL]['share_matched_clean'])} of confirmations are matched clean by tolerance rules and "
+         f"{pct(S[MAIN]['share_matched_clean'])} by ours.",
          f"**Logistic regression** with the same threshold and doubt rule made {S[LR]['wrong_auto_matches']} wrong matches on these "
          f"days and {PG[LR]['seen_brokers']['wrong']} on the fresh seeds, against {S[MAIN]['wrong_auto_matches']} and "
          f"{PG[MAIN]['seen_brokers']['wrong']} for LightGBM.",
          f"**The plain 0.5 cut-off** automates slightly more ({pct(S[NAIVE]['share_of_confirmations_auto_matched'])}). On these days "
-         f"it made the same {S[NAIVE]['wrong_auto_matches']} errors as ours, both from one typo (Section 5.6). On the fresh seeds it made "
-         f"{PG[NAIVE]['seen_brokers']['wrong']} wrong matches on seen brokers where ours made {PG[MAIN]['seen_brokers']['wrong']}. "
-         f"The difference is the doubt rule, which costs about half a percentage point of automation."])
+         f"it made the same {S[NAIVE]['wrong_auto_matches']} errors as ours, both from one typo (Section 5.6). On the fresh seeds, across all brokers, "
+         f"it made {sum(PG[NAIVE][g]['wrong'] for g in ('seen_brokers', 'held_out_brokers'))} wrong matches where the doubt rule alone made "
+         f"{sum(PG[NOT_ROUTED][g]['wrong'] for g in ('seen_brokers', 'held_out_brokers'))}. The counts are small, so this is a sign that the doubt rule helps, not "
+         f"proof. The rule costs about half a percentage point of automation."])
 h("5.3 How the threshold was chosen, and an honest finding", 2)
 figure(FIG / "fig_m1_threshold_selection.png", 12.5, "Threshold selection on the calibration half: the upper bound on wrong "
        "automatic matches (top) and the number of automatic matches (bottom) at each threshold.")
 para(f"On v0 data the limit **does not bind**. At every threshold in the grid the upper bound on cal_select is far below 1 in "
-     f"1,000 ({TM['k']} wrong in {n(TM['m'])} at the floor, bound {pct(TM['upper'], 3)} at the Bonferroni-adjusted level), so "
+     f"1,000 ({TM['k']} wrong in {n(TM['m'])} automatic matches at the floor, exact rules and model together, bound {pct(TM['upper'], 3)} at the Bonferroni-adjusted level), so "
      f"equation (3) picks the grid floor, λ̂ = {LAM:.2f}, for α = 1%, 0.5% and 0.1% alike. In other words, on this data "
      f"the doubt rule and the model, not the bound, are doing the work. This is the most important open point for M2 and M4: "
      f"the twelve stress scenarios must either make the limit bind, or show that it never needs to.")
@@ -665,7 +700,7 @@ figure(FIG / "fig_m2_feature_importance.png", TEXT_W, "LightGBM feature importan
 h("6. Discussion: what these results show, and what they do not", 1)
 para("The interim results support three claims, on simulated data. A learned pair scorer, calibrated and thresholded with an "
      "exact bound, matches far more confirmations than exact rules while keeping wrong automatic matches well inside a limit "
-     "fixed in advance. The doubt rule, not the model alone, is what removes the remaining wrong matches on fresh data. And "
+     "fixed in advance. The doubt rule appears to remove most of the remaining wrong matches on fresh data, though the counts are small. And "
      "routing new brokers to a person is the right default, because the guarantee does not cover them.")
 para("We are equally clear about what the results do not show yet:")
 bullets(["**All data is simulated.** The simulator's realism has not yet been reviewed by a practitioner, and the model may have "
@@ -741,9 +776,10 @@ for cmd in ["pip install pandas numpy scipy scikit-learn lightgbm rapidfuzz pyda
 para(f"run_all.py regenerates the simulated data from fixed seeds into data/sim/ (ignored by Git), trains and calibrates the "
      f"models, scores the validation split and the five fresh seeds, and writes results/interim_results.json, "
      f"results/results_tables.md and the figures in results/figures/. The last run took {R['runtime_seconds']:.0f} seconds "
-     f"(generated {R['generated_at'].replace('T', ' at ')}). The seven automated checks cover ISIN check digits, the FIX writer "
+     f"(generated {R['generated_at'].replace('T', ' at ')}). The nine automated checks cover ISIN check digits, the FIX writer "
      f"and checksum, the UK holiday calendar, known Clopper-Pearson values, the refusal to hand validation or test labels to "
-     f"training code, the matcher's code never touching the answer key, and the locked test set's checksums.", before=6)
+     f"training code, the matcher's code never touching the answer key, the locked test set's checksums, the field comparison, and the "
+     f"counting of exact-rule matches in the stated limit.", before=6)
 table([["Folder", "Owner", "What it does"],
        ["src/common/", "shared", "The record format every module speaks; calendars; exact statistics"],
        ["src/simulator/", "Yash", "Trade World Simulator, break planter, file writers, splits, locked test set"],
@@ -758,7 +794,9 @@ para("We used an AI coding assistant (Claude Code) to draft the interim code in 
      "Every number was produced by running the code; none was written by the tool. The matcher in src/matcher/ is a v0 "
      "drafted this way so that RQ2 had results by the interim; its owner, Atharva Soundankar, will review and may rewrite it "
      "in M2, and the final report will say what changed (src/matcher/BRIEF.md lists the open points). The literature survey "
-     "is the team's own text from the proposal. No paid service, hosted model or private data was used.")
+     "is the team's own text from the proposal. On 9 December the same tool was used to review the v0 matcher and this report; "
+     "that review added the field comparison after pairing, counted exact-rule matches in the stated limit, and corrected "
+     "wording in Sections 3 to 5. An AI review does not replace the owner's review, which is still due in M2. No paid service, hosted model or private data was used.")
 
 doc.core_properties.title = "AI Back-Office Clerk: interim report"
 doc.core_properties.author = "Harsh Verma, Krishna Mathur, Atharva Soundankar, Yash Petkar"

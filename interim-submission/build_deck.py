@@ -372,7 +372,7 @@ pic(s, FIG / "fig_d1_breaks_and_lookalikes.png", 0.6, 4.3, h=2.6)
 bullets(s, 8.6, 1.85, 4.1, 4.9, [
     [("Held out: ", {"bold": True}), ("brokers B10 to B12 and the Account break type appear only in validation and test.", {})],
     [("Locked: ", {"bold": True}), ("test files are checksummed; scoring them before the final report raises an error.", {})],
-    [("Kept apart: ", {"bold": True}), ("break planter (Yash) and matcher (Atharva); a test checks the matcher never reads the answer key.", {})]],
+    [("Kept apart: ", {"bold": True}), ("break planter (Yash) and matcher (owner Atharva; v0 drafted with an AI tool, his review is due in M2) in separate code; a test checks the matcher never reads the answer key.", {})]],
     size=13.5, gap=8)
 
 box(s, 8.6, 4.55, 4.1, 1.85, fill=AMBER_PALE)
@@ -394,7 +394,7 @@ pp.height = int(pp.width / 1.548 * (1 - 0.075))
 tear(s, 8.95, 1.75, 6.8)
 text(s, 9.35, 1.8, 3.4, 0.4, "BUILT FOR THIS INTERIM (M1)", size=12, bold=True, color=BLUE)
 bullets(s, 9.35, 2.25, 3.4, 2.6, ["Trade World Simulator and break planter", "Readers for 3 broker layouts",
-                                  "Match: exact rules, then LightGBM", "Stated-limit threshold", "Automatic scorecard, 7 tests"],
+                                  "Match: exact rules, then LightGBM", "Stated-limit threshold", "Automatic scorecard, 9 tests"],
         size=14, gap=6)
 text(s, 9.35, 4.75, 3.4, 0.4, "NEXT", size=12, bold=True, color=MUTED)
 bullets(s, 9.35, 5.15, 3.4, 1.6, ["M2: triage classifier, document reader", "M3: investigator, verifier, approval screen",
@@ -433,12 +433,16 @@ s = new_slide("Results  ·  R1", "Far less manual work, with errors kept well un
               f"On the validation days, for brokers seen in training: exact rules alone match {pct(S_EX['share_of_confirmations_auto_matched'])} "
               f"and send {pct(S_EX['share_sent_to_person'])} of confirmations to a person. With LightGBM and the stated limit, "
               f"{pct(S_MAIN['share_of_confirmations_auto_matched'])} are matched automatically and only "
-              f"{pct(S_MAIN['share_sent_to_person'])} go to a person. {S_MAIN['wrong_auto_matches']} of "
+              f"{pct(S_MAIN['share_sent_to_person'])} go to a person. Matched means the two records are the same trade, not "
+              f"that they agree: a plain field comparison finds {pct(S_MAIN['share_matched_clean'])} clean and "
+              f"{pct(S_MAIN['share_matched_with_differences'])} matched with differences, which are flagged for triage. No "
+              f"planted break passed as a clean match. {S_MAIN['wrong_auto_matches']} of "
               f"{S_MAIN['auto_matches']:,} automatic matches were wrong; the 95% upper bound is "
               f"{pct(S_MAIN['wrong_share_upper95'], 3)}, against a limit of 0.1%. On five fresh seeds: "
               f"{POOL[MAIN]['wrong']} wrong in {POOL[MAIN]['auto_matches']:,}.")
-stat(s, 0.6, 1.8, 2.9, pct(S_MAIN["share_of_confirmations_auto_matched"]), "of confirmations matched automatically (exact rules alone: "
-     f"{pct(S_EX['share_of_confirmations_auto_matched'])})", color=BLUE_DARK, fill=BLUE_PALE, big_size=38, h=1.6)
+stat(s, 0.6, 1.8, 2.9, pct(S_MAIN["share_of_confirmations_auto_matched"]), "matched automatically: "
+     f"{pct(S_MAIN['share_matched_clean'])} clean, {pct(S_MAIN['share_matched_with_differences'])} with differences flagged "
+     f"(exact rules alone: {pct(S_EX['share_of_confirmations_auto_matched'])})", color=BLUE_DARK, fill=BLUE_PALE, big_size=38, h=1.6)
 stat(s, 3.67, 1.8, 2.9, pct(S_MAIN["share_sent_to_person"]), f"sent to a person (exact rules: {pct(S_EX['share_sent_to_person'])}; "
      f"tolerance rules: {pct(S_TOL['share_sent_to_person'])})", color=AMBER, fill=AMBER_PALE, big_size=38, h=1.6)
 stat(s, 6.74, 1.8, 2.9, f"{S_MAIN['wrong_auto_matches']} of {S_MAIN['auto_matches']:,}", f"automatic matches wrong; 95% bound "
@@ -575,8 +579,9 @@ for i, (m, when, what) in enumerate(ms):
     text(s, 7.0, yy + 0.6, 5.5, 0.75, what, size=13.5, color=INK)
 
 # ======================= 14. Close =======================
-s = new_slide("", "", "To summarise: on simulated data, the clerk matches almost every confirmation automatically, sends about "
-              "one in a hundred to a person, and keeps wrong matches well inside a limit fixed before testing. Every number "
+s = new_slide("", "", "To summarise: on simulated data, the clerk pairs almost every confirmation automatically, flags the pairs "
+              "that disagree, sends about one in a hundred to a person, and keeps wrong matches well inside a limit fixed "
+              "before testing. That limit has not been under pressure yet: harder data must test it. Every number "
               "can be rebuilt with one command. Thank you; we welcome your questions.", dark=True)
 text(s, 0.8, 1.0, 11.5, 0.4, "SUMMARY", size=13, bold=True, color=ICE)
 text(s, 0.8, 1.5, 11.6, 1.6, "The clerk automates almost all matching, and it says not sure when it should", size=38,
