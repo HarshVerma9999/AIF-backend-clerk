@@ -31,6 +31,15 @@ def load_key(split: str, purpose: str, final: bool = False) -> pd.DataFrame:
     return key
 
 
+def label_records(record_ids: pd.Series, split: str, purpose: str = "train") -> pd.DataFrame:
+    """Per record: its trade id and the trade's break type ('' if none).
+    For the triage classifier (M2); same guard as label_pairs."""
+    key = load_key(split, purpose).set_index("record_id")
+    k = key.reindex(record_ids.values)
+    return pd.DataFrame({"record_id": record_ids.values, "true_trade_id": k["true_trade_id"].values,
+                         "break_type": k["break_type"].fillna("").values})
+
+
 def label_pairs(pairs: pd.DataFrame, split: str, purpose: str = "train") -> pd.Series:
     """1 if the two records are the same trade, else 0. pairs needs ours_id and theirs_id."""
     key = load_key(split, purpose)

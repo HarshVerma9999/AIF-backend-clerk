@@ -103,8 +103,25 @@ def candidate_pairs(o: pd.DataFrame, t: pd.DataFrame) -> pd.DataFrame:
     p = o[keep].merge(tt, on=["broker_code", "isin", "side"], suffixes=("_o", "_t"))
     p["td_diff"] = bday_diff(p["trade_date_o"].values, p["trade_date_t"].values)
     p = p[p["td_diff"].abs() <= DATE_WINDOW].copy()
-    p["sd_diff"] = bday_diff(p["settle_date_o"].values, p["settle_date_t"].values)
+    p = pair_differences(p)
+    p["pre"] = (2 * p["qty_rel"] + 20 * p["px_rel_unit"] + np.minimum(p["time_mod_hour"], 60) / 30
+                + 0.5 * p["td_diff"].abs() + 0.5 * (1 - p["ref_equal"]) + 0.5 * (1 - p["acct_equal"]))
+    p["rank_in_theirs"] = p.groupby("record_id_t")["pre"].rank(method="first")
+    p = p[p["rank_in_theirs"] <= TOP_K].copy()
+    p["n_cand_theirs"] = p.groupby("record_id_t")["record_id_o"].transform("size")
+    p["n_cand_ours"] = p.groupby("record_id_o")["record_id_t"].transform("size")
+    p["td_diff"] = p["td_diff"].abs()
+    p["sd_diff"] = p["sd_diff"].abs()
+    p = p.rename(columns={"record_id_o": "ours_id", "record_id_t": "theirs_id",
+                          "broker_code": "broker_code"})
+    return p[["ours_id", "theirs_id", "broker_code"] + FEATURES].reset_index(drop=True)
 
+
+def pair_differences(p: pd.DataFrame) -> pd.DataFrame:
+    """Field-by-field differences for merged pairs (columns suffixed _o and _t). td_diff must be
+    present; the other difference features are added here. Shared by blocking and triage."""
+    p = p.copy()
+    p["sd_diff"] = bday_diff(p["settle_date_o"].values, p["settle_date_t"].values)
     qo, qt = p["quantity_o"].values, p["quantity_t"].values
     po, pt = p["price_o"].values, p["price_t"].values
     p["qty_rel"] = np.abs(qo - qt) / np.maximum(qo, qt)
@@ -122,14 +139,4 @@ def candidate_pairs(o: pd.DataFrame, t: pd.DataFrame) -> pd.DataFrame:
     p["ref_both"] = ((p["ref_n_o"] != "") & (p["ref_n_t"] != "")).astype(int)
     p["ref_equal"] = ((p["ref_n_o"] == p["ref_n_t"]) & (p["ref_both"] == 1)).astype(int)
     p["inst_score"] = p["inst_score_t"]
-    p["pre"] = (2 * p["qty_rel"] + 20 * p["px_rel_unit"] + np.minimum(p["time_mod_hour"], 60) / 30
-                + 0.5 * p["td_diff"].abs() + 0.5 * (1 - p["ref_equal"]) + 0.5 * (1 - p["acct_equal"]))
-    p["rank_in_theirs"] = p.groupby("record_id_t")["pre"].rank(method="first")
-    p = p[p["rank_in_theirs"] <= TOP_K].copy()
-    p["n_cand_theirs"] = p.groupby("record_id_t")["record_id_o"].transform("size")
-    p["n_cand_ours"] = p.groupby("record_id_o")["record_id_t"].transform("size")
-    p["td_diff"] = p["td_diff"].abs()
-    p["sd_diff"] = p["sd_diff"].abs()
-    p = p.rename(columns={"record_id_o": "ours_id", "record_id_t": "theirs_id",
-                          "broker_code": "broker_code"})
-    return p[["ours_id", "theirs_id", "broker_code"] + FEATURES].reset_index(drop=True)
+    return p

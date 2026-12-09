@@ -1,0 +1,763 @@
+{
+  "note": "SIMULATED data; validation split and five seeds; locked test set not scored.",
+  "matcher": [
+    {
+      "variant": "v0: Bonferroni, grid 0.50-1.00",
+      "alpha": 0.01,
+      "threshold": 0.5,
+      "valid_auto_share_seen": 0.986721174504655,
+      "valid_wrong_seen": 2,
+      "valid_upper95_seen": 0.0001903826983216907,
+      "pooled_auto_matches_seen": 115839,
+      "pooled_wrong_seen": 2,
+      "pooled_upper95_seen": 5.434850858296813e-05,
+      "pooled_within_limit": true,
+      "mean_share_auto_seen": 0.9873157570462904,
+      "mean_share_person_seen": 0.009587625434436484,
+      "held_out_wrong_valid": 0
+    },
+    {
+      "variant": "v0: Bonferroni, grid 0.50-1.00",
+      "alpha": 0.005,
+      "threshold": 0.5,
+      "valid_auto_share_seen": 0.986721174504655,
+      "valid_wrong_seen": 2,
+      "valid_upper95_seen": 0.0001903826983216907,
+      "pooled_auto_matches_seen": 115839,
+      "pooled_wrong_seen": 2,
+      "pooled_upper95_seen": 5.434850858296813e-05,
+      "pooled_within_limit": true,
+      "mean_share_auto_seen": 0.9873157570462904,
+      "mean_share_person_seen": 0.009587625434436484,
+      "held_out_wrong_valid": 0
+    },
+    {
+      "variant": "v0: Bonferroni, grid 0.50-1.00",
+      "alpha": 0.001,
+      "threshold": 0.5,
+      "valid_auto_share_seen": 0.986721174504655,
+      "valid_wrong_seen": 2,
+      "valid_upper95_seen": 0.0001903826983216907,
+      "pooled_auto_matches_seen": 115839,
+      "pooled_wrong_seen": 2,
+      "pooled_upper95_seen": 5.434850858296813e-05,
+      "pooled_within_limit": true,
+      "mean_share_auto_seen": 0.9873157570462904,
+      "mean_share_person_seen": 0.009587625434436484,
+      "held_out_wrong_valid": 0
+    },
+    {
+      "variant": "Bonferroni, grid 0.10-1.00",
+      "alpha": 0.01,
+      "threshold": 0.1,
+      "valid_auto_share_seen": 0.9850501312962521,
+      "valid_wrong_seen": 2,
+      "valid_upper95_seen": 0.00019070564332201407,
+      "pooled_auto_matches_seen": 115690,
+      "pooled_wrong_seen": 2,
+      "pooled_upper95_seen": 5.441850406595695e-05,
+      "pooled_within_limit": true,
+      "mean_share_auto_seen": 0.9861108635699637,
+      "mean_share_person_seen": 0.010792518910763113,
+      "held_out_wrong_valid": 0
+    },
+    {
+      "variant": "Bonferroni, grid 0.10-1.00",
+      "alpha": 0.005,
+      "threshold": 0.1,
+      "valid_auto_share_seen": 0.9850501312962521,
+      "valid_wrong_seen": 2,
+      "valid_upper95_seen": 0.00019070564332201407,
+      "pooled_auto_matches_seen": 115690,
+      "pooled_wrong_seen": 2,
+      "pooled_upper95_seen": 5.441850406595695e-05,
+      "pooled_within_limit": true,
+      "mean_share_auto_seen": 0.9861108635699637,
+      "mean_share_person_seen": 0.010792518910763113,
+      "held_out_wrong_valid": 0
+    },
+    {
+      "variant": "Bonferroni, grid 0.10-1.00",
+      "alpha": 0.001,
+      "threshold": 0.1,
+      "valid_auto_share_seen": 0.9850501312962521,
+      "valid_wrong_seen": 2,
+      "valid_upper95_seen": 0.00019070564332201407,
+      "pooled_auto_matches_seen": 115690,
+      "pooled_wrong_seen": 2,
+      "pooled_upper95_seen": 5.441850406595695e-05,
+      "pooled_within_limit": true,
+      "mean_share_auto_seen": 0.9861108635699637,
+      "mean_share_person_seen": 0.010792518910763113,
+      "held_out_wrong_valid": 0
+    },
+    {
+      "variant": "Fixed-sequence, grid 0.10-1.00",
+      "alpha": 0.01,
+      "threshold": 0.1,
+      "valid_auto_share_seen": 0.9850501312962521,
+      "valid_wrong_seen": 2,
+      "valid_upper95_seen": 0.00019070564332201407,
+      "pooled_auto_matches_seen": 115690,
+      "pooled_wrong_seen": 2,
+      "pooled_upper95_seen": 5.441850406595695e-05,
+      "pooled_within_limit": true,
+      "mean_share_auto_seen": 0.9861108635699637,
+      "mean_share_person_seen": 0.010792518910763113,
+      "held_out_wrong_valid": 0
+    },
+    {
+      "variant": "Fixed-sequence, grid 0.10-1.00",
+      "alpha": 0.005,
+      "threshold": 0.1,
+      "valid_auto_share_seen": 0.9850501312962521,
+      "valid_wrong_seen": 2,
+      "valid_upper95_seen": 0.00019070564332201407,
+      "pooled_auto_matches_seen": 115690,
+      "pooled_wrong_seen": 2,
+      "pooled_upper95_seen": 5.441850406595695e-05,
+      "pooled_within_limit": true,
+      "mean_share_auto_seen": 0.9861108635699637,
+      "mean_share_person_seen": 0.010792518910763113,
+      "held_out_wrong_valid": 0
+    },
+    {
+      "variant": "Fixed-sequence, grid 0.10-1.00",
+      "alpha": 0.001,
+      "threshold": 0.1,
+      "valid_auto_share_seen": 0.9850501312962521,
+      "valid_wrong_seen": 2,
+      "valid_upper95_seen": 0.00019070564332201407,
+      "pooled_auto_matches_seen": 115690,
+      "pooled_wrong_seen": 2,
+      "pooled_upper95_seen": 5.441850406595695e-05,
+      "pooled_within_limit": true,
+      "mean_share_auto_seen": 0.9861108635699637,
+      "mean_share_person_seen": 0.010792518910763113,
+      "held_out_wrong_valid": 0
+    },
+    {
+      "variant": "Fixed-sequence, no rank_in_theirs",
+      "alpha": 0.01,
+      "threshold": 0.1,
+      "valid_auto_share_seen": 0.9789627596084984,
+      "valid_wrong_seen": 1,
+      "valid_upper95_seen": 0.00014459090581785206,
+      "pooled_auto_matches_seen": 114769,
+      "pooled_wrong_seen": 2,
+      "pooled_upper95_seen": 5.485519432424113e-05,
+      "pooled_within_limit": true,
+      "mean_share_auto_seen": 0.9779709407840178,
+      "mean_share_person_seen": 0.01806287759873117,
+      "held_out_wrong_valid": 0
+    },
+    {
+      "variant": "Fixed-sequence, no rank_in_theirs",
+      "alpha": 0.005,
+      "threshold": 0.1,
+      "valid_auto_share_seen": 0.9789627596084984,
+      "valid_wrong_seen": 1,
+      "valid_upper95_seen": 0.00014459090581785206,
+      "pooled_auto_matches_seen": 114769,
+      "pooled_wrong_seen": 2,
+      "pooled_upper95_seen": 5.485519432424113e-05,
+      "pooled_within_limit": true,
+      "mean_share_auto_seen": 0.9779709407840178,
+      "mean_share_person_seen": 0.01806287759873117,
+      "held_out_wrong_valid": 0
+    },
+    {
+      "variant": "Fixed-sequence, no rank_in_theirs",
+      "alpha": 0.001,
+      "threshold": 0.1,
+      "valid_auto_share_seen": 0.9789627596084984,
+      "valid_wrong_seen": 1,
+      "valid_upper95_seen": 0.00014459090581785206,
+      "pooled_auto_matches_seen": 114769,
+      "pooled_wrong_seen": 2,
+      "pooled_upper95_seen": 5.485519432424113e-05,
+      "pooled_within_limit": true,
+      "mean_share_auto_seen": 0.9779709407840178,
+      "mean_share_person_seen": 0.01806287759873117,
+      "held_out_wrong_valid": 0
+    }
+  ],
+  "triage": {
+    "tau": 0.3,
+    "classes_seen_in_training": [
+      "Date",
+      "Fee",
+      "Missing",
+      "Price",
+      "Quantity",
+      "false_alarm"
+    ],
+    "fit_cases": 6417,
+    "cal_select_cases": 6539,
+    "splits": {
+      "valid": {
+        "cases": 5776,
+        "real_breaks": 1718,
+        "model_answered_share": 0.9664127423822715,
+        "model_wrong_answered": 88,
+        "model_error_answered": 0.015764958796130418,
+        "model_error_upper95": 0.018793238349518838,
+        "model_accuracy_if_always_answering": 0.9511772853185596,
+        "rules_accuracy": 0.5309903047091413,
+        "real_break_called_false_alarm": 1,
+        "unseen_type_cases": 202,
+        "unseen_type_sent_to_person": 194,
+        "by_class": {
+          "Account": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 2,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 194
+          },
+          "Date": {
+            "Date": 255,
+            "Fee": 0,
+            "Missing": 0,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "Duplicate": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 6,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "Fee": {
+            "Date": 0,
+            "Fee": 314,
+            "Missing": 0,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 1,
+            "not_sure": 0
+          },
+          "Missing": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 287,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "Price": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 18,
+            "Price": 286,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "Quantity": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 52,
+            "Price": 0,
+            "Quantity": 303,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "false_alarm": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 9,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 4049,
+            "not_sure": 0
+          }
+        }
+      },
+      "valid_s1": {
+        "cases": 3046,
+        "real_breaks": 854,
+        "model_answered_share": 0.9622455679579777,
+        "model_wrong_answered": 58,
+        "model_error_answered": 0.0197884680996247,
+        "model_error_upper95": 0.02456558646718723,
+        "model_accuracy_if_always_answering": 0.943204202232436,
+        "rules_accuracy": 0.5338148391332895,
+        "real_break_called_false_alarm": 2,
+        "unseen_type_cases": 122,
+        "unseen_type_sent_to_person": 115,
+        "by_class": {
+          "Account": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 4,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 115
+          },
+          "Date": {
+            "Date": 118,
+            "Fee": 0,
+            "Missing": 2,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "Duplicate": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 3,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "Fee": {
+            "Date": 0,
+            "Fee": 133,
+            "Missing": 0,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 2,
+            "not_sure": 0
+          },
+          "Missing": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 152,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "Price": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 6,
+            "Price": 164,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "Quantity": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 31,
+            "Price": 0,
+            "Quantity": 124,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "false_alarm": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 10,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 2182,
+            "not_sure": 0
+          }
+        }
+      },
+      "valid_s2": {
+        "cases": 2909,
+        "real_breaks": 767,
+        "model_answered_share": 0.9738741835682365,
+        "model_wrong_answered": 53,
+        "model_error_answered": 0.018708083303918106,
+        "model_error_upper95": 0.02346195156070235,
+        "model_accuracy_if_always_answering": 0.9556548642145067,
+        "rules_accuracy": 0.5238913716053627,
+        "real_break_called_false_alarm": 0,
+        "unseen_type_cases": 86,
+        "unseen_type_sent_to_person": 76,
+        "by_class": {
+          "Account": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 6,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 76
+          },
+          "Date": {
+            "Date": 119,
+            "Fee": 0,
+            "Missing": 0,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "Duplicate": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 4,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "Fee": {
+            "Date": 0,
+            "Fee": 141,
+            "Missing": 0,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "Missing": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 129,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "Price": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 10,
+            "Price": 134,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "Quantity": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 27,
+            "Price": 0,
+            "Quantity": 121,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "false_alarm": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 6,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 2136,
+            "not_sure": 0
+          }
+        }
+      },
+      "valid_s3": {
+        "cases": 2852,
+        "real_breaks": 875,
+        "model_answered_share": 0.9687938288920056,
+        "model_wrong_answered": 90,
+        "model_error_answered": 0.03257328990228013,
+        "model_error_upper95": 0.03869056641812686,
+        "model_accuracy_if_always_answering": 0.9372370266479664,
+        "rules_accuracy": 0.52945301542777,
+        "real_break_called_false_alarm": 0,
+        "unseen_type_cases": 101,
+        "unseen_type_sent_to_person": 89,
+        "by_class": {
+          "Account": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 10,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 89
+          },
+          "Date": {
+            "Date": 112,
+            "Fee": 0,
+            "Missing": 1,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "Duplicate": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 2,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "Fee": {
+            "Date": 0,
+            "Fee": 134,
+            "Missing": 0,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "Missing": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 156,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "Price": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 10,
+            "Price": 163,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "Quantity": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 54,
+            "Price": 0,
+            "Quantity": 144,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "false_alarm": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 13,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 1964,
+            "not_sure": 0
+          }
+        }
+      },
+      "valid_s4": {
+        "cases": 3004,
+        "real_breaks": 850,
+        "model_answered_share": 0.9700399467376831,
+        "model_wrong_answered": 79,
+        "model_error_answered": 0.027110501029512696,
+        "model_error_upper95": 0.03259822840876339,
+        "model_accuracy_if_always_answering": 0.9437416777629827,
+        "rules_accuracy": 0.534953395472703,
+        "real_break_called_false_alarm": 0,
+        "unseen_type_cases": 109,
+        "unseen_type_sent_to_person": 90,
+        "by_class": {
+          "Account": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 14,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 90
+          },
+          "Date": {
+            "Date": 119,
+            "Fee": 0,
+            "Missing": 0,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "Duplicate": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 5,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "Fee": {
+            "Date": 0,
+            "Fee": 145,
+            "Missing": 0,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "Missing": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 136,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "Price": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 14,
+            "Price": 146,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "Quantity": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 34,
+            "Price": 0,
+            "Quantity": 147,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "false_alarm": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 12,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 2142,
+            "not_sure": 0
+          }
+        }
+      },
+      "valid_s5": {
+        "cases": 2820,
+        "real_breaks": 807,
+        "model_answered_share": 0.9606382978723405,
+        "model_wrong_answered": 62,
+        "model_error_answered": 0.022886674049464747,
+        "model_error_upper95": 0.02819925712043636,
+        "model_accuracy_if_always_answering": 0.9386524822695036,
+        "rules_accuracy": 0.5187943262411348,
+        "real_break_called_false_alarm": 0,
+        "unseen_type_cases": 126,
+        "unseen_type_sent_to_person": 111,
+        "by_class": {
+          "Account": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 10,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 111
+          },
+          "Date": {
+            "Date": 94,
+            "Fee": 0,
+            "Missing": 2,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "Duplicate": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 5,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "Fee": {
+            "Date": 0,
+            "Fee": 141,
+            "Missing": 0,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "Missing": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 139,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "Price": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 2,
+            "Price": 142,
+            "Quantity": 0,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "Quantity": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 39,
+            "Price": 0,
+            "Quantity": 122,
+            "false_alarm": 0,
+            "not_sure": 0
+          },
+          "false_alarm": {
+            "Date": 0,
+            "Fee": 0,
+            "Missing": 4,
+            "Price": 0,
+            "Quantity": 0,
+            "false_alarm": 2009,
+            "not_sure": 0
+          }
+        }
+      }
+    },
+    "shap_mean_abs": {
+      "gross_rel": 2.2766,
+      "px_rel": 1.7441,
+      "comm_theirs_zero": 1.1365,
+      "comm_rel": 0.9218,
+      "sd_diff": 0.9017,
+      "qty_rel": 0.7022,
+      "px_rel_unit": 0.3742,
+      "kind": 0.3671,
+      "acct_equal": 0.2228,
+      "n_cand": 0.1556,
+      "ref_both": 0.0023,
+      "qty_log_ratio": 0.0006,
+      "td_diff": 0.0002,
+      "ref_equal": 0.0,
+      "inst_score": 0.0,
+      "same_side_twins": 0.0
+    },
+    "example_reasons": [
+      {
+        "answer": "Fee",
+        "fields": "comm_rel, comm_theirs_zero, qty_rel"
+      },
+      {
+        "answer": "Fee",
+        "fields": "comm_rel, comm_theirs_zero, qty_rel"
+      },
+      {
+        "answer": "Fee",
+        "fields": "comm_rel, comm_theirs_zero, qty_rel"
+      },
+      {
+        "answer": "Fee",
+        "fields": "comm_rel, comm_theirs_zero, qty_rel"
+      },
+      {
+        "answer": "Fee",
+        "fields": "comm_rel, comm_theirs_zero, qty_rel"
+      }
+    ]
+  },
+  "seconds": 337
+}
