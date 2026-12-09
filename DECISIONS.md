@@ -31,7 +31,7 @@ Last updated: 8 December 2026.
 - [ ] Check the school's policy on declaring AI tools and on who owns course work. (Not legal advice; ask the school.)
 - [ ] Use the terminal look in `design/` for the course demo, or something simpler?
 - [ ] Update the approval deck and the one-page explainer? They still say "E-Clerk" and "simulated data".
-- [ ] Verify the sources nobody has checked yet: the Deutsche Bank survey numbers, the ECSDA claim and the UK taskforce claim.
+- [x] Verify the sources nobody has checked yet: the Deutsche Bank survey numbers, the ECSDA claim and the UK taskforce claim. Done 9 December 2026; the Deutsche Bank figures are ValueExchange/ISSA survey figures (205 firms, September 2026) quoted by Deutsche Bank.
 
 ## Parked
 

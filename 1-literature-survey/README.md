@@ -17,12 +17,13 @@ Rubric weight: the literature survey is 10 points of 50 in the proposal, 10 in t
 - Add prior work on machine learning for reconciliation and for predicting settlement fails, if any is found. The survey is thin there.
 - Check the sources nobody has verified yet: the Deutsche Bank survey numbers, the ECSDA claim and the UK taskforce claim.
 - Change page ranges from a hyphen to an en dash for strict APA style.
+- Reference check done on 9 December 2026: every entry verified against DOI records, publisher, arXiv or proceedings pages and official sources; corrections applied.
 
 ---
 
 ## Literature survey
 ## 2.1 Settlement, fails and the move to T+1
-The economics of settlement fails have been studied for two decades. Fleming and Garbade (2005) used Federal Reserve data from 1990 to 2004 and showed that fails in US Treasuries are common, that they rise when the cost of borrowing securities is close to the cost of failing, and that some are simply caused by miscommunication between buyer and seller. Gurrola-Perez et al. (2019) studied UK gilt and equity settlement at the Bank of England and modelled fails as a network, where one failed delivery causes the next; their concern was how buy-ins can break these chains. Industry reports add the causes seen day to day. ECSDA (2023) names lack of securities as the main cause of fails at European depositories, followed by late matching and errors in settlement instructions. Swift (2025) lists wrong safekeeping accounts, trade data mismatches and settlement amount mismatches as the top reasons instructions stay unmatched.
+The economics of settlement fails have been studied for two decades. Fleming and Garbade (2005) used Federal Reserve data from 1990 to 2004 and showed that fails in US Treasuries are common, that they rise when the cost of borrowing securities is close to the cost of failing, and that some are simply caused by miscommunication between buyer and seller. Gurrola-Perez et al. (2019) studied UK gilt and equity settlement at the Bank of England and modelled fails as a network, where one failed delivery causes the next; their concern was how buy-ins can break these chains. Industry reports add the causes seen day to day. ECSDA (2023) names lack of securities as the main cause of fails at European depositories, followed by instructions put on hold and late or missing matching. Swift (2025) lists wrong safekeeping accounts, trade data mismatches and settlement amount mismatches as the top reasons instructions stay unmatched.
 
 Regulation is tightening the timetable. CSDR introduced cash penalties for fails in the EU (Regulation (EU) No 909/2014; Commission Delegated Regulation (EU) 2018/1229). The US moved to T+1 in May 2024, and its after-action report records affirmation rates rising from 73% to about 95% while fail rates stayed near their old levels (SIFMA et al., 2024). The UK taskforce plan requires electronic confirmation on trade date and a shared standard for standing settlement instructions (Accelerated Settlement Taskforce, 2024). Our reading of this literature is that the fail itself is often outside a back office's control, but the matching and instruction errors that cause late settlement are not. That is the part an AI clerk can address.
 
@@ -64,9 +65,9 @@ Table 1 summarises the strands above. Each one supplies part of what a trustwort
 ## References
 Accelerated Settlement Taskforce. (2024). *Accelerated Settlement Taskforce report*. HM Treasury. https://assets.publishing.service.gov.uk/media/6603f31bc34a860011be762c/Accelerated_Settlement_Taskforce_Report.pdf
 
-A-Team Insight. (2026). *Duco maps a path towards agentic post-trade operations*. https://a-teaminsight.com/blog/duco-maps-a-path-towards-agentic-post-trade-operations/
+A-Team Insight. (n.d.). *Duco maps a path towards agentic post-trade operations*. Retrieved December 9, 2026, from https://a-teaminsight.com/blog/duco-maps-a-path-towards-agentic-post-trade-operations/
 
-Altman, E., Blanuša, J., von Niederhäusern, L., Egressy, B., Anghel, A., & Atasu, K. (2023). Realistic synthetic financial transactions for anti-money laundering models. In *Advances in Neural Information Processing Systems 36 (Datasets and Benchmarks Track)*.
+Altman, E., Blanuša, J., von Niederhäusern, L., Egressy, B., Anghel, A., & Atasu, K. (2023). Realistic synthetic financial transactions for anti-money laundering models. In *Advances in Neural Information Processing Systems 36 (Datasets and Benchmarks Track)* (pp. 29851-29874).
 
 Amershi, S., Weld, D., Vorvoreanu, M., Fourney, A., Nushi, B., Collisson, P., Suh, J., Iqbal, S., Bennett, P. N., Inkpen, K., Teevan, J., Kikin-Gil, R., & Horvitz, E. (2019). Guidelines for human-AI interaction. In *Proceedings of the 2019 CHI Conference on Human Factors in Computing Systems* (Paper 3). ACM. https://doi.org/10.1145/3290605.3300233
 
@@ -74,7 +75,7 @@ Angelopoulos, A. N., & Bates, S. (2023). Conformal prediction: A gentle introduc
 
 Angelopoulos, A. N., Bates, S., Fisch, A., Lei, L., & Schuster, T. (2024). Conformal risk control. In *Proceedings of the Twelfth International Conference on Learning Representations (ICLR 2024)*.
 
-Arner, D. W., Barberis, J., & Buckley, R. P. (2017). FinTech, RegTech, and the reconceptualization of financial regulation. *Northwestern Journal of International Law & Business, 37*(3), 371-413.
+Arner, D. W., Barberis, J., & Buckley, R. P. (2017). FinTech, RegTech, and the reconceptualization of financial regulation. *Northwestern Journal of International Law & Business, 37*(3), 371-414.
 
 Assefa, S. A., Dervovic, D., Mahfouz, M., Tillman, R. E., Reddy, P., & Veloso, M. (2020). Generating synthetic data in finance: Opportunities, challenges and pitfalls. In *Proceedings of the First ACM International Conference on AI in Finance (ICAIF ’20)*. ACM. https://doi.org/10.1145/3383455.3422554
 
@@ -94,11 +95,9 @@ Commission Delegated Regulation (EU) 2018/1229 of 25 May 2018 supplementing Regu
 
 Debenedetti, E., Shumailov, I., Fan, T., Hayes, J., Carlini, N., Fabian, D., Kern, C., Shi, C., Terzis, A., & Tramèr, F. (2025). *Defeating prompt injections by design* (arXiv:2503.18813). arXiv. https://arxiv.org/abs/2503.18813
 
-Deutsche Bank. (2026). *Five questions on AI in custody, clearing and fund services*. flow. https://flow.db.com/Topics/trust-and-securities-services/five-questions-on-ai-in-custody-clearing-and-fund-services
+Deutsche Bank. (2026, November 11). *Five questions on AI in custody, clearing and fund services*. flow. https://flow.db.com/Topics/trust-and-securities-services/five-questions-on-ai-in-custody-clearing-and-fund-services
 
-DTCC. (2025, September 16). *Cracking the European T+1 code for APAC firms*. https://www.dtcc.com/dtcc-connection/articles/2025/september/16/cracking-the-european-t1-code-for-apac-firms
-
-ECSDA. (2023). *ECSDA settlement report* \[Report\]. European Central Securities Depositories Association. https://ecsda.eu/wp-content/uploads/2023/11/2023_11_ECSDA_Settlement_report.pdf
+ECSDA. (2023, November). *Settlement efficiency considerations* \[Discussion paper\]. European Central Securities Depositories Association. https://ecsda.eu/wp-content/uploads/2023/11/2023_11_ECSDA_Settlement_report.pdf
 
 Euroclear. (n.d.). *T+1 in Europe*. Retrieved November 24, 2026, from https://www.euroclear.com/campaigns/en/t1.html
 
@@ -106,7 +105,7 @@ Fellegi, I. P., & Sunter, A. B. (1969). A theory for record linkage. *Journal of
 
 Fleming, M. J., & Garbade, K. D. (2005). Explaining settlement fails. *Current Issues in Economics and Finance, 11*(9). Federal Reserve Bank of New York.
 
-Geifman, Y., & El-Yaniv, R. (2017). Selective classification for deep neural networks. In *Advances in Neural Information Processing Systems 30*.
+Geifman, Y., & El-Yaniv, R. (2017). Selective classification for deep neural networks. In *Advances in Neural Information Processing Systems 30* (pp. 4878-4887).
 
 Greshake, K., Abdelnabi, S., Mishra, S., Endres, C., Holz, T., & Fritz, M. (2023). Not what you've signed up for: Compromising real-world LLM-integrated applications with indirect prompt injection. In *Proceedings of the 16th ACM Workshop on Artificial Intelligence and Security* (pp. 79-90). ACM. https://doi.org/10.1145/3605764.3623985
 
@@ -122,7 +121,7 @@ Kapoor, S., & Narayanan, A. (2023). Leakage and the reproducibility crisis in ma
 
 Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., & Liu, T.-Y. (2017). LightGBM: A highly efficient gradient boosting decision tree. In *Advances in Neural Information Processing Systems 30* (pp. 3146-3154).
 
-Kim, G., Hong, T., Yim, M., Nam, J., Park, J., Yim, J., Hwang, W., Yun, S., Han, D., & Park, S. (2022). OCR-free document understanding transformer. In *Computer Vision – ECCV 2022*. Springer. https://doi.org/10.1007/978-3-031-19815-1_29
+Kim, G., Hong, T., Yim, M., Nam, J., Park, J., Yim, J., Hwang, W., Yun, S., Han, D., & Park, S. (2022). OCR-free document understanding transformer. In *Computer Vision – ECCV 2022* (pp. 498-517). Springer. https://doi.org/10.1007/978-3-031-19815-1_29
 
 Konda, P., Das, S., Suganthan G. C., P., Doan, A., Ardalan, A., Ballard, J. R., Li, H., Panahi, F., Zhang, H., Naughton, J., Prasad, S., Krishnan, G., Deep, R., & Raghavendra, V. (2016). Magellan: Toward building entity matching management systems. *Proceedings of the VLDB Endowment, 9*(12), 1197-1208. https://doi.org/10.14778/2994509.2994535
 
@@ -150,7 +149,7 @@ Parasuraman, R., Sheridan, T. B., & Wickens, C. D. (2000). A model for types and
 
 Patki, N., Wedge, R., & Veeramachaneni, K. (2016). The synthetic data vault. In *2016 IEEE International Conference on Data Science and Advanced Analytics (DSAA)* (pp. 399-410). IEEE. https://doi.org/10.1109/DSAA.2016.49
 
-Peeters, R., Steiner, A., & Bizer, C. (2025). Entity matching using large language models. In *Proceedings of the 28th International Conference on Extending Database Technology (EDBT 2025)*. OpenProceedings.
+Peeters, R., Steiner, A., & Bizer, C. (2025). Entity matching using large language models. In *Proceedings of the 28th International Conference on Extending Database Technology (EDBT 2025)* (pp. 529-541). OpenProceedings. https://doi.org/10.48786/edbt.2025.42
 
 Regulation (EU) No 909/2014 of the European Parliament and of the Council of 23 July 2014 on improving securities settlement in the European Union and on central securities depositories. (2014). *Official Journal of the European Union, L 257*, 1-72.
 
@@ -158,17 +157,19 @@ Schick, T., Dwivedi-Yu, J., Dessì, R., Raileanu, R., Lomeli, M., Hambro, E., Ze
 
 SIFMA, ICI, & DTCC. (2024). *T+1 after action report*. https://www.dtcc.com/-/media/t1-after-action-report.pdf
 
-Šimsa, Š., Šulc, M., Uřičář, M., Patel, Y., Hamdi, A., Kocián, M., Skalický, M., Matas, J., Doucet, A., Coustaty, M., & Karatzas, D. (2023). DocILE benchmark for document information localization and extraction. In *Document Analysis and Recognition – ICDAR 2023*. Springer. https://arxiv.org/abs/2302.05658
+Šimsa, Š., Šulc, M., Uřičář, M., Patel, Y., Hamdi, A., Kocián, M., Skalický, M., Matas, J., Doucet, A., Coustaty, M., & Karatzas, D. (2023). DocILE benchmark for document information localization and extraction. In *Document Analysis and Recognition – ICDAR 2023* (pp. 147-166). Springer. https://doi.org/10.1007/978-3-031-41679-8_9
 
-Swift. (2025). *T+1: One year on… A new chapter begins. What we’re learning along the way*. Retrieved December 1, 2026, from https://www.swift.com/securities/preparing-t1-settlement/t1-one-year-new-chapter-begins/what-were-learning-along-way
+Swift. (n.d.). *T+1: One year on… A new chapter begins. What we’re learning along the way*. Retrieved December 9, 2026, from https://www.swift.com/securities/preparing-t1-settlement/t1-one-year-new-chapter-begins/what-were-learning-along-way
 
-Tibshirani, R. J., Foygel Barber, R., Candès, E., & Ramdas, A. (2019). Conformal prediction under covariate shift. In *Advances in Neural Information Processing Systems 32*.
+Tibshirani, R. J., Foygel Barber, R., Candès, E., & Ramdas, A. (2019). Conformal prediction under covariate shift. In *Advances in Neural Information Processing Systems 32* (pp. 2530-2540).
 
 van der Aalst, W. M. P., Bichler, M., & Heinzl, A. (2018). Robotic process automation. *Business & Information Systems Engineering, 60*(4), 269-272. https://doi.org/10.1007/s12599-018-0542-4
 
 Vovk, V., Gammerman, A., & Shafer, G. (2005). *Algorithmic learning in a random world*. Springer. https://doi.org/10.1007/b106715
 
 Wang, L., Ma, C., Feng, X., Zhang, Z., Yang, H., Zhang, J., Chen, Z., Tang, J., Chen, X., Lin, Y., Zhao, W. X., Wei, Z., & Wen, J. (2024). A survey on large language model based autonomous agents. *Frontiers of Computer Science, 18*(6), 186345. https://doi.org/10.1007/s11704-024-40231-1
+
+Wotton, V. (2025, September 16). *Cracking the European T+1 code for APAC firms*. DTCC. https://www.dtcc.com/dtcc-connection/articles/2025/september/16/cracking-the-european-t1-code-for-apac-firms
 
 Wu, S., Irsoy, O., Lu, S., Dabravolski, V., Dredze, M., Gehrmann, S., Kambadur, P., Rosenberg, D., & Mann, G. (2023). *BloombergGPT: A large language model for finance* (arXiv:2303.17564). arXiv. https://arxiv.org/abs/2303.17564
 
