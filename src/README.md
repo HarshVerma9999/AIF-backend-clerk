@@ -1,0 +1,34 @@
+# Code (milestone M1, interim report)
+
+One command rebuilds every number and chart in the interim report:
+
+```
+pip install pandas numpy scipy scikit-learn lightgbm rapidfuzz pydantic matplotlib
+python run_all.py          # about 2 minutes on a laptop
+python -m pytest -q        # 7 checks
+```
+
+On a Mac use `python3`. Output: `results/interim_results.json`, `results/results_tables.md`,
+`results/figures/`. The simulated data (about 130 MB) is rebuilt from fixed seeds into
+`data/sim/`, which Git ignores. Only the lock file for the test set is kept in Git.
+
+## Who owns what (one folder each, so merges never clash)
+
+| Folder | Owner | What it does |
+|---|---|---|
+| `common/` | shared | The record format every module speaks, calendars, exact statistics |
+| `simulator/` | Yash | Trade World Simulator, break planter, file writers, splits, locked test set |
+| `ingest/` | Yash | Readers for FIX 4.4 (checksummed), CSV_A, CSV_B and our blotter |
+| `scorecard/` | Yash | The only door to the answer key; metrics; charts |
+| `matcher/` | Atharva | Exact rules, blocking, LightGBM and logistic regression, calibration, stated-limit threshold. v0 drafted with Claude Code: see `matcher/BRIEF.md` |
+
+Rules the code enforces: the matcher never reads the answer key (tests check the source),
+validation and test labels are refused to training code, and the test set refuses to be
+scored unless its checksums still match `data/locked_test_lock.json`.
+
+## What is real and what is simulated
+
+Real: UK bank holidays (GOV.UK file), TARGET2 closing days, T+2 settlement, the FIX 4.4 format
+with body length and checksum, ISIN check digits, the pence (GBX) convention, MT548 reason codes
+DQUA / DDAT / CMIS on the planted breaks. Simulated: every trade, instrument, price, broker and
+account. No real firm names. All results are on simulated data until the MT5 demo files arrive.
