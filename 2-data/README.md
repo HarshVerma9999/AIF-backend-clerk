@@ -128,3 +128,22 @@ Each run writes `key/checks.json` covering:
 - volume
 
 It also writes `manifest.json` with a SHA-256 for every file and the config.
+
+**Reading Stage 3 data.** `src.ingest.readers.read_stage3(run_dir)` returns our fills, the counterparty's fills and its notes. The two fill tables are in the shared record format (`src/common/contracts.py`), followed by the Stage 3 fields in `STAGE3_COLUMNS`. The reader never opens `key/`.
+
+| Record field | Our side (`internal/fills.csv`) | Their side (`counterparty/fills.csv`) |
+|---|---|---|
+| `record_id` | `internal_record_id` | `cpty_record_id` |
+| `broker_code` | `counterparty_id` (CP01 to CP08) | `counterparty_id` |
+| `account` | `account_ref` | `account_ref` |
+| `side` | `BUY` / `SELL` become `B` / `S` | same |
+| `price`, `currency` | `price` (major units), `price_currency` | `price`, divided by 100 when `price_unit` is `MINOR` (GBX); `price_currency` |
+| `gross_amount` | absolute value of `gross_consideration_signed` (buys are negative in the file) | same |
+| `commission` | `commission_amount` | `commission_amount` |
+| `settle_date` | `intended_settlement_date` | `intended_settlement_date` |
+| `exec_time` | `execution_time_utc`, as UTC without a zone | same |
+| `client_ref` | `order_id` | `order_id` |
+
+The extra fields keep what the shared format has no slot for: `trade_id` (our side only), `fill_seq`, `venue_mic`, `venue_trade_id`, `price_unit` (as printed), `consideration_signed`, fees, taxes and levies, the settlement instruction, place of settlement and participant IDs, and `note_id` and `cpty_trade_ref` (their side only). The note-level totals come as the third table, keyed by `note_id`.
+
+Labels go through `src.scorecard.labels`, the same door as M1. `label_pairs_stage3()` gives labels for the train and cal splits only; the test split is scored once, with `final=True`, after its files are checked against `manifest.json`. `stage3_splits()` gives each record's split and nothing else from the key. The matcher's code must not import the generator, and an existing test fails if the matcher's code mentions it.

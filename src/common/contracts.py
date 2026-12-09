@@ -11,6 +11,15 @@ A record is one trade as one side sees it:
 Prices are always in major units (GBP, EUR). Pence (GBX) are converted by the readers.
 `exec_time` is the time as the file reports it. FIX times are UTC by the FIX standard;
 CSV layouts give local time with no zone, so two files can disagree by whole hours.
+
+Stage 3 data (the confirmation-note generator, read by `src.ingest.readers.read_stage3`):
+  - `broker_code` holds the counterparty code, CP01 to CP08 (M1 brokers are B01 to B12).
+  - Prices printed in minor units (price_unit MINOR, i.e. GBX) are converted to major units;
+    the printed unit is kept in `price_unit`.
+  - The files give consideration signed (buys negative). `gross_amount` is its absolute
+    value, as in M1; the signed value is kept in `consideration_signed`.
+  - The extra Stage 3 fields are in STAGE3_COLUMNS, appended after RECORD_COLUMNS. A field a
+    side does not have is an empty string (for example `note_id` on our side).
 """
 from __future__ import annotations
 
@@ -26,13 +35,20 @@ RECORD_COLUMNS = [
     "trade_date", "settle_date", "exec_time", "client_ref", "file_name",
 ]
 
+STAGE3_COLUMNS = [
+    "trade_id", "fill_seq", "venue_mic", "venue_trade_id", "price_unit", "consideration_signed",
+    "settlement_currency", "venue_fee", "transaction_tax_amount", "regulatory_levy_amount",
+    "settlement_instruction_ref", "place_of_settlement", "deliverer_participant_id",
+    "receiver_participant_id", "note_id", "cpty_trade_ref",
+]
+
 
 class TradeRecord(BaseModel):
     """Pydantic form of one record. Rows that do not fit are rejected, never guessed."""
 
     record_id: str = Field(min_length=1)
     source: Literal["ours", "theirs"]
-    broker_code: str = Field(pattern=r"^B\d{2}$")
+    broker_code: str = Field(pattern=r"^(B|CP)\d{2}$")   # M1 brokers B01-B12; Stage 3 CP01-CP08
     account: str = Field(min_length=1)
     isin: str = ""            # empty when a file gives only a security description
     ticker: str = ""
