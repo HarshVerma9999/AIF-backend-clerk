@@ -31,3 +31,4 @@ _deck_preview.html
 # Simulated data is rebuilt from fixed seeds by run_all.py (about 130 MB). The test-set lock file stays in Git.
 data/sim/
 .pytest_cache/
+data/notegen/

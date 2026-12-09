@@ -1,0 +1,12 @@
+numpy
+pandas
+pydantic>=2
+pyyaml
+reportlab
+pdfplumber
+scipy
+scikit-learn
+lightgbm
+rapidfuzz
+matplotlib
+pytest

@@ -85,3 +85,44 @@ The first real test uses MT5 history reports that we create ourselves by trading
 ## 3.6 Privacy and licences
 No real client data, account numbers or personal identifiers enter the repository. Real firm names from GLEIF are used only to train and test name matching; demo screens use invented names, because a made-up break next to a real bank's name would suggest that bank made an error. We use public data under its published terms and avoid sources whose licences we could not confirm.
 
+
+## 3.7 Confirmation-note generator (Stage 3)
+`src/notegen/` builds a synthetic set of EU/UK cash-equity trades as both sides see them. You get our internal records (`internal/fills.csv`), the counterparty's records and confirmation notes (`counterparty/fills.csv`, `counterparty/notes.csv`), PDF notes in six layouts (`pdf/`), and an answer key kept apart in `key/`. Every switch is in `config/notegen.yaml`.
+
+```
+python -m src.notegen --run trial                  # 2,000 parent trades, 50 PDFs, every check
+python -m src.notegen --run full --confirm-full    # 250,000 parent trades; refused until the hold-outs are set
+```
+
+- **Rows:** one row per fill. `trade_id` is the parent trade, and the run sizes count parent trades.
+- **Who's who:** the counterparty issues the note and we receive it. `account_ref` is a client sub-account at the counterparty.
+- **Venues:** XLON, XPAR and XETR only; EUR and GBP only; no off-venue (XOFF) trades.
+- **Dates:**
+  - The main run covers the last 250 UK trading days, at T+2.
+  - A separate slice around 11 October 2027 (`t1_slice` in config) is written to `<run>_t1/`. It switches to T+1 by trade date.
+  - The UK calendar comes from the GOV.UK file; euro venues use the ECB TARGET closing days.
+  - Venue-only closures are in config but switched off, because they are not verified.
+- **Prices are fully synthetic:** a random walk from a plausible starting level per instrument. No market data is used.
+- **Taxes:** only verified regimes are on: UK SDRT (0.5% on purchases of UK shares), the UK PTM levy (GBP 1.50 per trade above GBP 10,000), and no tax for Germany. France, Italy, Spain, Belgium and Ireland are in config with `enabled: false, verified: false`, and the loader refuses to switch on an unverified regime.
+- **Harmless differences:**
+  - prices printed in pence (GBX) instead of pounds
+  - prices rounded to the counterparty's decimals
+  - optional Article 59 items left out (order type, itemised commission)
+  - a 1-minor-unit gap between the note's net amount and its printed parts
+  
+  A x100 pence/pounds error is a Price break, not a harmless difference.
+- **Breaks:** the seven types listed above. An Account break changes one of `account_ref`, `place_of_settlement`, `deliverer_participant_id` or `receiver_participant_id`, and the key's `break_field` says which.
+- **Hold-outs:** the held-out break type, layouts and counterparties are set by hand in `held_out`. The generator never chooses them. Held-out items appear only in the `test` split, or in the T+1 slice.
+- **Identifiers are invented:** firm names carry "(SIM)", LEIs start with `SIMU`, and ISINs have the form `cc00SM#####`. Check digits are valid, so a clash with a real code is unlikely but not impossible.
+
+Each run writes `checks.json` covering:
+- schema
+- arithmetic
+- dates
+- answer key
+- the PDF round trip
+- hold-outs
+- leakage
+- volume
+
+It also writes `manifest.json` with a SHA-256 for every file and the config.

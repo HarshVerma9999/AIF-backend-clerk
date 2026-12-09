@@ -1,0 +1,123 @@
+# Stage 3 confirmation-note generator. Every switch lives here.
+# Run:  python -m src.notegen --run trial
+#       python -m src.notegen --run full --confirm-full     (only after the trial is approved)
+# Every firm, person, account, ISIN, LEI and BIC-style code it writes is invented.
+# Prices are fully synthetic: a random walk from a plausible level per instrument. No market data is used.
+
+seed: 20261209
+
+runs:
+  trial: {parent_trades: 2000, pdfs: 50}
+  full: {parent_trades: 250000, pdfs: 5000}
+
+# The window is the last N UK trading days up to end_date. A trade on XPAR or XETR uses the TARGET calendar.
+window: {end_date: 2026-12-08, trading_days: 250, calendar: UK}
+
+# Chronological split of the window. Held-out items appear only in the split named in held_out.split.
+splits:
+  - {name: train, fraction: 0.6}
+  - {name: cal, fraction: 0.2}
+  - {name: test, fraction: 0.2}
+
+# The user fills these in. The generator never picks them. `full` refuses to run while any is unset.
+held_out:
+  split: test
+  break_type: null        # one of: Price, Quantity, Fee, Date, Account, Missing, Duplicate
+  layouts: []             # e.g. [L5]
+  counterparties: []      # e.g. [CP07]
+
+settlement:
+  cycle_days_before_cutover: 2
+  cycle_days_from_cutover: 1
+  cutover_trade_date: 2027-10-11   # trade-date keyed (Stage 2 E; EU wording NOT VERIFIED)
+
+# Separate T+1 slice around the cutover, written to data/notegen/<run>_t1/.
+t1_slice:
+  enabled: true
+  start: 2027-09-27
+  end: 2027-10-22
+  parent_trades: {trial: 200, full: 10000}
+  pdfs: {trial: 10, full: 500}
+
+calendars:
+  UK:
+    source: GOV.UK bank holidays file data/reference/uk_bank_holidays.json (England and Wales)
+    file: data/reference/uk_bank_holidays.json
+    verified: true
+  TARGET:
+    source: ECB TARGET closing days (New Year, Good Friday, Easter Monday, 1 May, 25 and 26 Dec); 1 May treated as closed for EUR DvP
+    verified: true
+    dates: [2025-01-01, 2025-04-18, 2025-04-21, 2025-05-01, 2025-12-25, 2025-12-26,
+            2026-01-01, 2026-04-03, 2026-04-06, 2026-05-01, 2026-12-25, 2026-12-26,
+            2027-01-01, 2027-03-26, 2027-03-29, 2027-05-01, 2027-12-25, 2027-12-26]
+
+# Extra venue trading closures beyond the settlement calendar. NOT VERIFIED in Stage 2, so off.
+venue_closures:
+  XETR: {enabled: false, verified: false, dates: [2025-12-24, 2025-12-31, 2026-12-24, 2026-12-31]}
+  XPAR: {enabled: false, verified: false, dates: [2025-12-24, 2025-12-31, 2026-12-24, 2026-12-31]}
+
+venues:
+  XLON: {country: GB, currency: GBP, quote_unit: GBX, calendar: UK, share: 0.4,  place_of_settlement: SIMCGB2L}
+  XPAR: {country: FR, currency: EUR, quote_unit: EUR, calendar: TARGET, share: 0.3, place_of_settlement: SIMCFRPP}
+  XETR: {country: DE, currency: EUR, quote_unit: EUR, calendar: TARGET, share: 0.3, place_of_settlement: SIMCDEFF}
+
+instruments: {per_venue: 50, daily_vol: 0.015,
+              start_price_major: {GBP: [0.5, 40.0], EUR: [5.0, 250.0]}}   # log-uniform range
+
+# Transaction taxes and levies. An enabled regime must be verified (the loader enforces it).
+taxes:
+  SDRT_UK: {enabled: true,  verified: true,  issuer_country: GB, side: BUY, rate: 0.005,
+            note: "0.5% on purchases of UK-incorporated shares (HMRC). Rounding rule NOT VERIFIED: rounded half up to the penny per note."}
+  NONE_DE: {enabled: true,  verified: true,  issuer_country: DE, side: BUY, rate: 0.0, note: "No German transaction tax."}
+  TTF_FR:  {enabled: false, verified: false, issuer_country: FR, side: BUY, rate: 0.004, note: "PARTLY verified; rate in force NOT VERIFIED."}
+  FTT_IT:  {enabled: false, verified: false, issuer_country: IT, side: BUY, rate: 0.002, note: "PARTLY verified."}
+  FTT_ES:  {enabled: false, verified: false, issuer_country: ES, side: BUY, rate: 0.002, note: "Rate NOT VERIFIED on the BOE."}
+  TOB_BE:  {enabled: false, verified: false, issuer_country: BE, side: BOTH, rate: 0.0035, note: "NOT VERIFIED."}
+  SD_IE:   {enabled: false, verified: false, issuer_country: IE, side: BUY, rate: 0.01, note: "Venue not in scope."}
+
+levies:
+  PTM_UK: {enabled: true, verified: true, issuer_country: GB, amount_minor: 150, threshold_major: 10000,
+           note: "150p per trade above GBP 10,000 on UK shares, from 2 Dec 2024 (LSE notice N07/24)."}
+
+parent_trade:
+  quantity_lognormal: {mean: 7.0, sigma: 1.3}   # shares; median about 1,100
+  max_fills: 8
+  fill_count_weights: [0.45, 0.2, 0.12, 0.08, 0.06, 0.04, 0.03, 0.02]
+  order_type_weights: {LIMIT: 0.8, MARKET: 0.2}
+  capacity_weights: {AGENT: 0.9, PRINCIPAL: 0.1}
+  own_group_rate: 0.02
+  buy_share: 0.55
+
+clients: {count: 2000}
+
+our_firm:
+  name: Counterfoil Demo Fund Services (SIM) Ltd
+  lei_entity: CFOILDEMO001
+  participant_id: SIMOGB2LXXX
+
+# layouts: first is the primary (weight 0.8). price_unit is how GBX instruments appear in the CSV.
+# omit_optional: counterparty leaves out the optional Art 59 items (order_type and itemised commission).
+counterparties:
+  CP01: {name: Ashcombe Securities (SIM) Ltd,     layouts: [L1, L2], account_format: "A-{n:05d}",      commission_bps: 8,  min_fee_minor: 100, price_dp: 4, price_unit: MINOR, omit_optional: false, participant_id: SIMAGB2L,    weight: 0.2}
+  CP02: {name: Brightwell Markets (SIM) plc,      layouts: [L2, L3], account_format: "{n:06d}-01",     commission_bps: 10, min_fee_minor: 0,   price_dp: 4, price_unit: MAJOR, omit_optional: true,  participant_id: SIMBGB2LXXX, weight: 0.15}
+  CP03: {name: Courval Bourse (SIM) SA,           layouts: [L3, L4], account_format: "FR{n:05d}",      commission_bps: 12, min_fee_minor: 500, price_dp: 2, price_unit: MAJOR, omit_optional: false, participant_id: SIMKFRPP,    weight: 0.15}
+  CP04: {name: Dornfeld Wertpapierhandel (SIM) AG, layouts: [L4, L5], account_format: "DE.{n:05d}.EUR", commission_bps: 9,  min_fee_minor: 250, price_dp: 3, price_unit: MAJOR, omit_optional: true,  participant_id: SIMDDEFF,    weight: 0.12}
+  CP05: {name: Eastmere Capital (SIM) LLP,        layouts: [L5, L6], account_format: "EC{n:05d}",      commission_bps: 7,  min_fee_minor: 0,   price_dp: 4, price_unit: MINOR, omit_optional: false, participant_id: SIMEGB2L,    weight: 0.12}
+  CP06: {name: Fenwick Row Brokers (SIM) Ltd,     layouts: [L6, L1], account_format: "FRB/{n:05d}",    commission_bps: 15, min_fee_minor: 300, price_dp: 2, price_unit: MINOR, omit_optional: true,  participant_id: SIMFGB2LXXX, weight: 0.1}
+  CP07: {name: Grauholz Securities (SIM) GmbH,    layouts: [L1, L3], account_format: "G{n:06d}",       commission_bps: 6,  min_fee_minor: 0,   price_dp: 4, price_unit: MAJOR, omit_optional: false, participant_id: SIMGDEFF,    weight: 0.08}
+  CP08: {name: Holloway Street Execution (SIM) Ltd, layouts: [L2, L5], account_format: "HSE-{n:05d}",  commission_bps: 11, min_fee_minor: 150, price_dp: 4, price_unit: MINOR, omit_optional: false, participant_id: SIMHGB2L,    weight: 0.08}
+
+breaks:
+  rate: 0.05     # share of parent trades with a planted break
+  weights: {Price: 0.2, Quantity: 0.15, Fee: 0.15, Date: 0.15, Account: 0.15, Missing: 0.1, Duplicate: 0.1}
+  price_x100_share: 0.25            # of Price breaks on GBX instruments: the x100 pence/pounds misread
+  date_field_weights: {intended_settlement_date: 0.7, trade_date: 0.3}
+  # Account breaks change one field, chosen with these weights; break_field in the key says which.
+  account_field_weights: {account_ref: 0.4, place_of_settlement: 0.2, deliverer_participant_id: 0.2, receiver_participant_id: 0.2}
+  missing_side_weights: {counterparty: 0.6, internal: 0.4}
+  duplicate_side_weights: {counterparty: 0.7, internal: 0.3}
+
+# Harmless differences ("lookalikes") on clean pairs. Pence rendering and price rounding follow from
+# each counterparty's price_unit and price_dp; omitted optional items follow omit_optional.
+lookalikes:
+  note_rounding_gap_rate: 0.03      # printed net differs from its components by 1 minor unit (unrounded-tax pattern)
