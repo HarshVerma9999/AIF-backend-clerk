@@ -55,6 +55,8 @@
 | Five agents on a local model, LangGraph orchestrator | LLM + code | Planned (M3) | not started |
 | MCP tool server (14 tools) | Code | Designed, not built (M3) | not started |
 | Approval screen, SQLite audit trail, replay | Code + person | Planned (M3) | not started |
+| Stage 3 confirmation-note generator, with secret hold-outs | Deterministic code | **Built** (pull request #5) | `src/notegen/` |
+| Stage 3 reader and labels | Deterministic code | **Built** (pull request #10) | `src/ingest/readers.py`, `src/scorecard/labels.py` |
 | Twelve stress scenarios, MT5 demo files, locked-test run | Evaluation | Planned (M4) | not started |
 
 The M1 matcher is a v0 drafted with an AI coding tool so the interim report could show real numbers; Atharva owns and reviews it from M2 (`src/matcher/BRIEF.md`).
@@ -451,7 +453,7 @@ The simulator (`src/simulator/`) creates each trading day from the backbone: ord
 | Duplicate | The same trade appears twice | none cited | 0.10 | 198 |
 | **Total** | | | | **2,092** |
 
-**Account is the held-out break type**: it never appears in training and appears only in validation and test.
+**Account is the M1 held-out break type**: it never appears in training and appears only in validation and test. **This hold-out is known, not hidden.** It is named in the interim report, the slides, this document and the simulator's code (`held_out_break_type="Account"` in `src/simulator/generate.py`, and the held-out brokers B10 to B12 in `src/simulator/world.py`). The matcher's author can read all of these, so the rule that he is not told the held-out type (CLAUDE.md rule 8) no longer holds for the M1 data. M1 keeps the choice so that its numbers stay reproducible, and its held-out results are read as a test on a known hold-out. The final evaluation uses the Stage 3 data, whose hold-outs stay secret (Section 3.15).
 
 **Lookalikes** (differences that are *not* breaks) planted in the validation split:
 
@@ -487,7 +489,7 @@ All splits are on **different days and seeds**, so no trade appears in two split
 | 5 fresh seeds | 5 each | 3 Nov to 9 Nov | 100,060 | B01 to B12 | Robustness check |
 
 - **Held-out brokers.** B10, B11 and B12 appear only in validation and test. They reuse the three known layouts; a held-out *document layout* arrives with the document reader in M2 (RQ1).
-- **Held-out break type.** Account, chosen by the break planter's author.
+- **Held-out break type.** Account, chosen by the break planter's author; known to everyone since the interim report (Section 3.9).
 - **Hard calendar days.** Validation crosses the 25 October clock change; the locked test crosses Christmas and the substitute bank holiday on 28 December.
 - **Locked test.** Generated once with seed 404. The SHA-256 checksum of every file is stored in `data/locked_test_lock.json`. The code refuses to hand out validation or test labels for training, and a test checks that the files are unchanged.
 
@@ -527,7 +529,7 @@ flowchart LR
 2. **Code.** The matcher receives only the files a real back office would receive. Labels come only through `src/scorecard/labels.py`, and only for training and calibration splits.
 3. **Tests.** Two of the seven automated tests check that the answer key is locked away from the matcher and that the matcher's code never imports the simulator.
 4. **Time.** Splits are on different days, so a model cannot learn a specific trade.
-5. **Hold-outs.** Brokers and a break type never seen in training test generalisation, and the guarantee is reported separately for seen and held-out conditions.
+5. **Hold-outs.** Brokers and a break type never seen in training test generalisation, and the guarantee is reported separately for seen and held-out conditions. The M1 hold-outs are known to the matcher's author (Section 3.9); the Stage 3 hold-outs are not (Section 3.15).
 6. **Hidden noise.** The planter adds noise the matcher's author does not know about.
 
 ### 3.13 Yash's responsibilities
@@ -544,6 +546,19 @@ flowchart LR
 ### 3.14 Privacy and licences
 
 No real client data, account numbers or personal identifiers enter the repository. Raw demo exports and any partner files go to `2-data/private/` or `2-data/raw/`, which Git ignores. MT5 report headers carry the account owner's name, which is blanked before any file is saved. Real firm names (from GLEIF, planned) are used only to train and test name matching; demo screens use invented names, because a made-up break beside a real bank's name would suggest that bank made an error. Public data is used under its published terms.
+
+### 3.15 Stage 3 data for the final evaluation
+
+Because the M1 hold-out is known (Section 3.9), the final evaluation uses a second data set, built by the confirmation-note generator in `src/notegen/` (pull request #5). It writes EU and UK cash-equity trades as both sides record them: our fills, the counterparty's fills and confirmation notes, PDF notes in six layouts (L1 to L6) from eight counterparties (CP01 to CP08), and an answer key in `key/`. The full set has 250,000 parent trades, split by trade date into train, cal and test, plus a separate T+1 slice around 11 October 2027.
+
+| Rule | How it is kept |
+|---|---|
+| The hold-outs are chosen by the planter's author | Yash picks one break type, layouts and counterparties in `config/notegen.local.yaml` |
+| They never reach Git | That file is git-ignored; the tracked config refuses hold-outs, and the full run is refused until they are set |
+| They are not told to the matcher's author | The values and the check report are written only under `key/`, which is never shared with him; this document does not name them |
+| The matcher reads files, not the key | `src.ingest.readers.read_stage3()` never opens `key/`; labels come only through `src.scorecard.labels`, train and cal only, with the test split scored once (pull request #10) |
+
+**What stays visible.** Two hold-outs can be inferred from the data itself: a held-out counterparty trades only in the test period, and a held-out layout shows in the test-period PDFs. And because the generator is deterministic and its seed is in the manifest, someone with the code could in principle recover the hold-outs by regenerating the data. The secrecy is a working rule within the team, not a cryptographic one.
 
 ---
 
@@ -687,7 +702,7 @@ If calibration and new data are independent draws from the same distribution, th
 | Output | Class probabilities over {false alarm, Price, Quantity, Fee, Date, Account, Missing, Duplicate}, then Not sure under the same selective-risk rule |
 | Working principle | Gradient-boosted trees with a soft-max over classes |
 | Advantages | Fast, accurate on tables, per-decision explanations |
-| Limitations | Cannot name a type it never saw: it must answer Not sure on the held-out Account type instead of forcing a known label |
+| Limitations | Cannot name a type it never saw: it must answer Not sure on the held-out break type instead of forcing a known label |
 | Evaluation | Precision on "safe to close"; real breaks missed; macro-F1 over break types; behaviour on the held-out type |
 | Place in Counterfoil | Stage 4 (Triage). Priority by money at risk and time to the settlement deadline is computed by code from the records and the holiday calendar |
 | Status | **Planned (M2).** Not yet trained |
@@ -1088,7 +1103,7 @@ For our method, 0.30% of confirmations had no candidate and went to the break qu
 | Sent to a person, apart from exact-rule matches (default) | 32.8% | 0 of 2,139 | 0.140% |
 | Threshold applied anyway (test only) | 92.9% | 0 of 6,056 | 0.049% |
 
-The held-out Account break type: no Account break was hidden by a wrong automatic match.
+The held-out Account break type (known since the interim report, Section 3.9): no Account break was hidden by a wrong automatic match.
 
 **Table R3. Five fresh seeds (simulated weeks of 3 to 9 November, 100,060 trades), pooled**
 
@@ -1408,6 +1423,7 @@ Willison, S. (2025, April 11). *CaMeL offers a promising new direction for mitig
 | `README.md`, "Things to know" | "Nothing is built yet" | M1 is built in pull request #1 (status line of the same README) | Status line |
 | `planning/discussion/06-which-ml-models.md` | Hungarian algorithm for one-to-one pairing | M1 uses unique-above-threshold plus the doubt rule; the Hungarian step is not built | M1 code |
 | Early planning, approval deck, one-page explainer | Name "E-Clerk" | Not to be used: too close to eClerx, a real company | Counterfoil / AI Back-Office Clerk |
+| This document, first version (Section 3.9) | Named Account as the held-out type as if it were still hidden | The M1 hold-out is known; the final evaluation uses Stage 3 data with secret hold-outs (issue #8) | Stated openly (Sections 3.9 and 3.15) |
 
 ## Appendix C. Quality check
 
