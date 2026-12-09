@@ -338,7 +338,7 @@ para("A trade produces at least two records: the firm's own (its blotter) and th
 para("The time to do this is shrinking. The EU and UK move from two-day to one-day settlement (T+1) on 11 October 2027 "
      "(Euroclear, n.d.; Accelerated Settlement Taskforce, 2024). Fails are already common: in 2024, 7.2% of equity "
      "settlement instructions at EU central securities depositories failed by number, 5.7% by value (ESMA, 2025, p. 27). "
-     "Late matching and errors in settlement instructions are among the main causes (ECSDA, 2023; Swift, 2025).")
+     "Late matching and errors in settlement instructions are among the main causes (ECSDA, 2023; Swift, n.d.).")
 para("Automation helps only if it can be trusted. A matcher that pairs two different trades with confidence is worse than one "
      "that does nothing, because the break it hides is found only when the trade fails. The product we are building, an AI "
      "back-office clerk, therefore gives **three answers**: Matched, Not matched, and Not sure, in which case a person decides. "
@@ -694,7 +694,7 @@ para("Two further actions come from this interim: a practitioner review of the b
 h("References", 1)
 ref_md = lit.split("## References", 1)[1]
 refs = [x.strip() for x in ref_md.strip().split("\n\n") if x.strip()]
-drop = ("A-Team Insight", "Deutsche Bank", "DTCC")
+drop = ("A-Team Insight", "Deutsche Bank", "DTCC", "Wotton")
 refs = [x for x in refs if not x.startswith(drop)]
 refs += [
     "Clopper, C. J., & Pearson, E. S. (1934). The use of confidence or fiducial limits illustrated in the case of the binomial. "
