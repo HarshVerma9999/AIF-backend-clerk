@@ -2,7 +2,7 @@
 
 | File | What it is |
 |---|---|
-| `AI-Back-Office-Clerk_Interim_Report.pdf` | The interim report to submit (24 pages): literature survey, data, model and methodology, results |
+| `AI-Back-Office-Clerk_Interim_Report.pdf` | The interim report to submit (25 pages): literature survey, data, model and methodology, results |
 | `AI-Back-Office-Clerk_Interim_Report.docx` | The same report in Word, to edit |
 | `AI-Back-Office-Clerk_Interim_Presentation.pptx` | 14 slides with speaker notes on every slide |
 | `AI-Back-Office-Clerk_Interim_Presentation_5-slides.pptx` (and `.pdf`) | Short version: 5 slides, one per section owner, with speaker notes |

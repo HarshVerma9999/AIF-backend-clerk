@@ -1017,6 +1017,16 @@ flowchart LR
 
 ## 10. Preliminary results and experimental evaluation
 
+> **Update, 9 December 2026 (branch `fixes/review-six-points`).** A review of the v0 matcher added two things to the code:
+> a plain field comparison after pairing, and the counting of exact-rule matches in the stated limit.
+> The tables in Section 10.1 below were produced on `yash/interim-m1` before those changes and are kept as that record.
+> The current numbers are in `results/results_tables.md`. What moved:
+>
+> - The limit is now certified on 39,259 automatic matches (24,636 exact, 14,623 model), 0 wrong, bound 0.019% (before: 14,623 model matches, bound 0.052%). The threshold is still 0.50.
+> - Matched automatically is now split: for seen brokers, 92.5% of confirmations matched clean and 6.2% matched with differences. 0 of 1,771 planted breaks passed as a clean match.
+> - With the library versions now fixed in `requirements.txt`, the plain 0.5 cut-off row on the five fresh seeds reads 1 of 83,200 (seen brokers) and 5 of 14,540 (held out); before, 3 of 83,200 and 3 of 14,541. No other row of the matching tables changed.
+> - There are now 9 automated tests, not 7.
+
 ### 10.1 Verified preliminary results
 
 #### 10.1.1 Sample records checker (executed 9 December 2026)
