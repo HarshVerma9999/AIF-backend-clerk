@@ -64,3 +64,24 @@ def test_matcher_never_reads_the_notegen_key():
     for f in (REPO / "src" / "matcher").glob("*.py"):
         text = f.read_text(encoding="utf-8")
         assert "notegen" not in text and "note_key" not in text, f.name
+
+
+def test_holdouts_come_only_from_the_ignored_local_file(tmp_path):
+    from src.notegen.config import CONFIG
+    import yaml
+    local = tmp_path / "notegen.local.yaml"
+    local.write_text(yaml.safe_dump({"held_out": {"break_type": "Fee", "layouts": ["L6"], "counterparties": ["CP08"]}}))
+    assert load(CONFIG, local).held_out.is_set()
+    tracked = tmp_path / "notegen.yaml"
+    data = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
+    data["held_out"]["break_type"] = "Fee"
+    tracked.write_text(yaml.safe_dump(data))
+    with pytest.raises(ValueError, match="leave held_out empty"):
+        load(tracked, tmp_path / "absent.yaml")
+    local.write_text(yaml.safe_dump({"seed": 1}))
+    with pytest.raises(ValueError, match="only contain held_out"):
+        load(CONFIG, local)
+
+
+def test_local_holdout_file_is_git_ignored():
+    assert "config/notegen.local.yaml" in (REPO / ".gitignore").read_text(encoding="utf-8")

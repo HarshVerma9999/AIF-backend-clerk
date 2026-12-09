@@ -32,3 +32,4 @@ _deck_preview.html
 data/sim/
 .pytest_cache/
 data/notegen/
+config/notegen.local.yaml

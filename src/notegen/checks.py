@@ -227,11 +227,13 @@ def run_checks(out: Path, cfg: Config, n_trades: int, n_pdfs: int, held_split: s
 
     # 5. PDF round trip
     pdfs = sorted((out / "pdf").glob("*.pdf"))
+    layout_of = dict(zip(note_key.note_id, note_key.layout_id))
+    pdf_layouts = [layout_of[n] for n in pdf_man.note_id]
     pdf_bad = []
     for pth in pdfs:
         nid = pth.stem
         nrow = notes.loc[notes.note_id == nid].iloc[0]
-        lay_id = pdf_man.loc[pdf_man.note_id == nid, "layout_id"].iloc[0]
+        lay_id = layout_of[nid]
         lay = LAYOUTS[lay_id]
         with pdfplumber.open(pth) as doc:
             text = "\n".join(pg.extract_text() or "" for pg in doc.pages)
@@ -252,8 +254,8 @@ def run_checks(out: Path, cfg: Config, n_trades: int, n_pdfs: int, held_split: s
             pdf_bad.append((nid, lay_id, [str(m) for m in missing[:3]]))
     r.add("pdf", f"{len(pdfs)} PDFs read back: note id, quantities, prices, considerations and net match the CSV",
           not pdf_bad and len(pdfs) == n_pdfs, f"{len(pdf_bad)} mismatched; first: {pdf_bad[:2]}")
-    r.add("pdf", "every layout L1-L6 rendered at least once", set(pdf_man.layout_id) == set(LAYOUTS),
-          ", ".join(f"{k} {v}" for k, v in sorted(Counter(pdf_man.layout_id).items())))
+    r.add("pdf", "every layout L1-L6 rendered at least once", set(pdf_layouts) == set(LAYOUTS),
+          ", ".join(f"{k} {v}" for k, v in sorted(Counter(pdf_layouts).items())))
 
     # 6. hold-outs
     h = cfg.held_out
@@ -282,4 +284,4 @@ def run_checks(out: Path, cfg: Config, n_trades: int, n_pdfs: int, held_split: s
 
 
 def save(r: Report, out: Path, extra: dict) -> None:
-    (out / "checks.json").write_text(json.dumps(dict(extra, all_passed=r.ok, checks=r.items), indent=2), encoding="utf-8")
+    (out / "key" / "checks.json").write_text(json.dumps(dict(extra, all_passed=r.ok, checks=r.items), indent=2), encoding="utf-8")

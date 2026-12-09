@@ -19,12 +19,14 @@ splits:
   - {name: cal, fraction: 0.2}
   - {name: test, fraction: 0.2}
 
-# The user fills these in. The generator never picks them. `full` refuses to run while any is unset.
+# Leave these empty here. The planter's author sets them in config/notegen.local.yaml (git-ignored;
+# copy notegen.local.example.yaml), so they never reach git. The generator never picks them, and
+# `full` refuses to run while any is unset.
 held_out:
   split: test
-  break_type: null        # one of: Price, Quantity, Fee, Date, Account, Missing, Duplicate
-  layouts: []             # e.g. [L5]
-  counterparties: []      # e.g. [CP07]
+  break_type: null
+  layouts: []
+  counterparties: []
 
 settlement:
   cycle_days_before_cutover: 2

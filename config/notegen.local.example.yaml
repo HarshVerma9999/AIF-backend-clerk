@@ -1,0 +1,6 @@
+# Copy to config/notegen.local.yaml (git-ignored) and fill in. Only the planter's author edits this.
+# Do not commit the filled-in file and do not tell the matcher's author the values (CLAUDE.md rule 8).
+held_out:
+  break_type: null        # one of: Price, Quantity, Fee, Date, Account, Missing, Duplicate
+  layouts: []             # one or more of L1-L6
+  counterparties: []      # one or more of CP01-CP08 (at least one must stay in training)

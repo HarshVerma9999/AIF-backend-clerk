@@ -112,10 +112,12 @@ python -m src.notegen --run full --confirm-full    # 250,000 parent trades; refu
   
   A x100 pence/pounds error is a Price break, not a harmless difference.
 - **Breaks:** the seven types listed above. An Account break changes one of `account_ref`, `place_of_settlement`, `deliverer_participant_id` or `receiver_participant_id`, and the key's `break_field` says which.
-- **Hold-outs:** the held-out break type, layouts and counterparties are set by hand in `held_out`. The generator never chooses them. Held-out items appear only in the `test` split, or in the T+1 slice.
+- **Hold-outs:** the planter's author sets the held-out break type, layouts and counterparties in `config/notegen.local.yaml`. Copy it from `notegen.local.example.yaml`. Git ignores this file, so the choices never reach the repo, and the tracked config refuses hold-outs. The generator never chooses them. Held-out items appear only in the `test` split, or in the T+1 slice.
+  - The values, each note's layout and the check report (whose per-type counts would reveal the held-out type) are written only under `key/`, which the matcher never reads.
+  - One thing stays visible in the data itself: a held-out counterparty only trades in the test period.
 - **Identifiers are invented:** firm names carry "(SIM)", LEIs start with `SIMU`, and ISINs have the form `cc00SM#####`. Check digits are valid, so a clash with a real code is unlikely but not impossible.
 
-Each run writes `checks.json` covering:
+Each run writes `key/checks.json` covering:
 - schema
 - arithmetic
 - dates

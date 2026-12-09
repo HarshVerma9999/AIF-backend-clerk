@@ -92,7 +92,7 @@ def write_run(out: Path, cfg: Config, internal, cpty, notes, key, n_pdfs: int, r
         note = notes.loc[ix]
         cp = cfg.counterparties[note.counterparty_id]
         render(out / "pdf" / f"{note.note_id}.pdf", note, cpty.iloc[by_note[note.note_id]], cp, cp.omit_optional)
-        manifest_rows.append(dict(note_id=note.note_id, file=f"{note.note_id}.pdf", layout_id=note.layout_id))
+        manifest_rows.append(dict(note_id=note.note_id, file=f"{note.note_id}.pdf"))   # layout only in key/note_key.csv
     pd.DataFrame(manifest_rows).to_csv(out / "pdf" / "manifest.csv", index=False)
 
     files = {str(p.relative_to(out)).replace("\\", "/"): hashlib.sha256(p.read_bytes()).hexdigest()

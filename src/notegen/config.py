@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, model_validator
 
 REPO = Path(__file__).resolve().parents[2]
 CONFIG = REPO / "config" / "notegen.yaml"
+LOCAL = REPO / "config" / "notegen.local.yaml"
 BREAK_TYPES = ("Price", "Quantity", "Fee", "Date", "Account", "Missing", "Duplicate")
 LAYOUTS = ("L1", "L2", "L3", "L4", "L5", "L6")
 ACCOUNT_FIELDS = ("account_ref", "place_of_settlement", "deliverer_participant_id", "receiver_participant_id")
@@ -195,5 +196,18 @@ class Config(M):
         return self
 
 
-def load(path: Path = CONFIG) -> Config:
-    return Config.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+def load(path: Path = CONFIG, local: Path = LOCAL) -> Config:
+    """The tracked config, with hold-outs taken only from the git-ignored local file.
+
+    The planter's author keeps the hold-outs in config/notegen.local.yaml so they never reach git
+    and the matcher's author never sees them (CLAUDE.md rule 8)."""
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    h = data.get("held_out", {})
+    if h.get("break_type") or h.get("layouts") or h.get("counterparties"):
+        raise ValueError(f"{path.name}: leave held_out empty here; put the hold-outs in {local.name} (git-ignored)")
+    if local.exists():
+        extra = yaml.safe_load(local.read_text(encoding="utf-8")) or {}
+        if set(extra) - {"held_out"}:
+            raise ValueError(f"{local.name} may only contain held_out")
+        data["held_out"] = {**h, **extra.get("held_out", {})}
+    return Config.model_validate(data)

@@ -31,8 +31,10 @@ def build(cfg, run: str, out_root: Path, slice_: str) -> tuple[Path, dict]:
     truth = generate(cfg, cal, win, n, rng, trade_prefix="T" + prefix)
     internal, cpty, notes, key = plant(cfg, cal, truth, rng, prefix)
     meta = dict(run=run, slice=slice_, seed=cfg.seed, parent_trades=n, pdfs=n_pdf,
-                window=[str(win.days[0]), str(win.days[-1])], held_out=cfg.held_out.model_dump())
+                window=[str(win.days[0]), str(win.days[-1])])
     manifest = write_run(out, cfg, internal, cpty, notes, key, n_pdf, rng, meta)
+    # the hold-out values go only under key/, which the matcher never reads
+    (out / "key" / "held_out.json").write_text(cfg.held_out.model_dump_json(indent=2), encoding="utf-8")
     return out, dict(meta=meta, manifest=manifest, rows=dict(internal=len(internal), counterparty=len(cpty),
                                                              notes=len(notes)))
 
@@ -49,7 +51,8 @@ def main(argv=None) -> int:
         if not a.confirm_full:
             sys.exit("full run needs --confirm-full (run the trial first and approve it)")
         if not cfg.held_out.is_set():
-            sys.exit("full run refused: set held_out.break_type, layouts and counterparties in config/notegen.yaml")
+            sys.exit("full run refused: set held_out (break_type, layouts, counterparties) in config/notegen.local.yaml; "
+                     "copy config/notegen.local.example.yaml")
     slices = ["main"] + (["t1"] if cfg.t1_slice.enabled else [])
     ok = True
     for sl in slices:
