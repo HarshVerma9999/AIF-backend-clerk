@@ -5,7 +5,8 @@
 | `AI-Back-Office-Clerk_Interim_Report.pdf` | The interim report to submit (24 pages): literature survey, data, model and methodology, results |
 | `AI-Back-Office-Clerk_Interim_Report.docx` | The same report in Word, to edit |
 | `AI-Back-Office-Clerk_Interim_Presentation.pptx` | 14 slides with speaker notes on every slide |
-| `build_report.py`, `build_deck.py` | Rebuild the report and slides from `results/interim_results.json` |
+| `AI-Back-Office-Clerk_Interim_Presentation_5-slides.pptx` (and `.pdf`) | Short version: 5 slides, one per section owner, with speaker notes |
+| `build_report.py`, `build_deck.py`, `build_deck_5.py` | Rebuild the report and slides from `results/interim_results.json` |
 
 No number in the report or slides is typed by hand. To rebuild everything:
 
