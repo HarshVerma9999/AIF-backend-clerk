@@ -43,6 +43,16 @@ class Stage:
         self.broker_of = dict(zip(self.t["record_id"], self.t["broker_code"]))
 
 
+_STAGES: dict[str, Stage] = {}
+
+
+def get_stage(split: str) -> Stage:
+    """Stages are read-only after construction, so one per split is reused across fits."""
+    if split not in _STAGES:
+        _STAGES[split] = Stage(split)
+    return _STAGES[split]
+
+
 def _status(stage: Stage, matches: pd.DataFrame, unsure_t: set, unsure_o: set) -> pd.DataFrame:
     mt, mo = set(matches["theirs_id"]), set(matches["ours_id"])
     cand_t, cand_o = set(stage.cand["theirs_id"]), set(stage.cand["ours_id"])
@@ -131,9 +141,35 @@ def select_threshold_on_matches(cand: pd.DataFrame, p: np.ndarray, y: np.ndarray
     return (float(ok["lambda"].min()) if len(ok) else None), table
 
 
+def select_threshold_fixed_sequence(cand: pd.DataFrame, p: np.ndarray, y: np.ndarray, alpha: float,
+                                    delta: float = 0.05, grid: np.ndarray = GRID):
+    """Fixed-sequence testing (M2). Thresholds are tested from strictest to loosest, each at the
+    full level 1 - delta, and testing stops at the first threshold whose upper bound exceeds alpha.
+    The order is fixed before the labels are seen, so the family-wise error stays at delta with no
+    Bonferroni split. Thresholds with no automatic match carry no evidence and are skipped; which
+    ones they are depends only on the scores, never on the labels."""
+    rows, chosen = [], None
+    for lam in sorted(grid, reverse=True):
+        mask = unique_above(cand, p, lam)
+        m, k = int(mask.sum()), int((y[mask] == 0).sum())
+        u = cp_upper(k, m, 1 - delta)
+        rows.append({"lambda": float(lam), "m": m, "k": k, "upper": u})
+        if m == 0:
+            continue
+        if u > alpha:
+            break
+        chosen = float(lam)
+    return chosen, pd.DataFrame(rows)
+
+
+THRESHOLD_METHODS = {"bonferroni": select_threshold_on_matches, "fixed_sequence": select_threshold_fixed_sequence}
+
+
 class Matcher:
-    def __init__(self, alphas=(0.01, 0.005, 0.001), delta: float = 0.05):
+    def __init__(self, alphas=(0.01, 0.005, 0.001), delta: float = 0.05, features: list[str] = FEATURES,
+                 grid: np.ndarray = GRID, threshold_method: str = "bonferroni"):
         self.alphas, self.delta = alphas, delta
+        self.features, self.grid, self.threshold_method = list(features), grid, threshold_method
         self.scorers: dict[str, PairScorer] = {}
         self.thresholds: dict[tuple[str, float], float | None] = {}
         self.threshold_tables: dict[tuple[str, float], pd.DataFrame] = {}
@@ -142,19 +178,19 @@ class Matcher:
         self.fit_report: dict = {}
 
     def fit(self) -> "Matcher":
-        tr = Stage("train")
+        tr = get_stage("train")
         y = label_pairs(tr.cand, "train", purpose="train")
         self.seen_brokers = set(tr.t["broker_code"])
-        cf = Stage("cal_fit")
+        cf = get_stage("cal_fit")
         y_cf = label_pairs(cf.cand, "cal_fit", purpose="train")
-        cs = Stage("cal_select")
+        cs = get_stage("cal_select")
         y_cs = label_pairs(cs.cand, "cal_select", purpose="train").to_numpy()
         for kind in ("logreg", "lgbm"):
-            s = PairScorer(kind).fit(tr.cand[FEATURES], y).calibrate(cf.cand[FEATURES], y_cf)
+            s = PairScorer(kind).fit(tr.cand[self.features], y).calibrate(cf.cand[self.features], y_cf)
             self.scorers[kind] = s
-            p_cs = s.proba(cs.cand[FEATURES])
+            p_cs = s.proba(cs.cand[self.features])
             for a in self.alphas:
-                lam, table = select_threshold_on_matches(cs.cand, p_cs, y_cs, a, self.delta)
+                lam, table = THRESHOLD_METHODS[self.threshold_method](cs.cand, p_cs, y_cs, a, self.delta, self.grid)
                 self.thresholds[(kind, a)] = lam
                 self.threshold_tables[(kind, a)] = table
                 lam_p, table_p = select_threshold(p_cs, y_cs, a, self.delta)
@@ -170,13 +206,13 @@ class Matcher:
             "thresholds_pair_level": {f"{k}@{a}": v for (k, a), v in self.thresholds_pair.items()},
         }
         self.feature_importance = pd.Series(self.scorers["lgbm"].model.booster_.feature_importance("gain"),
-                                            index=FEATURES).sort_values(ascending=False)
+                                            index=self.features).sort_values(ascending=False)
         return self
 
     def predict(self, split: str, alpha: float = 0.001) -> dict:
-        st = Stage(split)
+        st = get_stage(split)
         held = set(st.t["broker_code"]) - self.seen_brokers
-        p = {k: s.proba(st.cand[FEATURES]) for k, s in self.scorers.items()}
+        p = {k: s.proba(st.cand[self.features]) for k, s in self.scorers.items()}
         out = {
             "Exact rules only": decide_rules(st, tolerant=False),
             "Exact + tolerance rules": decide_rules(st, tolerant=True),
