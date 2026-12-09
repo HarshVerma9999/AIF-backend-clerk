@@ -336,7 +336,8 @@ def _write(cfg, out_root, inst, ours_rows, theirs_rows, key_rows) -> dict:
             formats.write_csv_b(out / "confirmations" / name, rows)
         files[f"confirmations/{name}"] = len(rows)
     key = pd.DataFrame(key_rows)
-    key.to_csv(out / "answer_key.csv", index=False)
+    # Fixed line ending, so the locked test set has the same checksum on Windows, macOS and Linux.
+    key.to_csv(out / "answer_key.csv", index=False, lineterminator="\r\n")
     files["answer_key.csv"] = len(key)
 
     trades = key.drop_duplicates("true_trade_id")
