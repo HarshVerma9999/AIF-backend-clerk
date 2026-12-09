@@ -20,7 +20,7 @@ The review asks one question: what does prior work offer, and leave open, for an
 
 ### 1. Settlement fails and the move to T+1
 
-The literature agrees that many fails come from avoidable data and instruction errors, and that shorter cycles leave less time to catch them. Fleming and Garbade (2005) showed with Fed data from 1990 to 2004 that US Treasury fails are frequent and rise when borrowing a security costs about as much as failing; some come from plain miscommunication. Gurrola-Perez et al. (2019) modelled UK fails as a network in which one failed delivery triggers the next. ECSDA (2023) ranks lack of securities first among causes at European depositories, followed by instructions put “on hold” and late or missing matching. Swift (2025) names wrong safekeeping accounts and trade-data and amount mismatches as the top reasons instructions stay unmatched.
+The literature agrees that many fails come from avoidable data and instruction errors, and that shorter cycles leave less time to catch them. Fleming and Garbade (2005) showed with Fed data from 1990 to 2004 that US Treasury fails are frequent and rise when borrowing a security costs about as much as failing; some come from plain miscommunication. Gurrola-Perez et al. (2019) modelled UK fails as a network in which one failed delivery triggers the next. ECSDA (2023) ranks lack of securities first among causes at European depositories, followed by instructions put “on hold” and late or missing matching. Swift (n.d.) names wrong safekeeping accounts and trade-data and amount mismatches as the top reasons instructions stay unmatched.
 
 Regulation sets the deadline. CSDR (Regulation (EU) 909/2014; Delegated Regulation 2018/1229) introduced cash penalties for fails. The US moved to T+1 in May 2024; its after-action report shows affirmation rising from 73% to about 95% while fail rates held steady (SIFMA et al., 2024). The EU switches on 11 October 2027 ([ESMA, 2026](https://esma.europa.eu/press-news/esma-news/one-year-go-t1-settlement-regulatory-framework-complete-now-lets-make-it)), and the UK and Switzerland plan the same date ([CSSF](https://cssf.lu/en/t1-settlement-preparing-for-the-future-of-european-financial-markets)).
 
@@ -114,7 +114,7 @@ The team's survey is strong on methods and thin on direct prior work; these fixe
 
 ## Source verification
 
-All 63 references were checked on 9 December 2026. All exist and none is fake; 13 entries had wrong or missing details, now corrected.
+All 63 references were checked on 9 December 2026. All exist and none is fake; 14 entries had wrong or missing details, now corrected.
 
 **How each was checked**
 
@@ -166,7 +166,7 @@ A-Team Insight. (n.d.). *Duco maps a path towards agentic post-trade operations*
 
 Accelerated Settlement Taskforce. (2024, March). *Accelerated Settlement Taskforce report*. HM Treasury. https://assets.publishing.service.gov.uk/media/6603f31bc34a860011be762c/Accelerated\_Settlement\_Taskforce\_Report.pdf
 
-Altman, E., Blanuša, J., von Niederäusern, L., Egressy, B., Anghel, A., & Atasu, K. (2023). Realistic synthetic financial transactions for anti-money laundering models. In *Advances in Neural Information Processing Systems 36 (Datasets and Benchmarks Track)* (pp. 29851–29874).
+Altman, E., Blanuša, J., von Niederhäusern, L., Egressy, B., Anghel, A., & Atasu, K. (2023). Realistic synthetic financial transactions for anti-money laundering models. In *Advances in Neural Information Processing Systems 36 (Datasets and Benchmarks Track)* (pp. 29851–29874).
 
 Amershi, S., Weld, D., Vorvoreanu, M., Fourney, A., Nushi, B., Collisson, P., Suh, J., Iqbal, S., Bennett, P. N., Inkpen, K., Teevan, J., Kikin-Gil, R., & Horvitz, E. (2019). Guidelines for human-AI interaction. In *Proceedings of the 2019 CHI Conference on Human Factors in Computing Systems* (Paper 3). ACM. https://doi.org/10.1145/3290605.3300233
 
