@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.common.contracts import RECORD_COLUMNS
+from src.common.contracts import RECORD_COLUMNS, STAGE3_COLUMNS
 
 SOH = "\x01"
 
@@ -22,17 +22,18 @@ def _pence_to_pounds(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def _finish(df: pd.DataFrame, source: str, file_name: str) -> pd.DataFrame:
+def _finish(df: pd.DataFrame, source: str, file_name: str, extra: list[str] | None = None) -> pd.DataFrame:
+    extra = extra or []
     df["source"] = source
     df["file_name"] = file_name
-    for c in RECORD_COLUMNS:
+    for c in RECORD_COLUMNS + extra:
         if c not in df.columns:
             df[c] = ""
     for c in ["quantity", "price", "gross_amount", "commission"]:
         df[c] = df[c].astype(float)
     for c in ["record_id", "account", "isin", "ticker", "instrument_desc", "client_ref"]:
         df[c] = df[c].fillna("").astype(str)
-    return _pence_to_pounds(df)[RECORD_COLUMNS]
+    return _pence_to_pounds(df)[RECORD_COLUMNS + extra]
 
 
 def read_ours(path: Path) -> pd.DataFrame:
@@ -138,3 +139,75 @@ def read_split(split_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame, list[dict]]
         parts.append(df)
         report.append({"file": path.name, "layout": layout, "rows": len(df), "rejected": rej})
     return ours, pd.concat(parts, ignore_index=True), report
+
+
+# ---------------- Stage 3: the confirmation-note generator's files ----------------
+# One row per fill. Our side is internal/fills.csv; the counterparty's side is
+# counterparty/fills.csv plus its notes in counterparty/notes.csv. The answer key lives in
+# key/, which this reader never opens: labels come only through src.scorecard.labels.
+
+_SIDE = {"BUY": "B", "SELL": "S"}
+_STAGE3_MONEY = ["consideration_signed", "venue_fee", "transaction_tax_amount", "regulatory_levy_amount"]
+
+
+def _utc_naive(s: pd.Series) -> pd.Series:
+    return pd.to_datetime(s, utc=True).dt.tz_localize(None)
+
+
+def _stage3_common(raw: pd.DataFrame, record_id: str) -> pd.DataFrame:
+    df = pd.DataFrame({
+        "record_id": raw[record_id], "broker_code": raw["counterparty_id"], "account": raw["account_ref"],
+        "isin": raw["isin"], "instrument_desc": raw["instrument_name"], "side": raw["side"].map(_SIDE),
+        "quantity": raw["quantity"], "price": raw["price"], "currency": raw["price_currency"],
+        "gross_amount": pd.to_numeric(raw["gross_consideration_signed"]).abs(),
+        "commission": raw["commission_amount"],
+        "trade_date": pd.to_datetime(raw["trade_date"]).dt.date,
+        "settle_date": pd.to_datetime(raw["intended_settlement_date"]).dt.date,
+        "exec_time": _utc_naive(raw["execution_time_utc"]), "client_ref": raw["order_id"],
+        "consideration_signed": raw["gross_consideration_signed"],
+    })
+    for c in STAGE3_COLUMNS:
+        if c in raw.columns and c not in df.columns:
+            df[c] = raw[c]
+    return df
+
+
+def _stage3_finish(df: pd.DataFrame, source: str, file_name: str) -> pd.DataFrame:
+    out = _finish(df, source, file_name, STAGE3_COLUMNS)
+    for c in _STAGE3_MONEY:
+        out[c] = pd.to_numeric(out[c].replace("", None))
+    out["fill_seq"] = pd.to_numeric(out["fill_seq"]).astype("Int64")
+    return out
+
+
+def read_stage3(run_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, list[dict]]:
+    """Our fills, the counterparty's fills and notes, in the shared record format.
+
+    Returns (ours, theirs, notes, report). A price the counterparty printed in minor units
+    (price_unit MINOR, i.e. GBX) becomes major units; the printed unit stays in `price_unit`.
+    Never opens key/.
+    """
+    run_dir = Path(run_dir)
+    raw_o = pd.read_csv(run_dir / "internal" / "fills.csv", dtype=str, keep_default_na=False)
+    ours = _stage3_common(raw_o, "internal_record_id")
+    ours["price_unit"] = "MAJOR"
+    ours = _stage3_finish(ours, "ours", "internal/fills.csv")
+
+    raw_t = pd.read_csv(run_dir / "counterparty" / "fills.csv", dtype=str, keep_default_na=False)
+    theirs = _stage3_common(raw_t, "cpty_record_id")
+    minor = raw_t["price_unit"] == "MINOR"
+    theirs["price"] = pd.to_numeric(theirs["price"])
+    theirs.loc[minor, "price"] = theirs.loc[minor, "price"] / 100
+    theirs = _stage3_finish(theirs, "theirs", "counterparty/fills.csv")
+
+    notes = pd.read_csv(run_dir / "counterparty" / "notes.csv", dtype=str, keep_default_na=False)
+    for c in [c for c in notes.columns if c.startswith("note_") and c not in ("note_id", "note_issue_date")]:
+        notes[c] = pd.to_numeric(notes[c])
+    for c in ["trade_date", "note_issue_date"]:
+        notes[c] = pd.to_datetime(notes[c]).dt.date
+
+    report = [{"file": "internal/fills.csv", "layout": "Stage 3 internal CSV", "rows": len(ours), "rejected": 0},
+              {"file": "counterparty/fills.csv", "layout": "Stage 3 counterparty CSV", "rows": len(theirs),
+               "rejected": 0},
+              {"file": "counterparty/notes.csv", "layout": "Stage 3 notes CSV", "rows": len(notes), "rejected": 0}]
+    return ours, theirs, notes, report

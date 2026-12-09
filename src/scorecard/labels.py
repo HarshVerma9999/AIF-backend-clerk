@@ -6,11 +6,21 @@
 
 The matcher gets training labels through label_pairs(..., purpose="train"). It cannot
 get validation or test labels: this module raises before it reads the file.
+
+Stage 3 data (the confirmation-note generator, data/notegen/<run>/) has its own door with the
+same rules: label_pairs_stage3() gives labels for the train and cal splits only, the test split
+is scored once with final=True after its files are checked against manifest.json, and
+stage3_splits() tells the matcher which split each record is in (nothing else from the key).
 """
 from __future__ import annotations
 
+import hashlib
+import json
+from pathlib import Path
+
 import pandas as pd
 
+from src.common.calendar import REPO
 from src.simulator.splits import SIM_ROOT, check_lock
 
 TRAINING_SPLITS = {"train", "cal_fit", "cal_select"}
@@ -36,3 +46,62 @@ def label_pairs(pairs: pd.DataFrame, split: str, purpose: str = "train") -> pd.S
     key = load_key(split, purpose)
     tt = dict(zip(key["record_id"], key["true_trade_id"]))
     return (pairs["ours_id"].map(tt) == pairs["theirs_id"].map(tt)).astype(int)
+
+
+# ---------------- Stage 3 ----------------
+STAGE3_ROOT = REPO / "data" / "notegen"
+STAGE3_TRAINING = {"train", "cal"}
+STAGE3_LOCKED = {"test"}
+
+
+def _stage3_dir(run: str, split: str) -> Path:
+    """The main run holds train, cal and test; the T+1 slice is written to <run>_t1/."""
+    return STAGE3_ROOT / (f"{run}_t1" if split == "t1_slice" else run)
+
+
+def check_stage3_files(run_dir: Path) -> bool:
+    """True if every file listed in manifest.json still has the SHA-256 it was written with."""
+    run_dir = Path(run_dir)
+    files = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))["files"]
+    return all(hashlib.sha256((run_dir / name).read_bytes()).hexdigest() == digest
+               for name, digest in files.items())
+
+
+def load_stage3_key(run: str, split: str, purpose: str, final: bool = False) -> pd.DataFrame:
+    if purpose not in {"train", "evaluate"}:
+        raise ValueError(f"purpose must be 'train' or 'evaluate', not {purpose!r}")
+    if purpose == "train" and split not in STAGE3_TRAINING:
+        raise PermissionError(f"training labels are not available for split {split!r}")
+    run_dir = _stage3_dir(run, split)
+    if split in STAGE3_LOCKED:
+        if not final:
+            raise PermissionError("the Stage 3 test split is scored once, for the final report")
+        if not check_stage3_files(run_dir):
+            raise RuntimeError("Stage 3 files changed since they were written")
+    key = pd.read_csv(run_dir / "key" / "answer_key.csv", dtype=str, keep_default_na=False)
+    return key[key["split"] == split].reset_index(drop=True)
+
+
+def label_pairs_stage3(pairs: pd.DataFrame, run: str, split: str, purpose: str = "train",
+                       final: bool = False) -> pd.Series:
+    """1 if the two fills are the same trade, else 0. pairs needs ours_id and theirs_id.
+
+    A duplicate copy is the same trade as its original (the key marks both same_trade), so a
+    pair with either copy is labelled 1; it is the doubt rule's job not to match both.
+    """
+    key = load_stage3_key(run, split, purpose, final)
+    same = key[(key["same_trade"] == "True") & (key["pair_record_id"] != "")]
+    theirs_side = same[same["source"] == "counterparty"]
+    ours_side = same[same["source"] == "internal"]
+    true_pairs = set(zip(theirs_side["pair_record_id"], theirs_side["record_id"]))
+    true_pairs |= set(zip(ours_side["record_id"], ours_side["pair_record_id"]))
+    return pd.Series([(o, t) in true_pairs for o, t in zip(pairs["ours_id"], pairs["theirs_id"])],
+                     index=pairs.index, dtype=int)
+
+
+def stage3_splits(run: str, t1: bool = False) -> pd.Series:
+    """record_id -> split (train, cal, test or t1_slice). Only the split leaves the key."""
+    run_dir = STAGE3_ROOT / (f"{run}_t1" if t1 else run)
+    key = pd.read_csv(run_dir / "key" / "answer_key.csv", dtype=str, keep_default_na=False,
+                      usecols=["record_id", "split"])
+    return key.set_index("record_id")["split"]
