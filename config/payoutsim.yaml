@@ -1,6 +1,7 @@
 # UAE exchange-house outward remittance payouts. Every switch lives here.
 # Run:  python -m src.payoutsim.pick_holdouts                (once: writes the git-ignored local file, shows nothing)
 #       python -m src.payoutsim --run trial
+#       python -m src.payoutsim --run eval                    (60 days; needs the hold-outs set)
 #       python -m src.payoutsim --run full --confirm-full     (only after the trial is approved)
 # Everything it writes is invented: the exchange house, partners, banks, people, accounts and rates.
 # FX rates are a synthetic random walk from a plausible level per corridor. No market data is used.
@@ -9,16 +10,21 @@ seed: 20261211
 
 runs:
   trial: {days: 5, transfers_per_day: 400}
+  eval: {days: 60, transfers_per_day: 1000}     # M2+: what the engine trains, calibrates and is scored on
   full: {days: 250, transfers_per_day: 1000}
 
 # The window is the last N business days of window.calendar up to end_date (N = runs.<run>.days).
 window: {end_date: 2026-12-10, calendar: AE}
 
-# Chronological split of the window by send date. Payout days after the window belong to the last split.
+# Chronological split of the window by send date, with the same roles as the trade data (M2):
+# train fits the pair scorer, cal_fit calibrates it, cal_select picks the stated-limit threshold,
+# valid is reported, test is locked. Payout days after the window belong to the last split.
 splits:
-  - {name: train, fraction: 0.6}
-  - {name: cal, fraction: 0.2}
-  - {name: test, fraction: 0.2}
+  - {name: train, fraction: 0.5}
+  - {name: cal_fit, fraction: 0.1}
+  - {name: cal_select, fraction: 0.15}
+  - {name: valid, fraction: 0.1}
+  - {name: test, fraction: 0.15}
 
 # Leave these empty here. The planter's author sets them in config/payoutsim.local.yaml (git-ignored;
 # run python -m src.payoutsim.pick_holdouts, or copy payoutsim.local.example.yaml), so they never reach git.

@@ -10,3 +10,5 @@ lightgbm
 rapidfuzz
 matplotlib
 pytest
+shap               # triage reasons (src/matcher/triage.py)
+numba>=0.68        # shap needs numba; 0.63 refuses NumPy 2.4

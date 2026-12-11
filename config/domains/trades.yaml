@@ -1,0 +1,70 @@
+# Trade reconciliation: our blotter (ours) against broker confirmations (theirs).
+# Every field the engine (src/matcher/) uses is named here; the engine names none itself.
+# These values reproduce the M1/M2 matcher exactly: change them and the trade results change.
+name: trades
+segment_field: broker_code         # who sent the "theirs" record; unseen ones go to Not sure
+segment_label: brokers
+report_segments: true              # the M1 held-out brokers are known (PR #11), so they may be listed
+
+# Fields prepared by the adapter (src/domains/trades.py): acct_n, ref_n (normalised), inst_score
+# (how sure the name-to-ISIN lookup was; 100 when the file gave the ISIN).
+features:
+  - {name: qty_rel,          kind: rel_max,            field: quantity}
+  - {name: qty_log_ratio,    kind: log10_ratio_abs,    field: quantity}
+  - {name: px_rel,           kind: rel_ours,           field: price}
+  - {name: px_rel_unit,      kind: rel_ours_units,     field: price, params: {factor: 100}}   # pence/pounds slips
+  - {name: gross_rel,        kind: rel_ours,           field: gross_amount}
+  - {name: comm_rel,         kind: rel_floor,          field: commission, params: {floor: 1}}
+  - {name: comm_theirs_zero, kind: theirs_zero,        field: commission}
+  - {name: td_diff,          kind: bday_diff,          field: trade_date, params: {calendar: UK}, abs: true}
+  - {name: sd_diff,          kind: bday_diff,          field: settle_date, params: {calendar: UK}, abs: true}
+  - {name: time_diff_min,    kind: minutes_abs,        field: exec_time}
+  - {name: time_mod_hour,    kind: minutes_mod_hour,   field: exec_time}
+  - {name: acct_equal,       kind: equal,              field: acct_n}
+  - {name: ref_both,         kind: both_present,       field: ref_n}
+  - {name: ref_equal,        kind: equal_both,         field: ref_n}
+  - {name: inst_score,       kind: theirs_value,       field: inst_score}
+  - {name: n_cand_theirs,    kind: count_theirs}
+  - {name: n_cand_ours,      kind: count_ours}
+  - {name: rank_in_theirs,   kind: rank}
+
+# Stage 1: a unique exact match on these fields (joined as text), then rounded numbers.
+exact:
+  fields: [broker_code, isin, side, quantity, trade_date, settle_date, acct_n, ref_n]
+  rounded: [[price, 4]]
+  require_nonempty: [ref_n, isin]
+
+# Stage 2: candidate pairs share every field of a key set, and the window feature stays in range.
+blocking:
+  key_sets: [[broker_code, isin, side]]
+  window: {feature: td_diff, max_abs: 2}
+  top_k: 8
+  prescore:                          # lower is more likely; summed in this order
+    - {feature: qty_rel, weight: 2}
+    - {feature: px_rel_unit, weight: 20}
+    - {feature: time_mod_hour, transform: cap_div, cap: 60, div: 30}
+    - {feature: td_diff, weight: 0.5, transform: abs}
+    - {feature: ref_equal, weight: 0.5, transform: one_minus}
+    - {feature: acct_equal, weight: 0.5, transform: one_minus}
+
+# Theirs records left after the exact stage with any of these empty cannot be blocked: Not sure.
+unresolved_if_empty: [isin]
+
+# The classic tolerance rules baseline: all of these hold, and the pair is unique.
+tolerance_rule: [[qty_rel, "==", 0], [px_rel, "<=", 0.005], [td_diff, "==", 0], [acct_equal, "==", 1]]
+
+triage:
+  features: [kind, qty_rel, qty_log_ratio, px_rel, px_rel_unit, gross_rel, comm_rel, comm_theirs_zero,
+             td_diff, sd_diff, acct_equal, ref_both, ref_equal, inst_score, same_side_twins, n_cand]
+  flags:                             # a matched pair becomes a case when any flag is set
+    d_qty: [[qty_rel, ">", 0]]
+    d_px: [[px_rel, ">", 1.0e-9]]
+    d_gross: [[gross_rel, ">", 1.0e-6]]
+    d_comm: [[comm_rel, ">", 1.0e-6]]
+    d_td: [[td_diff, ">", 0]]
+    d_sd: [[sd_diff, ">", 0]]
+    d_acct: [[acct_equal, "==", 0]]
+    d_ref: [[ref_both, "==", 1], [ref_equal, "==", 0]]
+  twins:                             # identical records on one side (a duplicate's tell)
+    fields: [broker_code, isin, side, quantity, trade_date]
+    rounded: [[price, 4]]

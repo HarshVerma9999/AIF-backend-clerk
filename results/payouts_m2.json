@@ -1,0 +1,656 @@
+{
+  "generated_at": "2026-12-11T20:16:15",
+  "domain": "payouts",
+  "run": "eval",
+  "alpha": 0.001,
+  "delta": 0.05,
+  "note": "SIMULATED data, valid split. The locked test split is not scored; hold-outs are not named.",
+  "data": {
+    "days": 60,
+    "transfers": 60000,
+    "window": [
+      "2026-09-18",
+      "2026-12-10"
+    ]
+  },
+  "fit": {
+    "train_pairs": 18168,
+    "train_positive_pairs": 11719,
+    "train_exact_matches": 18278,
+    "cal_fit_pairs": 3003,
+    "cal_select_pairs": 4877,
+    "cal_select_positive_pairs": 3475,
+    "seen_partners": 3,
+    "thresholds": {
+      "logreg@0.01": 0.1,
+      "logreg@0.005": 0.1,
+      "logreg@0.001": 0.1,
+      "lgbm@0.01": 0.1,
+      "lgbm@0.005": 0.1,
+      "lgbm@0.001": 0.1
+    },
+    "thresholds_pair_level": {
+      "logreg@0.01": 0.5,
+      "logreg@0.005": 0.5,
+      "logreg@0.001": null,
+      "lgbm@0.01": 0.5,
+      "lgbm@0.005": 0.5,
+      "lgbm@0.001": null
+    }
+  },
+  "valid": {
+    "Exact rules only": {
+      "all": {
+        "auto_matches": 3633,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.0008242492399818715,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.6059039359573049,
+        "share_matched_by_exact_rules": 0.6059039359573049,
+        "share_matched_after_exact": 0.0,
+        "confirmations": 5996,
+        "share_sent_to_person": 0.39409606404269515,
+        "share_unpaired_to_break_queue": 0.0,
+        "true_pairs_found_automatically": 0.6100755667506297,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "seen_partners": {
+        "auto_matches": 3633,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.0008242492399818715,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.6059039359573049,
+        "share_matched_by_exact_rules": 0.6059039359573049,
+        "share_matched_after_exact": 0.0,
+        "confirmations": 5996,
+        "share_sent_to_person": 0.39409606404269515,
+        "share_unpaired_to_break_queue": 0.0,
+        "true_pairs_found_automatically": 0.6100755667506297,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "held_out_partners": {
+        "auto_matches": 0,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 1.0,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.0,
+        "share_matched_by_exact_rules": 0.0,
+        "share_matched_after_exact": 0.0,
+        "confirmations": 0,
+        "share_sent_to_person": 0.0,
+        "share_unpaired_to_break_queue": 0.0,
+        "true_pairs_found_automatically": 0.0,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "by_stage": {
+        "exact": {
+          "matches": 3633,
+          "wrong": 0
+        }
+      },
+      "n_confirmations": 5996,
+      "n_true_pairs": 5955
+    },
+    "Exact + tolerance rules": {
+      "all": {
+        "auto_matches": 5768,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.0005192362101065753,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.961974649766511,
+        "share_matched_by_exact_rules": 0.6059039359573049,
+        "share_matched_after_exact": 0.35607071380920613,
+        "confirmations": 5996,
+        "share_sent_to_person": 0.03802535023348899,
+        "share_unpaired_to_break_queue": 0.0,
+        "true_pairs_found_automatically": 0.9685978169605374,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "seen_partners": {
+        "auto_matches": 5768,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.0005192362101065753,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.961974649766511,
+        "share_matched_by_exact_rules": 0.6059039359573049,
+        "share_matched_after_exact": 0.35607071380920613,
+        "confirmations": 5996,
+        "share_sent_to_person": 0.03802535023348899,
+        "share_unpaired_to_break_queue": 0.0,
+        "true_pairs_found_automatically": 0.9685978169605374,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "held_out_partners": {
+        "auto_matches": 0,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 1.0,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.0,
+        "share_matched_by_exact_rules": 0.0,
+        "share_matched_after_exact": 0.0,
+        "confirmations": 0,
+        "share_sent_to_person": 0.0,
+        "share_unpaired_to_break_queue": 0.0,
+        "true_pairs_found_automatically": 0.0,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "by_stage": {
+        "exact": {
+          "matches": 3633,
+          "wrong": 0
+        },
+        "tolerance rule": {
+          "matches": 2135,
+          "wrong": 0
+        }
+      },
+      "n_confirmations": 5996,
+      "n_true_pairs": 5955
+    },
+    "Exact + logistic regression, stated limit": {
+      "all": {
+        "auto_matches": 5914,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.0005064209771188452,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.986324216144096,
+        "share_matched_by_exact_rules": 0.6059039359573049,
+        "share_matched_after_exact": 0.3804202801867912,
+        "confirmations": 5996,
+        "share_sent_to_person": 0.013675783855903937,
+        "share_unpaired_to_break_queue": 0.0,
+        "true_pairs_found_automatically": 0.9931150293870696,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "seen_partners": {
+        "auto_matches": 5914,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.0005064209771188452,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.986324216144096,
+        "share_matched_by_exact_rules": 0.6059039359573049,
+        "share_matched_after_exact": 0.3804202801867912,
+        "confirmations": 5996,
+        "share_sent_to_person": 0.013675783855903937,
+        "share_unpaired_to_break_queue": 0.0,
+        "true_pairs_found_automatically": 0.9931150293870696,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "held_out_partners": {
+        "auto_matches": 0,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 1.0,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.0,
+        "share_matched_by_exact_rules": 0.0,
+        "share_matched_after_exact": 0.0,
+        "confirmations": 0,
+        "share_sent_to_person": 0.0,
+        "share_unpaired_to_break_queue": 0.0,
+        "true_pairs_found_automatically": 0.0,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "by_stage": {
+        "exact": {
+          "matches": 3633,
+          "wrong": 0
+        },
+        "logreg": {
+          "matches": 2281,
+          "wrong": 0
+        }
+      },
+      "n_confirmations": 5996,
+      "n_true_pairs": 5955
+    },
+    "Exact + LightGBM, plain 0.5 cut-off": {
+      "all": {
+        "auto_matches": 5955,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.0005029351605115357,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.9931621080720481,
+        "share_matched_by_exact_rules": 0.6059039359573049,
+        "share_matched_after_exact": 0.38725817211474317,
+        "confirmations": 5996,
+        "share_sent_to_person": 0.006837891927951968,
+        "share_unpaired_to_break_queue": 0.0,
+        "true_pairs_found_automatically": 1.0,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "seen_partners": {
+        "auto_matches": 5955,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.0005029351605115357,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.9931621080720481,
+        "share_matched_by_exact_rules": 0.6059039359573049,
+        "share_matched_after_exact": 0.38725817211474317,
+        "confirmations": 5996,
+        "share_sent_to_person": 0.006837891927951968,
+        "share_unpaired_to_break_queue": 0.0,
+        "true_pairs_found_automatically": 1.0,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "held_out_partners": {
+        "auto_matches": 0,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 1.0,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.0,
+        "share_matched_by_exact_rules": 0.0,
+        "share_matched_after_exact": 0.0,
+        "confirmations": 0,
+        "share_sent_to_person": 0.0,
+        "share_unpaired_to_break_queue": 0.0,
+        "true_pairs_found_automatically": 0.0,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "by_stage": {
+        "exact": {
+          "matches": 3633,
+          "wrong": 0
+        },
+        "lgbm 0.5": {
+          "matches": 2322,
+          "wrong": 0
+        }
+      },
+      "n_confirmations": 5996,
+      "n_true_pairs": 5955
+    },
+    "Exact + LightGBM, stated limit": {
+      "all": {
+        "auto_matches": 5914,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.0005064209771188452,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.986324216144096,
+        "share_matched_by_exact_rules": 0.6059039359573049,
+        "share_matched_after_exact": 0.3804202801867912,
+        "confirmations": 5996,
+        "share_sent_to_person": 0.013675783855903937,
+        "share_unpaired_to_break_queue": 0.0,
+        "true_pairs_found_automatically": 0.9931150293870696,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "seen_partners": {
+        "auto_matches": 5914,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.0005064209771188452,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.986324216144096,
+        "share_matched_by_exact_rules": 0.6059039359573049,
+        "share_matched_after_exact": 0.3804202801867912,
+        "confirmations": 5996,
+        "share_sent_to_person": 0.013675783855903937,
+        "share_unpaired_to_break_queue": 0.0,
+        "true_pairs_found_automatically": 0.9931150293870696,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "held_out_partners": {
+        "auto_matches": 0,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 1.0,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.0,
+        "share_matched_by_exact_rules": 0.0,
+        "share_matched_after_exact": 0.0,
+        "confirmations": 0,
+        "share_sent_to_person": 0.0,
+        "share_unpaired_to_break_queue": 0.0,
+        "true_pairs_found_automatically": 0.0,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "by_stage": {
+        "exact": {
+          "matches": 3633,
+          "wrong": 0
+        },
+        "lgbm": {
+          "matches": 2281,
+          "wrong": 0
+        }
+      },
+      "n_confirmations": 5996,
+      "n_true_pairs": 5955
+    },
+    "Exact + LightGBM, stated limit, held-out partners not routed": {
+      "all": {
+        "auto_matches": 5914,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.0005064209771188452,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.986324216144096,
+        "share_matched_by_exact_rules": 0.6059039359573049,
+        "share_matched_after_exact": 0.3804202801867912,
+        "confirmations": 5996,
+        "share_sent_to_person": 0.013675783855903937,
+        "share_unpaired_to_break_queue": 0.0,
+        "true_pairs_found_automatically": 0.9931150293870696,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "seen_partners": {
+        "auto_matches": 5914,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.0005064209771188452,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.986324216144096,
+        "share_matched_by_exact_rules": 0.6059039359573049,
+        "share_matched_after_exact": 0.3804202801867912,
+        "confirmations": 5996,
+        "share_sent_to_person": 0.013675783855903937,
+        "share_unpaired_to_break_queue": 0.0,
+        "true_pairs_found_automatically": 0.9931150293870696,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "held_out_partners": {
+        "auto_matches": 0,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 1.0,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.0,
+        "share_matched_by_exact_rules": 0.0,
+        "share_matched_after_exact": 0.0,
+        "confirmations": 0,
+        "share_sent_to_person": 0.0,
+        "share_unpaired_to_break_queue": 0.0,
+        "true_pairs_found_automatically": 0.0,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "by_stage": {
+        "exact": {
+          "matches": 3633,
+          "wrong": 0
+        },
+        "lgbm": {
+          "matches": 2281,
+          "wrong": 0
+        }
+      },
+      "n_confirmations": 5996,
+      "n_true_pairs": 5955
+    },
+    "Exact + LightGBM, limit certified on all pairs (first version)": {
+      "all": {
+        "auto_matches": 3633,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.0008242492399818715,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.6059039359573049,
+        "share_matched_by_exact_rules": 0.6059039359573049,
+        "share_matched_after_exact": 0.0,
+        "confirmations": 5996,
+        "share_sent_to_person": 0.39409606404269515,
+        "share_unpaired_to_break_queue": 0.0,
+        "true_pairs_found_automatically": 0.6100755667506297,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "seen_partners": {
+        "auto_matches": 3633,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.0008242492399818715,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.6059039359573049,
+        "share_matched_by_exact_rules": 0.6059039359573049,
+        "share_matched_after_exact": 0.0,
+        "confirmations": 5996,
+        "share_sent_to_person": 0.39409606404269515,
+        "share_unpaired_to_break_queue": 0.0,
+        "true_pairs_found_automatically": 0.6100755667506297,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "held_out_partners": {
+        "auto_matches": 0,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 1.0,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.0,
+        "share_matched_by_exact_rules": 0.0,
+        "share_matched_after_exact": 0.0,
+        "confirmations": 0,
+        "share_sent_to_person": 0.0,
+        "share_unpaired_to_break_queue": 0.0,
+        "true_pairs_found_automatically": 0.0,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "by_stage": {
+        "exact": {
+          "matches": 3633,
+          "wrong": 0
+        }
+      },
+      "n_confirmations": 5996,
+      "n_true_pairs": 5955
+    },
+    "LightGBM limit alpha=0.01": {
+      "all": {
+        "auto_matches": 5914,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.0005064209771188452,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.986324216144096,
+        "share_matched_by_exact_rules": 0.6059039359573049,
+        "share_matched_after_exact": 0.3804202801867912,
+        "confirmations": 5996,
+        "share_sent_to_person": 0.013675783855903937,
+        "share_unpaired_to_break_queue": 0.0,
+        "true_pairs_found_automatically": 0.9931150293870696,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "seen_partners": {
+        "auto_matches": 5914,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.0005064209771188452,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.986324216144096,
+        "share_matched_by_exact_rules": 0.6059039359573049,
+        "share_matched_after_exact": 0.3804202801867912,
+        "confirmations": 5996,
+        "share_sent_to_person": 0.013675783855903937,
+        "share_unpaired_to_break_queue": 0.0,
+        "true_pairs_found_automatically": 0.9931150293870696,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "held_out_partners": {
+        "auto_matches": 0,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 1.0,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.0,
+        "share_matched_by_exact_rules": 0.0,
+        "share_matched_after_exact": 0.0,
+        "confirmations": 0,
+        "share_sent_to_person": 0.0,
+        "share_unpaired_to_break_queue": 0.0,
+        "true_pairs_found_automatically": 0.0,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "by_stage": {
+        "exact": {
+          "matches": 3633,
+          "wrong": 0
+        },
+        "lgbm": {
+          "matches": 2281,
+          "wrong": 0
+        }
+      },
+      "n_confirmations": 5996,
+      "n_true_pairs": 5955
+    },
+    "LightGBM limit alpha=0.005": {
+      "all": {
+        "auto_matches": 5914,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.0005064209771188452,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.986324216144096,
+        "share_matched_by_exact_rules": 0.6059039359573049,
+        "share_matched_after_exact": 0.3804202801867912,
+        "confirmations": 5996,
+        "share_sent_to_person": 0.013675783855903937,
+        "share_unpaired_to_break_queue": 0.0,
+        "true_pairs_found_automatically": 0.9931150293870696,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "seen_partners": {
+        "auto_matches": 5914,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.0005064209771188452,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.986324216144096,
+        "share_matched_by_exact_rules": 0.6059039359573049,
+        "share_matched_after_exact": 0.3804202801867912,
+        "confirmations": 5996,
+        "share_sent_to_person": 0.013675783855903937,
+        "share_unpaired_to_break_queue": 0.0,
+        "true_pairs_found_automatically": 0.9931150293870696,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "held_out_partners": {
+        "auto_matches": 0,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 1.0,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.0,
+        "share_matched_by_exact_rules": 0.0,
+        "share_matched_after_exact": 0.0,
+        "confirmations": 0,
+        "share_sent_to_person": 0.0,
+        "share_unpaired_to_break_queue": 0.0,
+        "true_pairs_found_automatically": 0.0,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "by_stage": {
+        "exact": {
+          "matches": 3633,
+          "wrong": 0
+        },
+        "lgbm": {
+          "matches": 2281,
+          "wrong": 0
+        }
+      },
+      "n_confirmations": 5996,
+      "n_true_pairs": 5955
+    },
+    "LightGBM limit alpha=0.001": {
+      "all": {
+        "auto_matches": 5914,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.0005064209771188452,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.986324216144096,
+        "share_matched_by_exact_rules": 0.6059039359573049,
+        "share_matched_after_exact": 0.3804202801867912,
+        "confirmations": 5996,
+        "share_sent_to_person": 0.013675783855903937,
+        "share_unpaired_to_break_queue": 0.0,
+        "true_pairs_found_automatically": 0.9931150293870696,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "seen_partners": {
+        "auto_matches": 5914,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 0.0005064209771188452,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.986324216144096,
+        "share_matched_by_exact_rules": 0.6059039359573049,
+        "share_matched_after_exact": 0.3804202801867912,
+        "confirmations": 5996,
+        "share_sent_to_person": 0.013675783855903937,
+        "share_unpaired_to_break_queue": 0.0,
+        "true_pairs_found_automatically": 0.9931150293870696,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "held_out_partners": {
+        "auto_matches": 0,
+        "wrong_auto_matches": 0,
+        "wrong_share": 0.0,
+        "wrong_share_upper95": 1.0,
+        "within_limit": true,
+        "share_of_confirmations_auto_matched": 0.0,
+        "share_matched_by_exact_rules": 0.0,
+        "share_matched_after_exact": 0.0,
+        "confirmations": 0,
+        "share_sent_to_person": 0.0,
+        "share_unpaired_to_break_queue": 0.0,
+        "true_pairs_found_automatically": 0.0,
+        "planted_breaks_hidden_by_wrong_match": 0
+      },
+      "by_stage": {
+        "exact": {
+          "matches": 3633,
+          "wrong": 0
+        },
+        "lgbm": {
+          "matches": 2281,
+          "wrong": 0
+        }
+      },
+      "n_confirmations": 5996,
+      "n_true_pairs": 5955
+    }
+  },
+  "batches": {
+    "batches": 16,
+    "auto_matched": 16,
+    "share_auto_matched": 1.0,
+    "wrong_auto_matches": 0,
+    "wrong_share_upper95": 0.1707497229824809,
+    "within_limit": false,
+    "planted_batch_breaks": 0,
+    "planted_breaks_caught": 0,
+    "flagged_without_planted_break": 0,
+    "unpaired": 0,
+    "partner_lines_with_no_batch": 0
+  },
+  "triage": {
+    "tau": 0.3,
+    "classes_seen_in_training": 6,
+    "fit_cases": 4724,
+    "cal_select_cases": 7106,
+    "valid": {
+      "cases": 4783,
+      "real_breaks": 290,
+      "model_answered_share": 0.9997909261969475,
+      "model_wrong_answered": 39,
+      "model_error_answered": 0.008155583437892095,
+      "model_error_upper95": 0.010639078581206803,
+      "model_accuracy_if_always_answering": 0.9918461216809534,
+      "rules_accuracy": 0.8979719841103909,
+      "real_break_called_false_alarm": 14
+    }
+  },
+  "runtime_seconds": 25.4
+}

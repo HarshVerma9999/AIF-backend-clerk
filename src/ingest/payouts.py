@@ -5,8 +5,8 @@ Plain code, no AI: each layout is recognised by its exact header row, never gues
 matches no known layout is refused. These readers never open key/ and never import the generator
 (src.payoutsim), so they cannot see the answer key or the hold-outs.
 
-The payout record format (PAYOUT_COLUMNS) is defined here, not in src/common/contracts.py, until both
-owners agree to move it there. One row is one of:
+The payout record format (PAYOUT_COLUMNS, PayoutRecord) lives in src/common/contracts.py (moved
+there in M2, see DECISIONS.md). One row is one of:
   source "ours",    kind "transfer": a transfer in our ledger (what we sent and owe the beneficiary)
   source "partner", kind "payout":   a payout line in a partner's report (what the partner says it paid)
   source "bank",    kind "batch":    a settlement batch debit on our account at the partner's bank (MT940)
@@ -19,95 +19,17 @@ from __future__ import annotations
 
 import csv
 import io
-import math
 import re
 from datetime import date, datetime
 from pathlib import Path
-from typing import Literal, Optional
 
 import pandas as pd
-from pydantic import BaseModel, ConfigDict, field_validator
 
-PAYOUT_COLUMNS = [
-    "record_id", "source", "kind", "partner_id", "our_ref", "partner_ref", "batch_ref", "customer_id", "corridor",
-    "send_date", "due_date", "payout_date", "value_date", "booking_date",
-    "beneficiary_name", "beneficiary_account", "beneficiary_bank",
-    "aed_amount", "customer_fee_aed", "fx_rate", "payout_ccy", "payout_amount", "partner_fee",
-    "account", "amount_signed", "lines", "charges", "status", "narrative", "file_name",
-]
-TEXT_COLS = ["record_id", "source", "kind", "partner_id", "our_ref", "partner_ref", "batch_ref", "customer_id",
-             "corridor", "beneficiary_name", "beneficiary_account", "beneficiary_bank", "payout_ccy", "account",
-             "status", "narrative", "file_name"]
-DATE_COLS = ["send_date", "due_date", "payout_date", "value_date", "booking_date"]
-NUM_COLS = ["aed_amount", "customer_fee_aed", "fx_rate", "payout_amount", "partner_fee", "amount_signed", "charges"]
+from src.common.contracts import (DATE_COLS, NUM_COLS, PAYOUT_COLUMNS, TEXT_COLS, PayoutRecord,  # noqa: F401
+                                  validate_payouts)
+
 MONTHS = {m: i for i, m in enumerate(("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov",
                                       "Dec"), 1)}
-
-
-class PayoutRecord(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    record_id: str
-    source: Literal["ours", "partner", "bank"]
-    kind: Literal["transfer", "payout", "batch", "funding"]
-    partner_id: str
-    our_ref: str
-    partner_ref: str
-    batch_ref: str
-    customer_id: str
-    corridor: str
-    send_date: Optional[date]
-    due_date: Optional[date]
-    payout_date: Optional[date]
-    value_date: Optional[date]
-    booking_date: Optional[date]
-    beneficiary_name: str
-    beneficiary_account: str
-    beneficiary_bank: str
-    aed_amount: Optional[float]
-    customer_fee_aed: Optional[float]
-    fx_rate: Optional[float]
-    payout_ccy: str
-    payout_amount: Optional[float]
-    partner_fee: Optional[float]
-    account: str
-    amount_signed: Optional[float]
-    lines: Optional[int]
-    charges: Optional[float]
-    status: str
-    narrative: str
-    file_name: str
-
-    @field_validator("aed_amount", "customer_fee_aed", "fx_rate", "payout_amount", "partner_fee", "amount_signed",
-                     "charges", "lines", mode="before")
-    @classmethod
-    def _nan_is_none(cls, v):
-        return None if v is None or (isinstance(v, float) and math.isnan(v)) or v is pd.NA else v
-
-    @field_validator("aed_amount", "customer_fee_aed", "fx_rate", "payout_amount", "partner_fee", "charges")
-    @classmethod
-    def _not_negative(cls, v):
-        if v is not None and v < 0:
-            raise ValueError("must not be negative")
-        return v
-
-    @field_validator("record_id")
-    @classmethod
-    def _has_id(cls, v):
-        if not v:
-            raise ValueError("record_id is empty")
-        return v
-
-
-def validate_payouts(df: pd.DataFrame, sample: int | None = 500) -> dict:
-    """Check rows against PayoutRecord (all rows when sample is None)."""
-    rows = df if sample is None or len(df) <= sample else df.sample(sample, random_state=0)
-    bad = 0
-    for rec in rows.to_dict("records"):
-        try:
-            PayoutRecord(**rec)
-        except Exception:
-            bad += 1
-    return dict(rows_checked=len(rows), rows_failing=bad)
 
 
 def _frame(cols: dict, n: int) -> pd.DataFrame:

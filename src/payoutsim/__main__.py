@@ -1,4 +1,5 @@
 """python -m src.payoutsim --run trial            (5 days, all checks)
+python -m src.payoutsim --run eval             (60 days, for the engine; needs hold-outs set)
 python -m src.payoutsim --run full --confirm-full  (only after the trial is approved and hold-outs are set)"""
 from __future__ import annotations
 
@@ -39,17 +40,17 @@ def build(cfg, run: str, out_root: Path) -> tuple[Path, dict]:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--run", choices=["trial", "full"], required=True)
+    ap.add_argument("--run", choices=["trial", "eval", "full"], required=True)
     ap.add_argument("--confirm-full", action="store_true")
     ap.add_argument("--out", default=str(REPO / "data" / "payoutsim"))
     ap.add_argument("--no-repro", action="store_true", help="skip the same-seed rebuild check")
     a = ap.parse_args(argv)
     cfg = load()
-    if a.run == "full":
-        if not a.confirm_full:
-            sys.exit("full run needs --confirm-full (run the trial first and approve it)")
+    if a.run == "full" and not a.confirm_full:
+        sys.exit("full run needs --confirm-full (run the trial first and approve it)")
+    if a.run in ("eval", "full"):
         if not cfg.held_out.is_set():
-            sys.exit("full run refused: set held_out (break_type, layouts) in config/payoutsim.local.yaml; "
+            sys.exit(f"{a.run} run refused: set held_out (break_type, layouts) in config/payoutsim.local.yaml; "
                      "run python -m src.payoutsim.pick_holdouts")
     t0 = time.time()
     out, info = build(cfg, a.run, Path(a.out))

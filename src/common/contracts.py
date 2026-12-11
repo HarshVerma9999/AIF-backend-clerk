@@ -20,14 +20,22 @@ Stage 3 data (the confirmation-note generator, read by `src.ingest.readers.read_
     value, as in M1; the signed value is kept in `consideration_signed`.
   - The extra Stage 3 fields are in STAGE3_COLUMNS, appended after RECORD_COLUMNS. A field a
     side does not have is an empty string (for example `note_id` on our side).
+
+Payout data (second domain, UAE exchange-house payouts; agreed 11 Dec 2026, moved here in M2):
+  PAYOUT_COLUMNS / PayoutRecord is the one format every payout file is read into
+  (src.ingest.payouts.read_run). One row is a transfer in our ledger (source "ours"), a payout line
+  in a partner's report ("partner"), or a batch debit or funding credit on our settlement account
+  at the partner's bank ("bank"). Which fields the matcher compares, and how, is the domain's
+  config (config/domains/payouts.yaml), not this file.
 """
 from __future__ import annotations
 
+import math
 from datetime import date, datetime
-from typing import Literal
+from typing import Literal, Optional
 
 import pandas as pd
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 RECORD_COLUMNS = [
     "record_id", "source", "broker_code", "account", "isin", "ticker", "instrument_desc",
@@ -100,3 +108,84 @@ def validate_records(df: pd.DataFrame, sample: int | None = 3000, seed: int = 0)
         TradeRecord(**row)
     return {"rows": int(len(df)), "rows_failing_cheap_checks": int(bad.sum()),
             "rows_checked_with_pydantic": int(len(rows))}
+
+
+# ---------------- payouts (second domain) ----------------
+PAYOUT_COLUMNS = [
+    "record_id", "source", "kind", "partner_id", "our_ref", "partner_ref", "batch_ref", "customer_id", "corridor",
+    "send_date", "due_date", "payout_date", "value_date", "booking_date",
+    "beneficiary_name", "beneficiary_account", "beneficiary_bank",
+    "aed_amount", "customer_fee_aed", "fx_rate", "payout_ccy", "payout_amount", "partner_fee",
+    "account", "amount_signed", "lines", "charges", "status", "narrative", "file_name",
+]
+TEXT_COLS = ["record_id", "source", "kind", "partner_id", "our_ref", "partner_ref", "batch_ref", "customer_id",
+             "corridor", "beneficiary_name", "beneficiary_account", "beneficiary_bank", "payout_ccy", "account",
+             "status", "narrative", "file_name"]
+DATE_COLS = ["send_date", "due_date", "payout_date", "value_date", "booking_date"]
+NUM_COLS = ["aed_amount", "customer_fee_aed", "fx_rate", "payout_amount", "partner_fee", "amount_signed", "charges"]
+
+
+class PayoutRecord(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    record_id: str
+    source: Literal["ours", "partner", "bank"]
+    kind: Literal["transfer", "payout", "batch", "funding"]
+    partner_id: str
+    our_ref: str
+    partner_ref: str
+    batch_ref: str
+    customer_id: str
+    corridor: str
+    send_date: Optional[date]
+    due_date: Optional[date]
+    payout_date: Optional[date]
+    value_date: Optional[date]
+    booking_date: Optional[date]
+    beneficiary_name: str
+    beneficiary_account: str
+    beneficiary_bank: str
+    aed_amount: Optional[float]
+    customer_fee_aed: Optional[float]
+    fx_rate: Optional[float]
+    payout_ccy: str
+    payout_amount: Optional[float]
+    partner_fee: Optional[float]
+    account: str
+    amount_signed: Optional[float]
+    lines: Optional[int]
+    charges: Optional[float]
+    status: str
+    narrative: str
+    file_name: str
+
+    @field_validator("aed_amount", "customer_fee_aed", "fx_rate", "payout_amount", "partner_fee", "amount_signed",
+                     "charges", "lines", mode="before")
+    @classmethod
+    def _nan_is_none(cls, v):
+        return None if v is None or (isinstance(v, float) and math.isnan(v)) or v is pd.NA else v
+
+    @field_validator("aed_amount", "customer_fee_aed", "fx_rate", "payout_amount", "partner_fee", "charges")
+    @classmethod
+    def _not_negative(cls, v):
+        if v is not None and v < 0:
+            raise ValueError("must not be negative")
+        return v
+
+    @field_validator("record_id")
+    @classmethod
+    def _has_id(cls, v):
+        if not v:
+            raise ValueError("record_id is empty")
+        return v
+
+
+def validate_payouts(df: pd.DataFrame, sample: int | None = 500) -> dict:
+    """Check rows against PayoutRecord (all rows when sample is None)."""
+    rows = df if sample is None or len(df) <= sample else df.sample(sample, random_state=0)
+    bad = 0
+    for rec in rows.to_dict("records"):
+        try:
+            PayoutRecord(**rec)
+        except Exception:
+            bad += 1
+    return dict(rows_checked=len(rows), rows_failing=bad)

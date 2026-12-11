@@ -1,56 +1,54 @@
 """The matcher end to end, and the three answers: Matched, Not matched, Not sure.
 
 Owner: Atharva Soundankar (Formulation). v0 drafted with Claude Code for the interim
-report; Atharva reviews and owns it from milestone M2.
+report; made domain-generic in M2 (engine and adapter split). A domain adapter (src/domains/)
+reads a split's files, prepares them and gives training labels; this module never names a field.
 
-Input: a split folder's files (via the readers) and public reference data.
+Input: a split's records, from a domain adapter.
 Output, per method: matches (ours_id, theirs_id, stage, score) and a status for every
 record: "matched", "not_sure" (a person decides) or "unpaired" (no partner: break queue).
 
 Safety rules in code, not in a prompt:
   * If a record has two pairs above the threshold, neither is matched: both become Not sure.
-  * Brokers never seen in training are routed to Not sure (exact rules still apply).
-  * The answer key is never read here; training labels come only through
-    scorecard.labels.label_pairs(..., purpose="train").
+  * Senders (brokers, partners) never seen in training are routed to Not sure (exact rules still apply).
+  * The answer key is never read here; training labels come only through the domain adapter,
+    which takes them from the scorecard (src.scorecard.labels, purpose="train").
 """
 from __future__ import annotations
 
 import numpy as np
 import pandas as pd
 
-from src.ingest.readers import read_split
-from src.matcher.candidates import FEATURES, candidate_pairs, exact_rules, prepare
 from src.common.stats import cp_upper
+from src.matcher.candidates import candidate_pairs, exact_rules
 from src.matcher.scorer import GRID, PairScorer, select_threshold
-from src.scorecard.labels import label_pairs
-from src.simulator.splits import SIM_ROOT
+from src.matcher.spec import DomainSpec, all_of
 
 MU = 0.05          # at or below this probability a pair is "not matched" (set for workload)
 
 
 class Stage:
-    """One split read, prepared, exact-matched and blocked."""
+    """One split read, prepared, exact-matched and blocked, for one domain."""
 
-    def __init__(self, split: str):
-        ours, theirs, self.ingest_report = read_split(SIM_ROOT / split)
-        self.o, self.t = prepare(ours, theirs)
-        self.exact = exact_rules(self.o, self.t)
+    def __init__(self, spec: DomainSpec, ours: pd.DataFrame, theirs: pd.DataFrame, ingest_report: list[dict],
+                 prepare=None):
+        self.spec, self.ingest_report = spec, ingest_report
+        self.o, self.t = prepare(ours, theirs) if prepare else (ours.copy(), theirs.copy())
+        self.exact = exact_rules(self.o, self.t, spec)
         lo = self.o[~self.o["record_id"].isin(self.exact["ours_id"])]
         lt = self.t[~self.t["record_id"].isin(self.exact["theirs_id"])]
-        self.cand = candidate_pairs(lo, lt)
-        self.unresolved = set(lt.loc[lt["isin"] == "", "record_id"])
+        self.cand = candidate_pairs(lo, lt, spec)
+        empty = pd.Series(False, index=lt.index)
+        for f in spec.unresolved_if_empty:
+            empty |= lt[f] == ""
+        self.unresolved = set(lt.loc[empty, "record_id"])
         self.ours_ids, self.theirs_ids = self.o["record_id"], self.t["record_id"]
-        self.broker_of = dict(zip(self.t["record_id"], self.t["broker_code"]))
+        self.segment_of = dict(zip(self.t["record_id"], self.t[spec.segment_field]))
 
 
-_STAGES: dict[str, Stage] = {}
-
-
-def get_stage(split: str) -> Stage:
-    """Stages are read-only after construction, so one per split is reused across fits."""
-    if split not in _STAGES:
-        _STAGES[split] = Stage(split)
-    return _STAGES[split]
+def get_stage(split: str, domain) -> Stage:
+    """Stages are read-only after construction; the domain adapter keeps one per split."""
+    return domain.stage(split)
 
 
 def _status(stage: Stage, matches: pd.DataFrame, unsure_t: set, unsure_o: set) -> pd.DataFrame:
@@ -69,12 +67,11 @@ def _status(stage: Stage, matches: pd.DataFrame, unsure_t: set, unsure_o: set) -
 
 
 def decide_rules(stage: Stage, tolerant: bool) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Baselines. Exact rules only, or exact rules plus classic tolerance rules."""
+    """Baselines. Exact rules only, or exact rules plus the domain's classic tolerance rules."""
     matches = stage.exact
     c = stage.cand
     if tolerant:
-        ok = c[(c["qty_rel"] == 0) & (c["px_rel"] <= 0.005) & (c["td_diff"] == 0)
-               & (c["acct_equal"] == 1)]
+        ok = c[all_of(c, stage.spec.tolerance_rule)]
         ok = ok[(ok["theirs_id"].map(ok["theirs_id"].value_counts()) == 1)
                 & (ok["ours_id"].map(ok["ours_id"].value_counts()) == 1)]
         matches = pd.concat([matches, pd.DataFrame({"ours_id": ok["ours_id"], "theirs_id": ok["theirs_id"],
@@ -88,11 +85,12 @@ def decide_rules(stage: Stage, tolerant: bool) -> tuple[pd.DataFrame, pd.DataFra
 def decide_model(stage: Stage, p: np.ndarray, lam: float | None, blocked_brokers: set = frozenset(),
                  greedy: bool = False, stage_name: str = "model") -> tuple[pd.DataFrame, pd.DataFrame]:
     """Three answers from calibrated probabilities p (one per candidate pair)."""
-    c = stage.cand[["ours_id", "theirs_id", "broker_code"]].assign(p=p)
+    seg = stage.spec.segment_field
+    c = stage.cand[["ours_id", "theirs_id", seg]].assign(p=p)
     if lam is None:
         hi = c.iloc[0:0]
     else:
-        hi = c[(c["p"] >= lam) & ~c["broker_code"].isin(blocked_brokers)]
+        hi = c[(c["p"] >= lam) & ~c[seg].isin(blocked_brokers)]
     if greedy:   # the usual practice: best partner wins, one-to-one, no doubt allowed
         hi = hi.sort_values("p", ascending=False)
         used_o, used_t, keep = set(), set(), []
@@ -166,10 +164,12 @@ THRESHOLD_METHODS = {"bonferroni": select_threshold_on_matches, "fixed_sequence"
 
 
 class Matcher:
-    def __init__(self, alphas=(0.01, 0.005, 0.001), delta: float = 0.05, features: list[str] = FEATURES,
+    def __init__(self, domain, alphas=(0.01, 0.005, 0.001), delta: float = 0.05, features: list[str] | None = None,
                  grid: np.ndarray = GRID, threshold_method: str = "bonferroni"):
+        self.domain, self.spec = domain, domain.spec
         self.alphas, self.delta = alphas, delta
-        self.features, self.grid, self.threshold_method = list(features), grid, threshold_method
+        self.features = list(features) if features is not None else self.spec.feature_names
+        self.grid, self.threshold_method = grid, threshold_method
         self.scorers: dict[str, PairScorer] = {}
         self.thresholds: dict[tuple[str, float], float | None] = {}
         self.threshold_tables: dict[tuple[str, float], pd.DataFrame] = {}
@@ -178,13 +178,14 @@ class Matcher:
         self.fit_report: dict = {}
 
     def fit(self) -> "Matcher":
-        tr = get_stage("train")
-        y = label_pairs(tr.cand, "train", purpose="train")
-        self.seen_brokers = set(tr.t["broker_code"])
-        cf = get_stage("cal_fit")
-        y_cf = label_pairs(cf.cand, "cal_fit", purpose="train")
-        cs = get_stage("cal_select")
-        y_cs = label_pairs(cs.cand, "cal_select", purpose="train").to_numpy()
+        d, seg = self.domain, self.spec.segment_field
+        tr = d.stage("train")
+        y = d.label_pairs(tr.cand, "train", purpose="train")
+        self.seen_segments = set(tr.t[seg])
+        cf = d.stage("cal_fit")
+        y_cf = d.label_pairs(cf.cand, "cal_fit", purpose="train")
+        cs = d.stage("cal_select")
+        y_cs = d.label_pairs(cs.cand, "cal_select", purpose="train").to_numpy()
         for kind in ("logreg", "lgbm"):
             s = PairScorer(kind).fit(tr.cand[self.features], y).calibrate(cf.cand[self.features], y_cf)
             self.scorers[kind] = s
@@ -196,12 +197,14 @@ class Matcher:
                 lam_p, table_p = select_threshold(p_cs, y_cs, a, self.delta)
                 self.thresholds_pair[(kind, a)] = lam_p
                 self.threshold_tables_pair[(kind, a)] = table_p
+        label = self.spec.segment_label
         self.fit_report = {
             "train_pairs": int(len(tr.cand)), "train_positive_pairs": int(y.sum()),
             "train_exact_matches": int(len(tr.exact)),
             "cal_fit_pairs": int(len(cf.cand)), "cal_select_pairs": int(len(cs.cand)),
             "cal_select_positive_pairs": int(y_cs.sum()),
-            "seen_brokers": sorted(self.seen_brokers),
+            # a domain whose hold-outs are secret reports only how many senders training saw
+            f"seen_{label}": sorted(self.seen_segments) if self.spec.report_segments else len(self.seen_segments),
             "thresholds": {f"{k}@{a}": v for (k, a), v in self.thresholds.items()},
             "thresholds_pair_level": {f"{k}@{a}": v for (k, a), v in self.thresholds_pair.items()},
         }
@@ -210,8 +213,9 @@ class Matcher:
         return self
 
     def predict(self, split: str, alpha: float = 0.001) -> dict:
-        st = get_stage(split)
-        held = set(st.t["broker_code"]) - self.seen_brokers
+        st = self.domain.stage(split)
+        held = set(st.t[self.spec.segment_field]) - self.seen_segments
+        label = self.spec.segment_label
         p = {k: s.proba(st.cand[self.features]) for k, s in self.scorers.items()}
         out = {
             "Exact rules only": decide_rules(st, tolerant=False),
@@ -222,7 +226,7 @@ class Matcher:
                 decide_model(st, p["lgbm"], 0.5, set(), greedy=True, stage_name="lgbm 0.5"),
             "Exact + LightGBM, stated limit":
                 decide_model(st, p["lgbm"], self.thresholds[("lgbm", alpha)], held, stage_name="lgbm"),
-            "Exact + LightGBM, stated limit, held-out brokers not routed":
+            f"Exact + LightGBM, stated limit, held-out {label} not routed":
                 decide_model(st, p["lgbm"], self.thresholds[("lgbm", alpha)], set(), stage_name="lgbm"),
             "Exact + LightGBM, limit certified on all pairs (first version)":
                 decide_model(st, p["lgbm"], self.thresholds_pair[("lgbm", alpha)], held, stage_name="lgbm"),
@@ -230,4 +234,4 @@ class Matcher:
         for a in self.alphas:
             out[f"LightGBM limit alpha={a}"] = decide_model(st, p["lgbm"], self.thresholds[("lgbm", a)],
                                                             held, stage_name="lgbm")
-        return {"methods": out, "stage": st, "p": p, "held_out_brokers": sorted(held)}
+        return {"methods": out, "stage": st, "p": p, "held_out": sorted(held)}

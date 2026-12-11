@@ -1,5 +1,11 @@
 # Matcher: brief for Atharva (owner from M2)
 
+> **11 Dec 2026, engine and adapter split (capstone milestone 2, on `yash/m2-engine`).** This folder is now
+> one engine for every back office. Trade field names moved to `config/domains/trades.yaml` and
+> `src/domains/trades.py`; the payout domain is `config/domains/payouts.yaml` and `src/domains/payouts.py`.
+> Call `Matcher(TRADES)` instead of `Matcher()`. The trade numbers in `results/` are unchanged (see
+> DECISIONS.md). Please review: you own this folder.
+
 The code in this folder is a **v0 drafted with Claude Code** so the interim report could show
 real numbers on 8 December. You own it from now on: review it, change anything, and say so in
 the final report.
