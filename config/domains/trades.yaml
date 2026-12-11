@@ -68,3 +68,18 @@ triage:
   twins:                             # identical records on one side (a duplicate's tell)
     fields: [broker_code, isin, side, quantity, trade_date]
     rounded: [[price, 4]]
+
+# Investigation (M4): what the stub Investigator and the Verifier know about this domain. The first check
+# that holds names the break; a record with no partner is a Duplicate if it has a twin, else Missing.
+investigation:
+  break_types: [Price, Quantity, Fee, Date, Account, Missing, Duplicate]
+  checks:
+    - {when: [[px_rel_unit, ">", 0.0005]], break_type: Price, field: price}
+    - {when: [[qty_rel, ">", 0]], break_type: Quantity, field: quantity}
+    - {when: [[td_diff, ">", 0]], break_type: Date, field: trade_date}
+    - {when: [[sd_diff, ">", 0]], break_type: Date, field: settle_date}
+    - {when: [[acct_equal, "==", 0]], break_type: Account, field: account}
+    - {when: [[comm_rel, ">", 0.01]], break_type: Fee, field: commission}
+  money_field: gross_amount           # money at risk: |ours - theirs| for a pair, the record's own amount alone
+  reference_field: client_ref
+  counterparty: broker

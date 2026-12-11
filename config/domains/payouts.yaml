@@ -77,3 +77,16 @@ many_to_one:
   one_date: booking_date
   many_date: payout_date
   tolerance: 0.005
+
+investigation:
+  break_types: [Amount, FxRate, Missing, Duplicate, Late, Beneficiary, BatchTotal]
+  checks:
+    - {when: [[rate_rel, ">", 0.001]], break_type: FxRate, field: fx_rate}
+    - {when: [[pay_rel, ">", 0.001]], break_type: Amount, field: payout_amount}
+    - {when: [[fee_missing, "==", 0], [fee_rel, ">", 1.0e-6]], break_type: Amount, field: partner_fee}
+    - {when: [[late_days, ">", 0]], break_type: Late, field: payout_date}
+    - {when: [[name_equal, "==", 0]], break_type: Beneficiary, field: beneficiary_name}
+    - {when: [[acct_equal, "==", 0]], break_type: Beneficiary, field: beneficiary_account}
+  money_field: payout_amount
+  reference_field: our_ref
+  counterparty: partner

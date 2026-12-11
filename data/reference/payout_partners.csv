@@ -1,0 +1,5 @@
+partner_id,name,corridor,payout_ccy,agreed_spread_bps,rate_decimals,sla_business_days,fee,fee_above_band,fee_band_aed,fee_taken_at_settlement,settlement_account
+P1,Banyan Grove Payouts (SIM) Pvt Ltd,AED-INR,INR,25,4,1,40.00,60.00,5000.00,false,SIMIINBBXXX/004512000187
+P2,Saltcliff Remit Network (SIM) Ltd,AED-PKR,PKR,30,4,1,150.00,250.00,5000.00,false,SIMKPKKAXXX/0012004512000187
+P3,Pandan Bay Padala (SIM) Inc,AED-PHP,PHP,25,2,0,25.00,40.00,5000.00,true,SIMHPHMMXXX/004512000188
+P4,Papyrus Lane Transfers (SIM) SAE,AED-EGP,EGP,40,6,2,20.00,35.00,5000.00,false,SIMEEGCXXXX/1004512000189

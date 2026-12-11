@@ -87,6 +87,22 @@ class ManyToOne(M):
     tolerance: float = 0.0       # in major units
 
 
+class Check(M):
+    when: list[tuple[str, str, float]]
+    break_type: str
+    field: str
+
+
+class Investigation(M):
+    """What the agents (M4) know about a domain: its break types, which differing field points to which
+    break, where the money at risk is, and what the other side is called."""
+    break_types: list[str]
+    checks: list[Check]
+    money_field: str
+    reference_field: str
+    counterparty: str
+
+
 class DomainSpec(M):
     name: str
     segment_field: str
@@ -99,6 +115,7 @@ class DomainSpec(M):
     tolerance_rule: list[tuple[str, str, float]]
     triage: TriageSpec
     many_to_one: Optional[ManyToOne] = None
+    investigation: Optional[Investigation] = None
 
     @property
     def feature_names(self) -> list[str]:
