@@ -36,6 +36,7 @@ ROLE_TOOLS = {
     "verifier": READ,
     "drafter": ["get_case", "get_record", "compare_fields", "calculator"] + DRAFT,
     "orchestrator": ACT,
+    "person": DRAFT,                     # a person editing a draft makes a new draft (and a new SHA-256)
 }
 
 

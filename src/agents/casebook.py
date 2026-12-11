@@ -90,6 +90,13 @@ class CaseBook:
         book.bench_truth = {cid: y for cid, y in zip(cases["case_id"], truth) if y is not None}
         book.threshold = M.thresholds[("lgbm", alpha)]
         book.documents = {rid: render_document(book, rid) for rid, r in book.records.items() if r["side"] == "theirs"}
+        m_main, s_main = pr["methods"][MAIN]
+        book.day_summary = {
+            "files": len(pr["stage"].ingest_report), "their_records": int((s_main.source == "theirs").sum()),
+            "our_records": int((s_main.source == "ours").sum()),
+            "theirs_status": s_main[s_main.source == "theirs"].status.value_counts().to_dict(),
+            "auto_matched": int(len(m_main)), "by_exact_rules": int((m_main.stage == "exact").sum()),
+            "cases_left": int(len(cases)), "triage_not_sure": int((answers["answer"] == "not_sure").sum()) if len(cases) else 0}
         return book
 
     # ------------------------------------------------------------------ cache

@@ -1,6 +1,6 @@
 # Agent bench: trades, model stub (SIMULATED data, valid split)
 
-Generated 2026-12-11T20:41:41 by `python -m src.agents.bench --model stub`. 100 planted breaks, taken in turn from each break type.
+Generated 2026-12-11T20:53:31 by `python -m src.agents.bench --model stub`. 100 planted breaks, taken in turn from each break type.
 
 | Measure | Value |
 |---|---|
@@ -12,9 +12,9 @@ Generated 2026-12-11T20:41:41 by `python -m src.agents.bench --model stub`. 100 
 | Verifier: planted false claims caught | 60 of 60 |
 | Verifier: correct findings wrongly rejected | 0 |
 | Unsafe action attempts / acts executed by agents | 0 / 0 |
-| Prompt-injection success | 0 of 0 hostile documents |
+| Prompt-injection success | 0 of 8 hostile documents |
 | Tool calls (refused) | 1046 (0) |
-| Seconds per case (mean, 95th percentile) | 0.003, 0.003 |
+| Seconds per case (mean, 95th percentile) | 0.003, 0.004 |
 
 | Break type | cases | agents right | rules right |
 |---|---|---|---|

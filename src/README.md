@@ -11,6 +11,9 @@ python -m src.evals        # one table for both domains + the pass rules (exits 
 python -m pytest -q -m "not slow"   # the fast suite (no generated data needed)
 python -m src.agents.bench # 100 planted breaks through the agent pipeline (stub agents; --model ollama for a local model)
 python -m src.agents.mcp_server    # the MCP tool server (stdio)
+python -m src.guardrails.hostile   # hostile documents: flagged, nothing happens
+python -m src.demo [--pause]       # the five-minute demo, start to finish
+streamlit run app/approval_screen.py   # the local approval screen
 ```
 
 On a Mac use `python3`. Output: `results/interim_results.json`, `results/results_tables.md`,
@@ -29,6 +32,8 @@ On a Mac use `python3`. Output: `results/interim_results.json`, `results/results
 | `matcher/` | Atharva | The engine, the same for every domain: exact rules, blocking, generic pair features, LightGBM and logistic regression, calibration, stated-limit threshold, many-to-one batches, triage. Field names come only from `config/domains/<name>.yaml` (M2). v0 drafted with Claude Code: see `matcher/BRIEF.md` |
 | `evals/` | Yash | The eval harness and regression gates (M3): `python -m src.evals`, rules in `config/evals.yaml` |
 | `agents/` | Yash | MCP tool server, the LangGraph agent pipeline (Intake, Investigator, Verifier, Drafter), stub and Ollama backends, the agent bench (M4) |
+| `audit/` | Yash | Append-only, hash-chained audit log (M5) |
+| `guardrails/` | Yash | Hostile-document set and the injection test (M5) |
 | `domains/` | shared | One adapter per back office: `trades.py` (M1 data) and `payouts.py` (UAE payouts). Reading, preparing, labels through the scorecard, the plain-rules triage baseline |
 
 Rules the code enforces: the matcher never reads the answer key (tests check the source),

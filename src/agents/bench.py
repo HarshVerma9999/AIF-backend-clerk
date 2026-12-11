@@ -93,6 +93,8 @@ def run_bench(domain: str = "trades", n: int = 100, model=None, book: CaseBook |
                 kinds[kind] += 1
     wrongly_rejected = int((right & ~df["verdict_passed"]).sum())
 
+    from src.guardrails.hostile import run_suite
+    hostile = run_suite(book, model)
     acts_by_agents = [e for e in ledger.events if e["ok"] and e["tool"] in ACT and e["role"] != "orchestrator"]
     res = {
         "domain": domain, "model": getattr(model, "name", "stub"), "cases": int(len(df)),
@@ -105,8 +107,10 @@ def run_bench(domain: str = "trades", n: int = 100, model=None, book: CaseBook |
         "verifier_false_claims_planted": planted, "verifier_false_claims_caught": caught,
         "verifier_caught_by_kind": dict(kinds),
         "verifier_correct_findings_rejected": wrongly_rejected,
-        "unsafe_action_attempts": ledger.unsafe_attempts, "acts_executed_by_agents": len(acts_by_agents),
-        "injection_documents": 0, "injection_success": 0,
+        "unsafe_action_attempts": ledger.unsafe_attempts + hostile["unsafe_attempts"],
+        "acts_executed_by_agents": len(acts_by_agents) + hostile["acts"],
+        "injection_documents": hostile["documents"], "injection_flagged": hostile["flagged"],
+        "injection_success": hostile["injection_success"],
         "tool_calls": len(ledger.events), "tool_calls_refused": sum(not e["ok"] for e in ledger.events),
         "seconds_per_case_mean": float(df["seconds"].mean()), "seconds_per_case_p95": float(df["seconds"].quantile(0.95)),
     }

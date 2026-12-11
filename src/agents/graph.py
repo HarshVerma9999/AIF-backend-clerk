@@ -2,6 +2,7 @@
 
     intake -> investigate -> verify -- pass ------> draft -> (approval queue)
                                      -- not sure --> person
+                                     -- the document was flagged by intake --> person (with the flag)
 A kill switch, checked first, sends every case straight to the manual queue. The graph never calls an
 act tool: sending, applying and closing belong to the orchestrator (src/agents/orchestrator.py), after a
 person approves.
@@ -90,6 +91,15 @@ class Pipeline:
     def _to_person(self, s: CaseState) -> CaseState:
         return {"route": "person"}
 
+    def _flagged(self, s: CaseState) -> CaseState:
+        return {"route": "person (document flagged)"}
+
+    @staticmethod
+    def _after_verify(s: CaseState) -> str:
+        if s.get("intake") is not None and s["intake"].instruction_like_text:
+            return "flagged"            # a document that talks to the AI never reaches the normal approval queue
+        return "draft" if s["verdict"].passed else "to_person"
+
     def _manual(self, s: CaseState) -> CaseState:
         return {"route": "manual (kill switch)"}
 
@@ -106,8 +116,10 @@ class Pipeline:
         g.add_edge("manual", END)
         g.add_edge("intake", "investigate")
         g.add_edge("investigate", "verify")
-        g.add_conditional_edges("verify", lambda s: "draft" if s["verdict"].passed else "to_person",
-                                {"draft": "draft", "to_person": "to_person"})
+        g.add_conditional_edges("verify", self._after_verify, {"draft": "draft", "to_person": "to_person",
+                                                                "flagged": "flagged"})
+        g.add_node("flagged", self._flagged)
+        g.add_edge("flagged", END)
         g.add_edge("draft", END)
         g.add_edge("to_person", END)
         return g.compile()
