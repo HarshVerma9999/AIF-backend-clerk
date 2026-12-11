@@ -20,6 +20,7 @@ On a Mac use `python3`. Output: `results/interim_results.json`, `results/results
 | `simulator/` | Yash | Trade World Simulator, break planter, file writers, splits, locked test set |
 | `ingest/` | Yash | Readers for FIX 4.4 (checksummed), CSV_A, CSV_B and our blotter |
 | `scorecard/` | Yash | The only door to the answer key; metrics; charts |
+| `payoutsim/` | Yash | Second domain (UAE exchange-house payouts): our transfer ledger, four partner report layouts, MT940 settlement statements, break planter, checks. `python -m src.payoutsim --run trial`; readers in `ingest/payouts.py` |
 | `matcher/` | Atharva | Exact rules, blocking, LightGBM and logistic regression, calibration, stated-limit threshold. v0 drafted with Claude Code: see `matcher/BRIEF.md` |
 
 Rules the code enforces: the matcher never reads the answer key (tests check the source),
