@@ -59,7 +59,9 @@ def test_matcher_code_never_touches_the_answer_key_or_simulator():
 
 
 def test_locked_test_set_unchanged():
-    from src.simulator.splits import LOCK_FILE, check_lock
-    if not LOCK_FILE.exists():
+    from src.simulator.splits import LOCK_FILE, SIM_ROOT, check_lock
+    # The lock file is committed but data/sim is git-ignored, so a fresh clone
+    # (and the GitHub test run) has the lock without the files it locks.
+    if not LOCK_FILE.exists() or not (SIM_ROOT / "test" / "manifest.json").exists():
         pytest.skip("data not generated yet: run python run_all.py")
     assert check_lock()
