@@ -20,6 +20,7 @@ from src.matcher.pipeline import Stage
 from src.matcher.spec import load_spec
 from src.matcher.triage import FALSE_ALARM, KIND
 from src.scorecard import labels
+from src.scorecard.payouts import score_batches, score_payouts
 
 SPEC = load_spec("payouts")
 FEATURES = SPEC.feature_names
@@ -43,6 +44,7 @@ def prepare(ours: pd.DataFrame, theirs: pd.DataFrame) -> tuple[pd.DataFrame, pd.
 class PayoutDomain:
     name = "payouts"
     spec = SPEC
+    seen_group = "seen_partners"
 
     def __init__(self, run: str = "eval", root=None):
         self.run = run
@@ -83,6 +85,13 @@ class PayoutDomain:
 
     def label_records(self, record_ids: pd.Series, split: str, purpose: str = "train") -> pd.DataFrame:
         return labels.label_records_payout(record_ids, self.run, split, purpose)
+
+    def score(self, matches: pd.DataFrame, status: pd.DataFrame, split: str, alpha: float = 0.001) -> dict:
+        return score_payouts(matches, status, self.run, split, alpha=alpha)
+
+    def score_batches(self, split: str, alpha: float = 0.001) -> dict:
+        decisions, orphans = self.settle(split)
+        return dict(score_batches(decisions, self.run, split, alpha=alpha), partner_lines_with_no_batch=int(len(orphans)))
 
     def rules_baseline(self, cases: pd.DataFrame) -> np.ndarray:
         """A clerk's spreadsheet rules: the first field that differs names the break."""

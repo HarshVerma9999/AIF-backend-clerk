@@ -60,6 +60,8 @@ triage:
     d_name: [[name_equal, "==", 0]]
     d_acct: [[acct_equal, "==", 0]]
     d_ref: [[ref_both, "==", 1], [ref_equal, "==", 0]]
+  # Guardrail (capstone plan): changed beneficiary details always go to a person, never auto-dismissed.
+  always_to_person: [d_name, d_acct]
   twins:                             # a second payment of the same transfer looks the same except its own reference
     fields: [partner_id, ref_n, acct_n]
     rounded: [[payout_amount, 2]]

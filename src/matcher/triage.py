@@ -108,8 +108,12 @@ def rules_baseline(cases: pd.DataFrame, domain) -> np.ndarray:
 
 
 class Triage:
-    def __init__(self, features: list[str], error_target: float = 0.05, delta: float = 0.05, seed: int = 7):
+    def __init__(self, features: list[str], error_target: float = 0.05, delta: float = 0.05, seed: int = 7,
+                 always_to_person: list[str] = ()):
+        """always_to_person: flags (e.g. a changed beneficiary name or account) whose cases go to a person
+        whatever the model says, as a guardrail in plain code."""
         self.features = list(features)
+        self.always_to_person = list(always_to_person)
         self.error_target, self.delta = error_target, delta
         self.model = lgb.LGBMClassifier(n_estimators=300, learning_rate=0.05, num_leaves=31, min_child_samples=20,
                                         random_state=seed, verbose=-1)
@@ -129,7 +133,7 @@ class Triage:
         proba = self.model.predict_proba(cases.loc[keep, self.features])
         pred = np.array(self.classes_, dtype=object)[proba.argmax(1)]
         conf = proba.max(1)
-        known = cases.loc[keep, "signature"].isin(self.seen_signatures).values
+        known = cases.loc[keep, "signature"].isin(self.seen_signatures).values & ~self._forced(cases.loc[keep])
         truth = y[keep].values
         rows, chosen = [], None
         for tau in sorted(grid, reverse=True):
@@ -153,9 +157,15 @@ class Triage:
         pred = np.array(self.classes_, dtype=object)[proba.argmax(1)]
         conf = proba.max(1)
         known = cases["signature"].isin(self.seen_signatures).values
-        answer = np.where((conf >= self.tau) & known, pred, NOT_SURE)
+        forced = self._forced(cases)
+        answer = np.where((conf >= self.tau) & known & ~forced, pred, NOT_SURE)
         return pd.DataFrame({"case_id": cases.case_id.values, "predicted": pred, "confidence": conf,
-                             "unseen_pattern": ~known, "answer": answer})
+                             "unseen_pattern": ~known, "guardrail": forced, "answer": answer})
+
+    def _forced(self, cases: pd.DataFrame) -> np.ndarray:
+        if not self.always_to_person:
+            return np.zeros(len(cases), dtype=bool)
+        return cases[self.always_to_person].fillna(False).astype(bool).any(axis=1).values
 
     def shap_values(self, cases: pd.DataFrame) -> np.ndarray:
         """SHAP values for each case's predicted class: shape (cases, features)."""

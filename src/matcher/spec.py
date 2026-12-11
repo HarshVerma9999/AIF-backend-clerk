@@ -71,6 +71,7 @@ class TriageSpec(M):
     features: list[str]
     flags: dict[str, list[tuple[str, str, float]]]
     twins: KeySpec
+    always_to_person: list[str] = []     # flags whose cases are never answered by the model (a guardrail)
 
 
 class ManyToOne(M):
@@ -134,6 +135,8 @@ class DomainSpec(M):
         problems += [f"unknown feature {u}" for u in used if u not in names]
         problems += [f"triage feature {u} unknown" for u in self.triage.features
                      if u not in names and u not in {"kind", "same_side_twins", "n_cand"}]
+        problems += [f"always_to_person flag {f} unknown" for f in self.triage.always_to_person
+                     if f not in self.triage.flags]
         problems += [f"unknown operator {c[1]}" for c in self.tolerance_rule if c[1] not in OPS]
         problems += [f"unknown operator {c[1]}" for cs in self.triage.flags.values() for c in cs if c[1] not in OPS]
         if self.blocking.window.feature and self.feature(self.blocking.window.feature).kind not in PAIR_KINDS:

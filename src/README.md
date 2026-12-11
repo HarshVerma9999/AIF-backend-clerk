@@ -7,6 +7,8 @@ pip install pandas numpy scipy scikit-learn lightgbm rapidfuzz pydantic matplotl
 python run_all.py          # about 2 minutes on a laptop
 python -m pytest -q        # all checks
 python run_payouts.py      # payout domain on the same engine (after python -m src.payoutsim --run eval)
+python -m src.evals        # one table for both domains + the pass rules (exits 1 if a rule fails)
+python -m pytest -q -m "not slow"   # the fast suite (no generated data needed)
 ```
 
 On a Mac use `python3`. Output: `results/interim_results.json`, `results/results_tables.md`,
@@ -23,6 +25,7 @@ On a Mac use `python3`. Output: `results/interim_results.json`, `results/results
 | `scorecard/` | Yash | The only door to the answer key; metrics; charts |
 | `payoutsim/` | Yash | Second domain (UAE exchange-house payouts): our transfer ledger, four partner report layouts, MT940 settlement statements, break planter, checks. `python -m src.payoutsim --run trial`; readers in `ingest/payouts.py` |
 | `matcher/` | Atharva | The engine, the same for every domain: exact rules, blocking, generic pair features, LightGBM and logistic regression, calibration, stated-limit threshold, many-to-one batches, triage. Field names come only from `config/domains/<name>.yaml` (M2). v0 drafted with Claude Code: see `matcher/BRIEF.md` |
+| `evals/` | Yash | The eval harness and regression gates (M3): `python -m src.evals`, rules in `config/evals.yaml` |
 | `domains/` | shared | One adapter per back office: `trades.py` (M1 data) and `payouts.py` (UAE payouts). Reading, preparing, labels through the scorecard, the plain-rules triage baseline |
 
 Rules the code enforces: the matcher never reads the answer key (tests check the source),

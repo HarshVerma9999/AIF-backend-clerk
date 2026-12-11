@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T20:16:15",
+  "generated_at": "2026-12-11T20:28:39",
   "domain": "payouts",
   "run": "eval",
   "alpha": 0.001,
@@ -629,8 +629,6 @@
     "wrong_auto_matches": 0,
     "wrong_share_upper95": 0.1707497229824809,
     "within_limit": false,
-    "planted_batch_breaks": 0,
-    "planted_breaks_caught": 0,
     "flagged_without_planted_break": 0,
     "unpaired": 0,
     "partner_lines_with_no_batch": 0
@@ -652,5 +650,5 @@
       "real_break_called_false_alarm": 14
     }
   },
-  "runtime_seconds": 25.4
+  "runtime_seconds": 25.8
 }

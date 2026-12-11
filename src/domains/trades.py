@@ -19,6 +19,7 @@ from src.matcher.pipeline import Stage
 from src.matcher.spec import load_spec
 from src.matcher.triage import FALSE_ALARM, KIND
 from src.scorecard import labels
+from src.scorecard.metrics import score as score_trades
 from src.simulator.splits import SIM_ROOT
 
 SPEC = load_spec("trades")
@@ -79,6 +80,7 @@ def prepare(ours: pd.DataFrame, theirs: pd.DataFrame) -> tuple[pd.DataFrame, pd.
 class TradeDomain:
     name = "trades"
     spec = SPEC
+    seen_group = "seen_brokers"           # the scorecard's block for senders seen in training
 
     def __init__(self):
         self._stages: dict[str, Stage] = {}
@@ -94,6 +96,9 @@ class TradeDomain:
 
     def label_records(self, record_ids: pd.Series, split: str, purpose: str = "train") -> pd.DataFrame:
         return labels.label_records(record_ids, split, purpose)
+
+    def score(self, matches: pd.DataFrame, status: pd.DataFrame, split: str, alpha: float = 0.001) -> dict:
+        return score_trades(matches, status, split, alpha=alpha)
 
     def rules_baseline(self, cases: pd.DataFrame) -> np.ndarray:
         """The plain-rules triage a clerk's spreadsheet would do: first differing field wins."""

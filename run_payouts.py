@@ -95,8 +95,7 @@ def write_md(r: dict) -> str:
     L += ["", f"Threshold chosen on cal_select: {r['fit']['thresholds']}.", "",
           "## Settlement batches (many-to-one)", "",
           f"{b['batches']} bank batch debits; {b['auto_matched']} matched automatically ({pct(b['share_auto_matched'])}); "
-          f"{b['wrong_auto_matches']} planted batch-total breaks passed as matched (upper 95% {pct(b['wrong_share_upper95'], 3)}); "
-          f"{b['planted_breaks_caught']} of {b['planted_batch_breaks']} planted batch-total breaks caught; "
+          f"{b['wrong_auto_matches']} planted batch breaks passed as matched (upper 95% {pct(b['wrong_share_upper95'], 3)}); "
           f"{b['flagged_without_planted_break']} flagged with no planted break; {b['partner_lines_with_no_batch']} "
           "valid payout lines on no bank batch. One batch per partner per day is too few to certify a 1-in-1,000 "
           "limit on batches alone: the upper bound is shown, not claimed.", "",
@@ -125,6 +124,8 @@ def main() -> None:
     decisions, orphans = D.settle("valid")
     batches = score_batches(decisions, RUN, "valid", alpha=ALPHA)
     batches["partner_lines_with_no_batch"] = int(len(orphans))
+    for k in ("planted_batch_breaks", "planted_breaks_caught"):    # per break type: one type is held out
+        batches.pop(k)
     print("4/4  triage ...")
     triage = triage_report(D, M)
     manifest = json.loads((PAYOUT_ROOT / RUN / "manifest.json").read_text(encoding="utf-8"))
