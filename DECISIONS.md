@@ -1,6 +1,6 @@
 # Decisions
 
-Last updated: 8 December 2026.
+Last updated: 11 December 2026.
 
 ## Decided
 
@@ -9,6 +9,7 @@ Last updated: 8 December 2026.
 | Topic | "Back-office e-clerk in trading" is the officially assigned topic | 23 Nov |
 | Asset classes | Cash equities in full, FX lighter. CFD brokers are a later market | 23 Nov |
 | Rules and market | EU and UK | 23 Nov |
+| Second domain | Add a UAE exchange house's outward remittance payouts (AED to INR, PKR, PHP and EGP) alongside EU and UK, as an invented simulator in `src/payoutsim/`. Agreed by the team | 11 Dec |
 | Cost | No paid API for the prototype. Free and local tools only | 23 Nov |
 | First platform | MetaTrader 5. Its history report is the first platform format the system reads | 24 Nov |
 | Order of work | Shares stay the main story. MT5 demo files are the first real test | 24 Nov |
