@@ -4,6 +4,12 @@ Breaks are planted per parent trade. Price, Quantity and Fee change one fill; Da
 every fill of the trade; Missing drops one side; Duplicate adds a second copy of one side.
 Harmless differences: pence rendering, price rounding to the counterparty's decimals, omitted optional
 Art 59 items, and a 1-minor-unit gap on the note total.
+
+The difficulty switches (config: `difficulty`, chosen with --profile) add more harmless differences to
+what the counterparty sends: blank venue trade ids, missing or mistyped order references, blank fill
+numbers, the counterparty's own settlement reference, and times that are moved, local or cut to the
+minute. They also shuffle the record ids and make some Price and Quantity breaks very small. Each
+change is named in the key. On the easy profile none of this runs and no extra random number is drawn.
 """
 from __future__ import annotations
 
@@ -13,6 +19,7 @@ from decimal import ROUND_HALF_UP, Decimal
 import numpy as np
 import pandas as pd
 
+from . import difficulty as dz
 from .config import BREAK_TYPES, Config
 from .trades import _pick, consideration_minor
 from .world import Calendars, account_ref
@@ -36,7 +43,94 @@ def _prev_or_next_bday(cal: Calendars, d, cal_name: str, rng) -> object:
     return d
 
 
-def plant(cfg: Config, cal: Calendars, truth: pd.DataFrame, rng: np.random.Generator, prefix: str):
+def _visible(q: int, p: int, newp: int, shown=str) -> int:
+    """Widen a price break, by whole steps, until it can be seen: the price as the counterparty prints
+    it differs from the unbroken price printed the same way, and the gross consideration changes by at
+    least one minor unit. `shown` gives the printed price. Without this, a counterparty that prints two
+    decimals can swallow a small break (docs/stage3-data-report, section 4.2)."""
+    step = newp - p
+    while newp <= 0 or shown(newp) == shown(p) or consideration_minor(q, newp) == consideration_minor(q, p):
+        step = abs(step) if newp <= 0 else step
+        newp += step
+    return newp
+
+
+def _draw_noise(cfg: Config, truth: pd.DataFrame, cpty: pd.DataFrame, drng: np.random.Generator) -> None:
+    """Decide, per record or per parent trade, which harmless changes the counterparty's copy gets.
+    Drawn before duplicates are made, so a duplicate is an exact second copy of what was sent."""
+    d, n = cfg.diff, len(truth)
+    cpty["_vt_blank"] = drng.random(n) < d.venue_trade_id_blank_rate
+    mx = d.time_shift_max_seconds
+
+    def shifts(size):
+        s = drng.integers(1, mx + 1, size) * drng.choice([-1, 1], size) if mx else np.zeros(size, int)
+        return np.where(drng.random(size) < d.time_shift_rate, s, 0)
+
+    cpty["_shift"] = shifts(n)
+    cpty["_own_ref"] = drng.integers(10**9, 10**10, n)
+    trades = truth.drop_duplicates("trade_id")[["trade_id", "order_id"]]
+    m = len(trades)
+    u = drng.random(m)
+    per = pd.DataFrame(dict(
+        _ref_missing=u < d.order_ref_missing_rate,
+        _ref_typo=[dz.typo(o, drng) if d.order_ref_missing_rate <= x < d.order_ref_missing_rate + d.order_ref_typo_rate
+                   else "" for o, x in zip(trades.order_id, u)],
+        _seq_blank=drng.random(m) < d.fill_seq_blank_rate,
+        _own_sir=drng.random(m) < d.own_settlement_ref_rate,
+        _order_shift=shifts(m)), index=trades.trade_id.to_numpy())
+    for col in per.columns:
+        cpty[col] = per[col].reindex(truth.trade_id).to_numpy()
+
+
+def _as_sent(cfg: Config, cpty: pd.DataFrame, notes: pd.DataFrame, harmless: list[list[str]]) -> dict:
+    """What the counterparty sends once the switches are applied, and the names of the harmless
+    differences for the key. Returns the new column values; the caller writes them after the key
+    is built, because the key needs the true trade and fill numbers."""
+    d = cfg.diff
+    layout_of = dict(zip(notes.note_id, notes.layout_id))
+    country = {cp: c.participant_id[4:6] for cp, c in cfg.counterparties.items()}
+    order_id, fill_seq, vtid, sir, t_exec, t_order = [], [], [], [], [], []
+    rows = zip(cpty.order_id, cpty.fill_seq, cpty.venue_trade_id, cpty.settlement_instruction_ref,
+               cpty.execution_time_utc, cpty.order_time_utc, cpty.counterparty_id, cpty.note_id, cpty._vt_blank,
+               cpty._ref_missing, cpty._ref_typo, cpty._seq_blank, cpty._own_sir, cpty._own_ref, cpty._shift,
+               cpty._order_shift)
+    for i, (oid, seq, vt, ref, te, to, cp, note, vt_blank, ref_missing, ref_typo, seq_blank, own_sir, own_ref,
+            shift, order_shift) in enumerate(rows):
+        h = harmless[i]
+        if vt_blank:
+            vt = ""
+            h.append(dz.VENUE_ID_BLANK)
+        if ref_missing:
+            oid = ""
+            h.append(dz.ORDER_REF_MISSING)
+        elif ref_typo:
+            oid = ref_typo
+            h.append(dz.ORDER_REF_TYPO)
+        if seq_blank:
+            seq = ""
+            h.append(dz.FILL_SEQ_BLANK)
+        if own_sir:
+            ref = f"{cp}S{own_ref}"
+            h.append(dz.OWN_SETTLEMENT_REF)
+        local = country[cp] if cp in d.time_local_counterparties else None
+        minute = layout_of[note] in d.time_minute_layouts
+        te, to = te.to_pydatetime(), to.to_pydatetime()
+        tokens = dz.time_tokens(te, shift, local, minute, dz.TIME_SHIFT)
+        tokens += [x for x in dz.time_tokens(to, order_shift, local, minute, dz.ORDER_TIME_SHIFT) if x not in tokens]
+        h.extend(tokens)
+        order_id.append(oid)
+        fill_seq.append(seq)
+        vtid.append(vt)
+        sir.append(ref)
+        t_exec.append(dz.sent_time(te, shift, local, minute))
+        t_order.append(dz.sent_time(to, order_shift, local, minute))
+    return dict(order_id=order_id, fill_seq=fill_seq, venue_trade_id=vtid, settlement_instruction_ref=sir,
+                execution_time_utc=pd.to_datetime(t_exec), order_time_utc=pd.to_datetime(t_order))
+
+
+def plant(cfg: Config, cal: Calendars, truth: pd.DataFrame, rng: np.random.Generator, prefix: str,
+          drng: np.random.Generator | None = None):
+    diff = cfg.diff
     truth = truth.reset_index(drop=True).copy()
     truth["copy"] = 1
     truth["internal_record_id"] = [f"I{prefix}{i:08d}" for i in range(1, len(truth) + 1)]
@@ -44,6 +138,8 @@ def plant(cfg: Config, cal: Calendars, truth: pd.DataFrame, rng: np.random.Gener
     truth["break_field"] = ""
     internal = truth.copy()
     cpty = truth.copy()
+    if diff.on:
+        _draw_noise(cfg, truth, cpty, drng)
     held = cfg.held_out
     bw = cfg.breaks
     drop_cpty, drop_int, dup_cpty, dup_int = [], [], [], []
@@ -64,20 +160,34 @@ def plant(cfg: Config, cal: Calendars, truth: pd.DataFrame, rng: np.random.Gener
             p = int(cpty.at[r, "price_e4"])
             if quote_unit == "GBX" and rng.random() < bw.price_x100_share:
                 newp, field = p * 100, "price_x100"
+            elif diff.on and drng.random() < diff.price_tick_break_share:
+                # (g) one or two ticks away
+                step = dz.tick_e4(p, cpty.at[r, "price_currency"]) * int(drng.integers(1, 3))
+                newp, field = p + int(drng.choice([-1, 1])) * step, "price_tick"
             else:
                 tick = max(1, int(round(p * 0.001)))
                 newp, field = p + int(rng.choice([-1, 1])) * tick * int(rng.integers(1, 6)), "price"
                 newp = newp if newp > 0 else p + tick
+            if diff.on:
+                cpc = cfg.counterparties[cp]
+                newp = _visible(int(cpty.at[r, "quantity"]), p, newp,
+                                lambda x: display_price(x, quote_unit, cpc.price_unit, cpc.price_dp)[0])
             cpty.at[r, "price_e4"] = newp
             _recompute(cpty, r)
             affected, bfield = one, field
         elif bt == "Quantity":
             r = one[0]
             q = int(cpty.at[r, "quantity"])
-            delta = max(1, int(round(q * rng.uniform(0.01, 0.1))))
-            cpty.at[r, "quantity"] = q + delta if (q - delta <= 0 or rng.random() < 0.5) else q - delta
+            swapped = dz.swap_digits(q, drng) if diff.on and drng.random() < diff.quantity_digit_swap_share else None
+            if swapped is not None:
+                # (g) two neighbouring digits swapped
+                cpty.at[r, "quantity"], bfield = swapped, "quantity_digit_swap"
+            else:
+                delta = max(1, int(round(q * rng.uniform(0.01, 0.1))))
+                cpty.at[r, "quantity"] = q + delta if (q - delta <= 0 or rng.random() < 0.5) else q - delta
+                bfield = "quantity"
             _recompute(cpty, r)
-            affected, bfield = one, "quantity"
+            affected = one
         elif bt == "Fee":
             r = one[0]
             c = int(cpty.at[r, "commission_minor"])
@@ -129,6 +239,10 @@ def plant(cfg: Config, cal: Calendars, truth: pd.DataFrame, rng: np.random.Gener
     internal = dup(internal.drop(index=drop_int), dup_int, "internal_record_id")
     cpty = cpty.reset_index(drop=True)
     cpty["cpty_record_id"] = [f"C{prefix}{i:08d}" for i in range(1, len(cpty) + 1)]
+    if diff.random_record_ids:
+        # (a) shuffle the ids on each side on its own, and drop the "D" that marked our duplicate copies
+        cpty["cpty_record_id"] = [f"C{prefix}{i:08d}" for i in drng.permutation(len(cpty)) + 1]
+        internal["internal_record_id"] = [f"I{prefix}{i:08d}" for i in drng.permutation(len(internal)) + 1]
 
     # how the counterparty prints each record
     shown = [display_price(int(p), qu, cfg.counterparties[cp].price_unit, cfg.counterparties[cp].price_dp)
@@ -152,8 +266,15 @@ def plant(cfg: Config, cal: Calendars, truth: pd.DataFrame, rng: np.random.Gener
     for i, n in enumerate(note_of):
         if n in gap_notes:
             harmless[i].append("note_rounding")
+    sent = _as_sent(cfg, cpty, notes, harmless) if diff.on else {}
     cpty["harmless_diff_types"] = [";".join(h) for h in harmless]
     key = _key(cpty, internal)
+    if diff.on:
+        # PDFs list a note's lines in the order the counterparty would: by its own reference and time
+        order = cpty.assign(_t=sent["execution_time_utc"]).sort_values(["cpty_trade_ref", "_t", "cpty_record_id"]).index
+        cpty["print_order"] = pd.Series(range(len(cpty)), index=order)
+        for col, values in sent.items():
+            cpty[col] = values
     return internal, cpty, notes, key
 
 
@@ -215,8 +336,14 @@ def _key(cpty: pd.DataFrame, internal: pd.DataFrame) -> pd.DataFrame:
     i = internal.assign(source="internal", record_id=internal.internal_record_id, note_id="", harmless_diff_types="",
                         pair_record_id=[first_cp.get(t, "") for t in zip(internal.trade_id, internal.fill_seq)])
     cols = ["record_id", "source", "trade_id", "fill_seq", "copy", "pair_record_id", "note_id",
-            "break_type", "break_field", "harmless_diff_types", "split", "counterparty_id"]
+            "break_type", "break_field", "harmless_diff_types", "split", "counterparty_id",
+            "equal_fill_group", "repeat_group"]
     key = pd.concat([c[cols], i[cols]], ignore_index=True)
+    # how far each counterparty time was moved (difficulty switch d); blank on our side and on easy
+    blank = pd.Series("", index=i.index)
+    for name, col in (("time_shift_seconds", "_shift"), ("order_time_shift_seconds", "_order_shift")):
+        key[name] = pd.concat([c[col].astype(int).astype(str) if col in c else pd.Series("", index=c.index), blank],
+                              ignore_index=True)
     key["same_trade"] = key.pair_record_id != ""
     assert set(key.break_type) <= set(BREAK_TYPES) | {""}
     return key

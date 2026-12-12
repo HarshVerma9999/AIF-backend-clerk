@@ -1,5 +1,5 @@
 # Stage 3 confirmation-note generator. Every switch lives here.
-# Run:  python -m src.notegen --run trial
+# Run:  python -m src.notegen --run trial                   (add --profile medium or --profile hard)
 #       python -m src.notegen --run full --confirm-full     (only after the trial is approved)
 # Every firm, person, account, ISIN, LEI and BIC-style code it writes is invented.
 # Prices are fully synthetic: a random walk from a plausible level per instrument. No market data is used.
@@ -123,3 +123,60 @@ breaks:
 # each counterparty's price_unit and price_dp; omitted optional items follow omit_optional.
 lookalikes:
   note_rounding_gap_rate: 0.03      # printed net differs from its components by 1 minor unit (unrounded-tax pattern)
+
+# Difficulty profiles, chosen with --profile (default easy). They make a clean pair harder to find; they
+# do not add breaks, except (g), which makes two break types smaller. The answer key names every change.
+#   easy    today's data, byte for byte. Every switch must stay off (the loader enforces it).
+#   medium, hard   written to data/notegen/<run>_medium/ and data/notegen/<run>_hard/.
+# Switches (letters as in MASTER_INSTRUCTIONS.md, task H2):
+#   (a) random_record_ids           record ids are shuffled on both sides and no longer line up
+#   (b) venue_trade_id_blank_rate   share of counterparty records with no venue trade id
+#   (c) order_ref_missing_rate / order_ref_typo_rate   share of parent trades whose order reference the
+#       counterparty left out / mistyped by one edit (on all of that trade's counterparty records)
+#   (d) time_shift_rate, time_shift_max_seconds   share of counterparty times moved by up to that many seconds
+#       time_minute_layouts         notes in these layouts give times to the minute
+#       time_local_counterparties   these counterparties give local clock time in the *_utc columns
+#   (e) equal_fill_rate             share of multi-fill orders filled in equal pieces at one price
+#   (f) repeat_trade_rate           share of parent trades that repeat an earlier trade of the same day
+#       (same share, side, quantity and account)
+#   (g) price_tick_break_share      share of Price breaks that are one or two ticks
+#       quantity_digit_swap_share   share of Quantity breaks that swap two neighbouring digits
+#   Two fields the task card did not list but that give the pair away (approved by Harsh, 12 Dec 2026):
+#       fill_seq_blank_rate         share of parent trades whose counterparty records carry no fill number
+#       own_settlement_ref_rate     share of parent trades where the counterparty uses its own settlement reference
+#   (h) stretch_average_price_line_rate   STRETCH, not built: one counterparty line for several of our fills.
+#       The loader refuses any value other than 0.
+difficulty:
+  easy: {}
+  medium:
+    random_record_ids: true
+    venue_trade_id_blank_rate: 0.30
+    order_ref_missing_rate: 0.15
+    order_ref_typo_rate: 0.05
+    fill_seq_blank_rate: 0.30
+    own_settlement_ref_rate: 0.30
+    time_shift_rate: 0.30
+    time_shift_max_seconds: 60
+    time_minute_layouts: [L4]
+    time_local_counterparties: [CP03]
+    equal_fill_rate: 0.05
+    repeat_trade_rate: 0.02
+    price_tick_break_share: 0.30
+    quantity_digit_swap_share: 0.25
+    stretch_average_price_line_rate: 0     # stretch (h): not built
+  hard:
+    random_record_ids: true
+    venue_trade_id_blank_rate: 0.70
+    order_ref_missing_rate: 0.40
+    order_ref_typo_rate: 0.10
+    fill_seq_blank_rate: 0.70
+    own_settlement_ref_rate: 0.70
+    time_shift_rate: 0.60
+    time_shift_max_seconds: 300
+    time_minute_layouts: [L4, L6]
+    time_local_counterparties: [CP03, CP04, CP05]
+    equal_fill_rate: 0.15
+    repeat_trade_rate: 0.06
+    price_tick_break_share: 0.60
+    quantity_digit_swap_share: 0.50
+    stretch_average_price_line_rate: 0     # stretch (h): not built
