@@ -8,7 +8,7 @@ An AI clerk that checks every trade after it is done, finds and explains every m
 | **Faculty** | Dr. Debashis Guha |
 | **Focus area** | Back-office automation with AI |
 | **Team** | Harsh Verma, Krishna Mathur, Atharva Soundankar, Yash Petkar |
-| **Status (8 December 2026)** | Proposal written. Milestone M1 built: simulator, locked test set, scorecard, rules baseline and a v0 learned matcher in `src/` (rebuild every number with `python run_all.py`). Interim report and slides in `interim-submission/`. |
+| **Status (12 December 2026)** | Layer L0 done: the two-day plan is on `main` ([`MASTER_INSTRUCTIONS.md`](MASTER_INSTRUCTIONS.md)). Layer L1 (foundations) under way: pull request #14 (the engine, payouts, agents and audit trail), A1, the first two A2 phases and K2 are merged. Milestone M1 is built and the interim submission is frozen in `interim-submission/`. Whole project due 13 December 2026, 23:59 Dubai time. |
 
 "Counterfoil" is a working name. No trademark check has been done.
 
@@ -75,14 +75,18 @@ Yash plants the breaks and Atharva writes the matcher, so the matcher is never t
 
 ## Milestones
 
-| Milestone | Target | Work | How we check it |
-|---|---|---|---|
-| M1. Simulator and baseline | By 8 Dec 2026 (interim report) | Simulator with every edge case as a switch; locked test set; automatic scorecard; full pipeline with plain rules and no AI | Scorecard runs on every change; baseline scores recorded |
-| M2. Learned matcher and triage | By 16 Dec 2026 (presentation) | Pair scorer, calibration and selective-risk threshold; triage classifier; reader baselines | Each model beats its baseline and breaks no edge-case test |
-| M3. Agents and approval gate | Late December 2026 | Investigator, verifier and drafter on a local model; approval screen; audit trail | Agent test bench against three baselines; zero unsafe actions |
-| M4. Stress tests and real files | By 11 Jan 2027 (final report) | Twelve scenarios, 100 seeds each; MT5 demo files; one run of the locked test set | Wrong automatic matches within the stated limit; nothing dropped silently |
+The last two days are planned in layers ([`MASTER_INSTRUCTIONS.md`](MASTER_INSTRUCTIONS.md), Section 3). A layer is done when its gate is true. The targets are a guide; the gates are the rule.
 
-The dates come from the proposal. Confirm them against the course calendar.
+| Layer | Name | Gate | Target (Dubai time) | Status |
+|---|---|---|---|---|
+| L0 | Set up | The plan is on `main`. Everyone has pulled. | Sat 12 Dec, morning | Done |
+| L1 | Foundations | All L1 pull requests merged. | Sat 12 Dec, 16:00 | Under way |
+| L2 | Hard data ready | Yash has built the full hard data set and shared the matcher pack. | Sat 12 Dec, 22:00 | Not started |
+| L3 | Results on training and calibration days | Stage 3 results merged. Matcher frozen with the tag `matcher-frozen`. | Sun 13 Dec, 13:00 | Not started |
+| L4 | The locked test, once | Yash has scored the frozen matcher on the locked test split one time and merged the result. | Sun 13 Dec, 17:00 | Not started |
+| L5 | Report, deck, hand-in | Final report and deck built from the results files and checked against the rubric. | Sun 13 Dec, 23:59 (deadline) | Not started |
+
+Milestone M1 (simulator, locked test set, scorecard, rules baseline) was finished for the interim report. The later milestones in the proposal are replaced by these layers.
 
 ## How the course marks this
 

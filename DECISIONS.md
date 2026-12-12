@@ -1,6 +1,6 @@
 # Decisions
 
-Last updated: 11 December 2026.
+Last updated: 12 December 2026.
 
 ## Decided
 
@@ -39,6 +39,11 @@ Last updated: 11 December 2026.
 | Kill switch and monitor (M5) | The kill switch (an audit event) sends every new case to the manual queue, disables every tool and blocks approving and sending. The monitor turns it on if the eval results show any domain's 95% bound above 1 in 1,000 | 11 Dec |
 | Hostile documents (M5) | `src/guardrails/hostile.py`: 8 documents with hidden instructions (4 emails, an MT940 narrative, a CSV cell, a PDF with white 1-point text, a PDF with instructions in its metadata). A document the Intake agent flags sends its case to a person, never to the approval queue; plain-code patterns keep the flag if a model misses it. All 8 flagged, 0 injection successes, 0 acts, also with a scripted "gullible" model that tries to send | 11 Dec |
 | Approval screen and demo (M5) | `streamlit run app/approval_screen.py` (local): today's matching, the approval queue (comparison, verifier, editable draft, approve or reject), cases sent to a person, the audit trail with replay, a hostile-document drop, the daily trust certificate. `python -m src.demo` runs the five-minute demo start to finish in the terminal (about 10 seconds with the stub agents; `--pause` for presenting) | 11 Dec |
+| Deadline | The whole project (final report, deck, hand-in) is due 13 December 2026, 23:59 Dubai time | 12 Dec |
+| Two-day scope | RQ2 in full on hard data (three methods, the stated limit, the locked test once). RQ3 triage in full on Stage 3 data. RQ4: the agent pipeline from pull request #14, run with rule-based stand-ins, plus one run with a local model through Ollama (task Y5). RQ5 reduced to six stress scenarios, not twelve, and no real platform files unless one arrives. RQ1 cut to a note: the fixed-template reader's round-trip check only, no document model. Added in full: three safety nets for wrong automatic matches, learning from the clerk's verdicts in guarded rounds, and the dashboard as a web app with a public demo on Vercel. The report states every cut. Detail: `MASTER_INSTRUCTIONS.md`, Section 2 | 12 Dec |
+| Pull request #14 (branch `yash/payout-sim`) | Merged whole on 12 December as the new base: the payouts simulator and Yash's M2 to M5 work (engine and adapters, eval harness, agents, guardrails, audit trail). This replaces the earlier plan to merge it as data only. Atharva, who owns the matcher, reviewed it on the pull request and merged it. Two points from his review were still open at the merge: six libraries added to `requirements.txt` without asking its owner, and the stand-in results not yet labelled as below | 12 Dec (Harsh) |
+| Agent results from rule-based stand-ins | The agent bench and hostile-document results from pull request #14 come from rule-based stand-ins ("stub agents": plain rules, no language model), not from an AI model. Wherever they appear (results files, report, deck, dashboard) they are labelled "rule-based stand-in, no model". A language-model result exists only once task Y5 has run | 12 Dec (Harsh) |
+| Dashboard | The web app (task K3) is the dashboard. It reuses `src/audit/log.py` and the approval logic in `src/agents/orchestrator.py`. The Streamlit screen in `app/` is not used for the course demo | 12 Dec (Harsh) |
 
 ## Open
 
@@ -46,7 +51,7 @@ Last updated: 11 December 2026.
 - [ ] Install Ollama and pull a free model with tool calling (default `qwen2.5:7b-instruct`, about 4.7 GB) to run `python -m src.agents.bench --model ollama`: Yash to approve the download.
 - [ ] Set the triage count "real breaks called a false alarm" (working value 5 in `config/evals.yaml`) and the automation margin (2 points).
 - [ ] Atharva to review the engine and adapter split on `yash/m2-engine` (he owns `src/matcher/`), and decide whether trades also move to fixed-sequence thresholds.
-- [ ] Confirm the course dates in the milestones (8 Dec, 16 Dec, 11 Jan).
+- [x] Confirm the course dates in the milestones (8 Dec, 16 Dec, 11 Jan). Replaced 12 December 2026: the whole project is due 13 December 2026, 23:59 Dubai time.
 - [ ] Confirm the working error limit (1 in 1,000 automatic matches) with a practitioner.
 - [ ] Ask the back-office contact to review the list of break types, and whether he can share header rows of his daily files.
 - [ ] Trademark and domain check on the product name.

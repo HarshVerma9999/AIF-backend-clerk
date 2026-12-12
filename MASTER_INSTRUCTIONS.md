@@ -23,7 +23,7 @@ The course marks a research report and a presentation. It gives no marks for a p
 |---|---|
 | RQ2, matching with a stated limit (primary) | Full: hard data, three methods, the limit, the locked test once |
 | RQ3, triage | Full on Stage 3 data |
-| RQ4, investigation | Stretch only (Section 8). If nobody reaches it, the report says it was not done |
+| RQ4, investigation | Built: the agent pipeline from pull request #14 (`src/agents/`), so far run with rule-based stand-ins only. Task Y5 runs the same agent bench with a local model through Ollama. Results from stand-ins are always labelled "rule-based stand-in, no model" |
 | RQ5, the whole system | Reduced: six stress scenarios, not twelve. No real platform files unless one arrives |
 | RQ1, reading documents | Cut to a note: the fixed-template reader's round-trip check only. No document model |
 | New: catching wrong automatic matches | Full: three safety nets and an experiment (Section 2b, task H3) |
@@ -82,14 +82,14 @@ The targets are a guide. The gates are the rule.
 
 ## 4. Who does what
 
-Each member has four tasks. Yash has a Claude Pro plan and the other three have Max, so Yash's tasks are small for Claude and heavy on his own laptop (long runs in his terminal). The large code tasks sit with the Max plans. Harsh has the tasks that lean most on the planning thread: the hard-data design, the safety net for wrong matches, and holding `main` together. That thread was a chat, and every Claude Code session starts fresh, so its context is written down in `docs/handoff/PLANNING_THREAD_CONTEXT.md`.
+Each member has four tasks (Yash five, with the small task Y5). Yash has a Claude Pro plan and the other three have Max, so Yash's tasks are small for Claude and heavy on his own laptop (long runs in his terminal). The large code tasks sit with the Max plans. Harsh has the tasks that lean most on the planning thread: the hard-data design, the safety net for wrong matches, and holding `main` together. That thread was a chat, and every Claude Code session starts fresh, so its context is written down in `docs/handoff/PLANNING_THREAD_CONTEXT.md`.
 
 | Member | Plan | Report section | Tasks |
 |---|---|---|---|
 | Harsh Verma | Max | Introduction, Conclusions | H1, H2, H3, H4 |
 | Krishna Mathur | Max | Literature survey, References | K1, K2, K3, K4 |
 | Atharva Soundankar | Max | Formulation, Results | A1, A2, A3, A4 |
-| Yash Petkar | Pro | Data and evaluation design | Y1, Y2, Y3, Y4 |
+| Yash Petkar | Pro | Data and evaluation design | Y1, Y2, Y3, Y4, Y5 |
 
 ### Lanes: the files each member may change
 
@@ -99,8 +99,8 @@ Stay in your lane and pull requests will not clash.
 |---|---|
 | Harsh | `MASTER_INSTRUCTIONS.md`, `CLAUDE.md`, `README.md`, `DECISIONS.md`, `requirements.txt`, `docs/handoff/`, `src/safety/`, `run_safety.py`, his two section files, `final-submission/deck/`. For H2 only: `src/notegen/` and `config/notegen.yaml` |
 | Krishna | `1-literature-survey/`, `final-submission/` (builder, references, his section, all built files), `dashboard/`, `src/api/`, `src/approval/` |
-| Atharva | `src/matcher/`, `run_stage3.py`, `run_learning.py`, `run_m2.py`, `3-model-and-methodology/`, his two section files, `results/stage3_*` |
-| Yash | `src/notegen/` (owner after H2), `src/payoutsim/`, `src/ingest/`, `src/scorecard/`, `src/simulator/`, `config/`, `2-data/`, `run_final_test.py`, his section file, `results/final_test.json`, `results/stress_*` |
+| Atharva | `src/matcher/`, `src/domains/stage3.py`, `run_stage3.py`, `run_learning.py`, `run_m2.py`, `3-model-and-methodology/`, his two section files, `results/stage3_*` |
+| Yash | `src/notegen/` (owner after H2), `src/payoutsim/`, `src/ingest/`, `src/scorecard/`, `src/simulator/`, `src/agents/`, `src/evals/`, `src/guardrails/`, `src/audit/`, `src/domains/payouts.py`, `config/`, `2-data/`, `run_final_test.py`, his section file, `results/final_test.json`, `results/stress_*` |
 
 Shared files with one owner: `requirements.txt`, `README.md` and `DECISIONS.md` belong to Harsh; ask in a pull request comment. `src/common/` changes need a yes from both Atharva and Yash. Tests go in a new file per task, so nobody edits the same test file.
 
@@ -182,7 +182,7 @@ From `CLAUDE.md`. They are not relaxed because time is short.
 **Steps**
 
 1. Merge the pull request that adds this file.
-2. Pull request #14 (the UAE payouts second domain) is decided: it merges as data only, with no matcher work on it in these two days. Record this in `DECISIONS.md` and merge it once Yash has rebased it (task Y4).
+2. Pull request #14 (branch `yash/payout-sim`: the UAE payouts second domain and Yash's M2 to M5 work) was merged whole on 12 December, as the new base, after Atharva's review. Record this in `DECISIONS.md`.
 3. Review and squash-merge teammates' pull requests within the hour when the checks in Section 5 pass. You are the only person who merges into `main`.
 4. At each gate (L2, L3, L4) update the status line in `README.md` and the milestones table. Remove the old dates.
 5. Add a library to `requirements.txt` when a teammate asks for it in a pull request comment.
@@ -308,18 +308,19 @@ From `CLAUDE.md`. They are not relaxed because time is short.
 
 **Steps**
 
-1. Three parts, all free. Front end: React with Vite and Tailwind in `dashboard/`, with Recharts for charts. Back end: FastAPI in `src/api/`, started with `python3 -m uvicorn src.api.main:app`. Database: SQLite, through `src/approval/store.py`. Ask Harsh to add `fastapi` and `uvicorn` to `requirements.txt`.
-2. Two modes, chosen by one setting. Live mode runs on the laptop: the front end talks to the FastAPI back end, verdicts and notes are saved to SQLite, and the learning job reads them. Demo mode is what goes on Vercel: a static build that reads a bundled snapshot (`dashboard/public/snapshot.json`, written by `python3 -m src.api.snapshot` from the results and a few hundred sample cases). In demo mode a note is kept in the browser only, and a banner says so.
-3. Vercel: free Hobby plan, root directory `dashboard/`. A person links the repo to Vercel once in the browser; Claude does not create accounts or enter passwords. Only simulated data and invented names go in the snapshot. No real broker record, no hold-out and no test label may be in it; a test checks the snapshot's columns.
-4. First pull request: the store, the API and the Review queue page working in live mode on trial data. The other pages follow in later pull requests, so `main` always has a dashboard that starts.
-5. Page 1, Overview: the headline numbers and charts, read from `results/*.json`. No number typed by hand. A banner says the data is simulated.
-6. Page 2, Review queue: one table of Not sure cases and one of Not matched cases, read from the output files in Section 4b. Opening a case shows the two records side by side with the differing fields marked.
-7. Under the tables, the clerk's verdict and a Notes box. The verdict is a fixed choice: same trade; not the same trade; the partner is this other record; real break of this type; false alarm; the system was wrong. Pressing Enter in Notes saves the verdict and the note to the `feedback` table with the case id, the clerk's name, the time and the model version. This table is what A3 learns from.
-8. Page 3, Audit sample: the automatic matches picked by H3's Net 1, for the clerk to confirm or reject. The page shows the running share of wrong matches and its bound against the limit.
-9. Page 4, Approvals: proposed actions wait as pending and run only after a person approves. The actions are stubs that write to the log; nothing leaves the laptop.
-10. Page 5, Learning: how many verdicts are stored, when the model last retrained, and the before and after numbers from `results/learning.json`.
-11. Page 6, Audit trail: an append-only table where each row carries the hash of the row before it. `python3 -m src.approval verify` proves no row was changed.
-12. Put all database code in `src/approval/store.py` with plain functions, so the tests, the API and A3 share it. A3's learning job reads SQLite directly and never needs the web app running.
+1. Reuse what pull request #14 already built: the audit trail in `src/audit/log.py` and the approval logic in `src/agents/orchestrator.py`. Build only the web dashboard and the `feedback` table on top. The Streamlit screen in `app/` is not used.
+2. Three parts, all free. Front end: React with Vite and Tailwind in `dashboard/`, with Recharts for charts. Back end: FastAPI in `src/api/`, started with `python3 -m uvicorn src.api.main:app`. Database: SQLite, through `src/approval/store.py`. Ask Harsh to add `fastapi` and `uvicorn` to `requirements.txt`.
+3. Two modes, chosen by one setting. Live mode runs on the laptop: the front end talks to the FastAPI back end, verdicts and notes are saved to SQLite, and the learning job reads them. Demo mode is what goes on Vercel: a static build that reads a bundled snapshot (`dashboard/public/snapshot.json`, written by `python3 -m src.api.snapshot` from the results and a few hundred sample cases). In demo mode a note is kept in the browser only, and a banner says so.
+4. Vercel: free Hobby plan, root directory `dashboard/`. A person links the repo to Vercel once in the browser; Claude does not create accounts or enter passwords. Only simulated data and invented names go in the snapshot. No real broker record, no hold-out and no test label may be in it; a test checks the snapshot's columns.
+5. First pull request: the store, the API and the Review queue page working in live mode on trial data. The other pages follow in later pull requests, so `main` always has a dashboard that starts.
+6. Page 1, Overview: the headline numbers and charts, read from `results/*.json`. No number typed by hand. A banner says the data is simulated.
+7. Page 2, Review queue: one table of Not sure cases and one of Not matched cases, read from the output files in Section 4b. Opening a case shows the two records side by side with the differing fields marked.
+8. Under the tables, the clerk's verdict and a Notes box. The verdict is a fixed choice: same trade; not the same trade; the partner is this other record; real break of this type; false alarm; the system was wrong. Pressing Enter in Notes saves the verdict and the note to the `feedback` table with the case id, the clerk's name, the time and the model version. This table is what A3 learns from.
+9. Page 3, Audit sample: the automatic matches picked by H3's Net 1, for the clerk to confirm or reject. The page shows the running share of wrong matches and its bound against the limit.
+10. Page 4, Approvals: proposed actions wait as pending and run only after a person approves. The actions are stubs that write to the log; nothing leaves the laptop.
+11. Page 5, Learning: how many verdicts are stored, when the model last retrained, and the before and after numbers from `results/learning.json`.
+12. Page 6, Audit trail: an append-only table where each row carries the hash of the row before it. `python3 -m src.approval verify` proves no row was changed.
+13. Put all database code in `src/approval/store.py` with plain functions, so the tests, the API and A3 share it. A3's learning job reads SQLite directly and never needs the web app running.
 
 **Done when**
 
@@ -506,7 +507,7 @@ From `CLAUDE.md`. They are not relaxed because time is short.
 
 **Steps**
 
-1. Pull request #14 merges as data only (decided 12 December). Rebase it on `main`, run the trial and the 42 checks, and ask Harsh to merge. No matcher work on that domain in these two days. Write a ten-line appendix that claims no result.
+1. Pull request #14 was merged whole on 12 December, as the new base. No new matcher work on payouts in these two days. The payouts result that already exists stays in the appendix, labelled "easy data, preliminary".
 2. Data section: keep it short and reuse text you already have in `2-data/README.md` and the Stage 3 data report. Ask Claude for edits to that text, not for a new section.
 3. Cover: the real records we studied (about 8,000 trade details from Angel One and about 3,000 from Zerodha, used for structure only, kept off GitHub); the public facts; how the practice data is built; the break types and harmless differences; the difficulty profiles; splits and hold-outs; how the answer key is kept from the matcher; the simulated clerk.
 4. State plainly what is simulated and what the simulator cannot show.
@@ -517,9 +518,27 @@ From `CLAUDE.md`. They are not relaxed because time is short.
 - Both files build into the report.
 - No real name, account number or client ID appears.
 
+### Y5 · Run the agent bench with a local model
+
+- **Layer:** L1
+- **Needs first:** Ollama installed with a local model that supports tool calling (pull request #14, which brings the agents, is merged)
+- **Claude usage:** small
+- **Files you may change:** `results/agent_bench_ollama.json`, `results/agent_bench_ollama.md`
+
+**Steps**
+
+1. The agent pipeline (`src/agents/`) has so far been run only with rule-based stand-ins (plain rules, no model). This task runs the same agent bench with a real local model.
+2. In your own terminal, not through Claude: install Ollama, pull a model, then run `python3 -m src.agents.bench --model ollama --ollama-model <name>`.
+3. Commit the two results files whatever they show, and name the model in the pull request.
+4. Results from stand-ins are always labelled "rule-based stand-in, no model". This result is labelled with the model's name.
+
+**Done when**
+
+- `results/agent_bench_ollama.json` and `.md` are merged.
+
 ## 8. When something goes wrong
 
 - Blocked for more than 30 minutes: comment on your issue, tell Harsh, and take your next unblocked task.
 - A gate slips: Harsh decides what to cut, in this order: the stretch tasks, the `medium` profile, dashboard pages 4 and 6, the second-domain appendix. RQ2 on hard data and the safety net are never cut.
-- Stretch, only when all your own tasks are merged: (S1, Harsh first) an investigator agent on a local model through Ollama with a code verifier, tested on about 150 flagged pairs (RQ4); (S2) switch (h), one broker line for several fills. Ask Harsh before starting one.
+- Stretch, only when all your own tasks are merged: (S2) switch (h), one broker line for several fills. Ask Harsh before starting one.
 - A result is disappointing: report it as it is. A stated limit that holds while plain rules fail is the result we hope for; a limit that never binds is still an honest result.
