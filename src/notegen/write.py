@@ -68,25 +68,25 @@ def write_run(out: Path, cfg: Config, internal, cpty, notes, key, n_pdfs: int, r
     i["price"] = i.price_e4.map(lambda p: f"{Decimal(int(p)) / 10_000:.4f}")
     i["transaction_tax_amount"] = i.transaction_tax_minor.map(_m)
     i["regulatory_levy_amount"] = i.levy_minor.map(_m)
-    i.sort_values(["trade_id", "fill_seq", "copy"])[INTERNAL_COLS].to_csv(out / "internal" / "fills.csv", index=False)
+    i.sort_values(["trade_id", "fill_seq", "copy"])[INTERNAL_COLS].to_csv(out / "internal" / "fills.csv", index=False, lineterminator="\n")
 
     c = _money(cpty)
     c["price"] = c.price_text
     c["ccp_name"] = ""
     c["remarks"] = ""
-    c.sort_values("cpty_record_id")[CPTY_COLS].to_csv(out / "counterparty" / "fills.csv", index=False)
+    c.sort_values("cpty_record_id")[CPTY_COLS].to_csv(out / "counterparty" / "fills.csv", index=False, lineterminator="\n")
 
     nn = notes.copy()
     for col in ("note_gross_signed", "note_commission_total", "note_venue_fee_total", "note_tax_total",
                 "note_levy_total", "note_net_settlement_amount_signed"):
         nn[col] = nn[col].map(_m)
-    nn[NOTE_COLS].to_csv(out / "counterparty" / "notes.csv", index=False)
+    nn[NOTE_COLS].to_csv(out / "counterparty" / "notes.csv", index=False, lineterminator="\n")
 
-    key.sort_values(["source", "record_id"])[KEY_COLS].to_csv(out / "key" / "answer_key.csv", index=False)
-    notes[["note_id", "layout_id", "split", "rounding_gap"]].to_csv(out / "key" / "note_key.csv", index=False)
+    key.sort_values(["source", "record_id"])[KEY_COLS].to_csv(out / "key" / "answer_key.csv", index=False, lineterminator="\n")
+    notes[["note_id", "layout_id", "split", "rounding_gap"]].to_csv(out / "key" / "note_key.csv", index=False, lineterminator="\n")
     if cfg.diff.on:
         key.sort_values(["source", "record_id"])[DIFFICULTY_KEY_COLS].to_csv(out / "key" / "difficulty_key.csv",
-                                                                             index=False)
+                                                                             index=False, lineterminator="\n")
 
     # PDFs: one note per layout first, so every layout is exercised, then a random sample.
     chosen = list(notes.groupby("layout_id").head(1).index)
@@ -100,7 +100,7 @@ def write_run(out: Path, cfg: Config, internal, cpty, notes, key, n_pdfs: int, r
         cp = cfg.counterparties[note.counterparty_id]
         render(out / "pdf" / f"{note.note_id}.pdf", note, cpty.iloc[by_note[note.note_id]], cp, cp.omit_optional)
         manifest_rows.append(dict(note_id=note.note_id, file=f"{note.note_id}.pdf"))   # layout only in key/note_key.csv
-    pd.DataFrame(manifest_rows).to_csv(out / "pdf" / "manifest.csv", index=False)
+    pd.DataFrame(manifest_rows).to_csv(out / "pdf" / "manifest.csv", index=False, lineterminator="\n")
 
     files = {str(p.relative_to(out)).replace("\\", "/"): hashlib.sha256(p.read_bytes()).hexdigest()
              for p in sorted(out.rglob("*")) if p.is_file()}

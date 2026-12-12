@@ -48,7 +48,7 @@ def pack_contents(run_dir: Path) -> dict[str, bytes]:
             raise SystemExit(f"pack refused: {name} changed since the run was written")
         if name in KEYS:
             rows = pd.read_csv(io.BytesIO(raw), dtype=str, keep_default_na=False)
-            raw = rows[rows["split"].isin(SPLITS)].to_csv(index=False).encode("utf-8")
+            raw = rows[rows["split"].isin(SPLITS)].to_csv(index=False, lineterminator="\n").encode("utf-8")
         files[name] = raw
     meta = {k: v for k, v in manifest.items() if k not in ("files", "pdfs")}
     files["manifest.json"] = json.dumps(dict(
