@@ -87,6 +87,19 @@ class ManyToOne(M):
     tolerance: float = 0.0       # in major units
 
 
+class FieldCheck(M):
+    """One field compared after pairing (A1): equal, within an absolute tolerance, or within the
+    rounding of the decimals each side printed. See src/matcher/compare.py."""
+    name: str
+    kind: Literal["equal", "abs_tol", "printed_decimals"]
+    field: str = ""              # the same field on both sides ...
+    fields: list[str] = []       # ... or [ours field, theirs field]
+    tol: float = 0.0             # abs_tol only
+
+    def sides(self) -> tuple[str, str]:
+        return (self.fields[0], self.fields[1]) if self.fields else (self.field, self.field)
+
+
 class Check(M):
     when: list[tuple[str, str, float]]
     break_type: str
@@ -115,6 +128,7 @@ class DomainSpec(M):
     tolerance_rule: list[tuple[str, str, float]]
     triage: TriageSpec
     many_to_one: Optional[ManyToOne] = None
+    comparison: list[FieldCheck] = []    # field comparison after pairing; empty: not compared
     investigation: Optional[Investigation] = None
 
     @property
@@ -156,6 +170,8 @@ class DomainSpec(M):
                      if f not in self.triage.flags]
         problems += [f"unknown operator {c[1]}" for c in self.tolerance_rule if c[1] not in OPS]
         problems += [f"unknown operator {c[1]}" for cs in self.triage.flags.values() for c in cs if c[1] not in OPS]
+        problems += [f"comparison {c.name}: needs field or fields" for c in self.comparison
+                     if not (c.field or len(c.fields) == 2)]
         if self.blocking.window.feature and self.feature(self.blocking.window.feature).kind not in PAIR_KINDS:
             problems.append("the window feature must be a pair feature")
         if problems:
