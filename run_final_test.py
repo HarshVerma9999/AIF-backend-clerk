@@ -48,8 +48,12 @@ def frozen_commit() -> str:
     return commit
 
 
-def check_run(run: str, profile: str) -> None:
-    """Fail before anything is scored if a run folder is missing, changed or built with another profile."""
+def check_run(run: str, profile: str) -> list[str]:
+    """Fail before anything is scored if a run folder is missing, changed or built with another profile.
+
+    Returns the data checks (key/checks.json) that failed, so a stress result can say so. The hard
+    folders, where the locked test is scored, must have passed every check."""
+    failed = []
     for folder in [run] + ([f"{run}_t1"] if profile == "hard" else []):
         path = labels.STAGE3_ROOT / folder
         if not (path / "manifest.json").exists():
@@ -59,6 +63,12 @@ def check_run(run: str, profile: str) -> None:
             sys.exit(f"refused: {path} says profile {built!r}, expected {profile!r}")
         if not labels.check_stage3_files(path):
             sys.exit(f"refused: files in {path} changed since they were written")
+        checks = json.loads((path / "key" / "checks.json").read_text(encoding="utf-8"))["checks"]
+        bad = [f"{folder}: {c['group']}: {c['check']}" for c in checks if c["passed"] is not True]
+        if bad and profile == "hard":
+            sys.exit(f"refused: the hard data failed a data check ({bad[0]})")
+        failed += bad
+    return failed
 
 
 def score(M, data: str, split: str, run: str, key_split: str, final: bool) -> dict:
@@ -112,8 +122,7 @@ def main(argv=None) -> int:
     if not done and not a.confirm_once:
         sys.exit("refused: add --confirm-once. The locked test is scored once and cannot be redone.")
     runs = {p: r for p, r in (("hard", a.hard), ("medium", a.medium), ("easy", a.easy)) if r}
-    for profile, run in runs.items():
-        check_run(run, profile)
+    failed = {profile: check_run(run, profile) or [] for profile, run in runs.items()}
 
     M = fit(a.hard)                        # trained on the hard run's train and cal days only
     head = {"note": "SIMULATED data.", "tag": TAG, "commit": commit, "alpha": ALPHA, "delta": 0.05,
@@ -133,7 +142,8 @@ def main(argv=None) -> int:
         elif profile == "hard":
             save(path, {**done, "scenario": "hard"})
         else:
-            save(path, {**head, "scenario": profile, **score(M, data, "test", run, key_split, key_split == "test")})
+            save(path, {**head, "scenario": profile, "data_checks_failed": failed.get(profile, []),
+                        **score(M, data, "test", run, key_split, key_split == "test")})
     missing = [p for p in ("medium", "easy") if not (results / f"stress_{p}.json").exists()]
     if missing:
         print("not run yet:", ", ".join(missing))

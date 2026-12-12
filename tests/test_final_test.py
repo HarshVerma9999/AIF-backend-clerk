@@ -95,3 +95,26 @@ def test_the_hard_test_is_scored_once(monkeypatch, tmp_path):
     monkeypatch.setattr(rft, "frozen_commit", lambda: "def456")  # a moved tag cannot buy a second go
     with pytest.raises(SystemExit, match="not run twice"):
         rft.main(["--confirm-once"])
+
+
+def _folder(root, name, profile, failed_check=False):
+    (root / name / "key").mkdir(parents=True)
+    (root / name / "manifest.json").write_text(json.dumps({"profile": profile, "files": {}}))
+    checks = [{"group": "key", "check": "a check", "passed": not failed_check}]
+    (root / name / "key" / "checks.json").write_text(json.dumps({"checks": checks}))
+
+
+def test_hard_data_must_pass_every_data_check(monkeypatch, tmp_path):
+    monkeypatch.setattr(labels, "STAGE3_ROOT", tmp_path)
+    _folder(tmp_path, "full_hard", "hard")
+    _folder(tmp_path, "full_hard_t1", "hard", failed_check=True)
+    with pytest.raises(SystemExit, match="failed a data check"):
+        rft.check_run("full_hard", "hard")
+
+
+def test_a_failed_check_on_a_stress_profile_is_recorded_not_hidden(monkeypatch, tmp_path):
+    monkeypatch.setattr(labels, "STAGE3_ROOT", tmp_path)
+    _folder(tmp_path, "full", "easy", failed_check=True)
+    _folder(tmp_path, "full_medium", "medium")
+    assert rft.check_run("full", "easy") == ["full: key: a check"]
+    assert rft.check_run("full_medium", "medium") == []
