@@ -34,6 +34,10 @@ NOTE_COLS = ["note_id", "counterparty_id", "issuer_name", "issuer_lei", "issuer_
              "note_net_settlement_amount_signed", "vat_treatment"]
 KEY_COLS = ["record_id", "source", "trade_id", "fill_seq", "copy", "pair_record_id", "same_trade", "note_id",
             "break_type", "break_field", "harmless_diff_types", "split", "counterparty_id"]
+# Written only on the medium and hard profiles (key/difficulty_key.csv): the look-alike groups made by
+# switches (e) and (f), and how far each counterparty time was moved by switch (d).
+DIFFICULTY_KEY_COLS = ["record_id", "source", "split", "equal_fill_group", "repeat_group", "time_shift_seconds",
+                       "order_time_shift_seconds"]
 
 
 def _m(minor) -> str:
@@ -80,6 +84,9 @@ def write_run(out: Path, cfg: Config, internal, cpty, notes, key, n_pdfs: int, r
 
     key.sort_values(["source", "record_id"])[KEY_COLS].to_csv(out / "key" / "answer_key.csv", index=False)
     notes[["note_id", "layout_id", "split", "rounding_gap"]].to_csv(out / "key" / "note_key.csv", index=False)
+    if cfg.diff.on:
+        key.sort_values(["source", "record_id"])[DIFFICULTY_KEY_COLS].to_csv(out / "key" / "difficulty_key.csv",
+                                                                             index=False)
 
     # PDFs: one note per layout first, so every layout is exercised, then a random sample.
     chosen = list(notes.groupby("layout_id").head(1).index)

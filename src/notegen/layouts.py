@@ -219,7 +219,9 @@ def render(path: Path, note: pd.Series, fills: pd.DataFrame, cp, omit_optional: 
     if lay.landscape:
         cols += [("sdate", 600)] + ([("otype", 670)] if not omit_optional else [])
     pg.row([lab[k] for k, _ in cols], [x for _, x in cols], bold=True)
-    for f in fills.sort_values(["order_id", "fill_seq", "copy"]).itertuples():
+    # on the harder profiles the order reference and fill number may be blank, so the planter sets the line order
+    line_order = ["print_order"] if "print_order" in fills.columns else ["order_id", "fill_seq", "copy"]
+    for f in fills.sort_values(line_order).itertuples():
         pv, unit = price_value(f.price_text, f.price_unit, f.quote_unit, lay)
         vals = dict(order=f.order_id, vtid=f.venue_trade_id, time=pd.Timestamp(f.execution_time_utc).strftime("%H:%M:%S"),
                     venue=f.venue_mic, isin=f.isin, side=sign_side[f.side], qty=n(Decimal(int(f.quantity)), 0),
