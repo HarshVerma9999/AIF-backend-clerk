@@ -104,3 +104,46 @@ def test_engine_runs_on_the_trial_run():
     assert isinstance(M.fit_report["seen_counterparties"], int)          # hold-outs secret: only a count
     m, s = M.predict("valid", 0.001)["methods"]["Exact + tolerance rules"]
     assert "differences" in m.columns and (d.label_pairs(m, "valid") == 1).all()
+
+
+# ---------------- Phase 2: the entry point, reasons and outputs ----------------
+
+def test_every_not_sure_and_unpaired_record_gets_a_plain_reason():
+    from types import SimpleNamespace
+    from src.matcher.stage3 import reasons
+    cand = pd.DataFrame({"ours_id": ["o1", "o2", "o2", "o4", "o5"], "theirs_id": ["t1", "t2", "t3", "t4", "t5"]})
+    p = np.array([0.99, 0.95, 0.96, 0.97, 0.01])
+    stage = SimpleNamespace(cand=cand, unresolved={"tU"},
+                            segment_of={"t1": "CP01", "t2": "CP01", "t3": "CP01", "t4": "CP09", "t5": "CP01"})
+    matches = pd.DataFrame({"ours_id": ["oE", "o1"], "theirs_id": ["tE", "t1"], "stage": ["exact", "lgbm"]})
+    status = pd.DataFrame({"record_id": ["tE", "t1", "t2", "t4", "tU", "tN", "t5"],
+                           "status": ["matched", "matched", "not_sure", "not_sure", "not_sure", "unpaired", "unpaired"]})
+    got = list(reasons(stage, matches, status, p, 0.9, held={"CP09"}))
+    assert got == ["exact rule", "model score above the threshold", "two possible partners above the threshold",
+                   "counterparty not seen in training", "instrument not resolved", "no candidate partner",
+                   "every candidate scored 0.05 or less"]
+    got = list(reasons(stage, matches, status.iloc[[2]], p, None, held=set()))
+    assert got == ["no threshold could be certified: a person decides"]
+
+
+def test_matches_needed_to_certify_the_limit():
+    import run_stage3
+    assert [run_stage3._needed(a) for a in (0.01, 0.005, 0.001)] == [299, 598, 2995]
+
+
+@pytest.mark.slow
+def test_predict_gives_what_the_dashboard_safety_net_and_learning_job_read():
+    if not (STAGE3_ROOT / "trial" / "manifest.json").exists():
+        pytest.skip("Stage 3 trial data not generated: python -m src.notegen --run trial")
+    from src.matcher.stage3 import predict
+    from src.scorecard.stage3 import score_stage3
+    out = predict("trial", "valid")
+    assert {"ours_id", "theirs_id", "stage", "score", "differences"} <= set(out["matches"].columns)
+    assert {"record_id", "source", "status", "reason"} <= set(out["status"].columns)
+    assert (out["status"]["reason"] != "").all()
+    assert out["candidates"]["score"].between(0, 1).all()
+    assert {"model_version", "threshold", "date_trained", "clerk_verdicts_used"} <= set(out["model"])
+    st = out["stage"]
+    sc = score_stage3(*out["methods"]["Exact rules only"], "trial", "cal",
+                      records=set(st.o["record_id"]) | set(st.t["record_id"]))
+    assert sc["wrong_auto_matches"] == 0 and sc["planted_breaks_passed_as_clean"] == 0

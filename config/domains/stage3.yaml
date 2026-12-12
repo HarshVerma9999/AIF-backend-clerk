@@ -85,3 +85,10 @@ comparison:
   - {name: trade_date,  kind: equal,            field: trade_date}
   - {name: settle_date, kind: equal,            field: settle_date}
   - {name: account,     kind: equal,            field: acct_n}
+  # Settlement details both sides carry (the counterparty does not print tax or levy on its fills).
+  # A pair can agree on every trade field and still settle to the wrong place.
+  - {name: place_of_settlement, kind: equal,      field: place_of_settlement}
+  - {name: deliverer,   kind: equal,            field: deliverer_participant_id}
+  - {name: receiver,    kind: equal,            field: receiver_participant_id}
+  - {name: settlement_currency, kind: equal,      field: settlement_currency}
+  - {name: venue_fee,   kind: abs_tol,          field: venue_fee, tol: 0.01}
