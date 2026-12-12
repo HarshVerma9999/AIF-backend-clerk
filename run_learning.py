@@ -1,7 +1,7 @@
 """One guarded learning round from the clerk's verdicts (A3). A person starts it; it is never run while
 the clerk is working.
 
-    python run_learning.py --run trial --db path/to/feedback.db             # the stated limit, 1 in 1,000
+    python run_learning.py --run trial --profile hard --db path/to/feedback.db   # the stated limit, 1 in 1,000
     python run_learning.py --run trial --db path/to/feedback.db --alpha 0.01
 
 Reads every verdict in the `feedback` table, refits the matcher with them, and promotes the new model only
@@ -26,7 +26,7 @@ warnings.filterwarnings("ignore")
 from run_stage3 import write_outputs  # noqa: E402
 from src.domains.stage3 import Stage3Domain  # noqa: E402
 from src.matcher.learn import learn_round, read_feedback  # noqa: E402
-from src.matcher.stage3 import matcher, predict  # noqa: E402
+from src.matcher.stage3 import PROFILES, data_run, matcher, predict  # noqa: E402
 
 
 def main(run: str, profile: str, db: str, alpha: float, root=None) -> dict:
@@ -36,10 +36,11 @@ def main(run: str, profile: str, db: str, alpha: float, root=None) -> dict:
     feedback = read_feedback(db)
     print(f"{len(feedback)} verdicts in the feedback table; the current model used those up to {through}")
 
-    r = learn_round(Stage3Domain(run, root), matcher, feedback, through=through, alpha=alpha)
+    folder = data_run(run, profile)
+    r = learn_round(Stage3Domain(folder, root), matcher, feedback, through=through, alpha=alpha)
     print(("PROMOTED: " if r["promoted"] else "NOT PROMOTED: ") + r["reason"])
     if r["promoted"]:
-        write_outputs(predict(run, "valid", alpha, matcher=r["model"]), run, profile)
+        write_outputs(predict(folder, "valid", alpha, matcher=r["model"]), run, profile)
     out_dir.mkdir(parents=True, exist_ok=True)
     r["held"].to_csv(out_dir / "held_for_second_person.csv", index=False)
     entry = {"time": datetime.now().isoformat(timespec="seconds"), "run": run, "profile": profile,
@@ -53,7 +54,7 @@ def main(run: str, profile: str, db: str, alpha: float, root=None) -> dict:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default="trial")
-    ap.add_argument("--profile", default="default")
+    ap.add_argument("--profile", default="easy", choices=PROFILES)
     ap.add_argument("--db", required=True, help="the SQLite file holding the dashboard's feedback table (K3)")
     ap.add_argument("--alpha", type=float, default=0.001, help="the stated limit on wrong automatic matches")
     a = ap.parse_args()

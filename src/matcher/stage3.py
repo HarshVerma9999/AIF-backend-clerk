@@ -3,7 +3,8 @@
 Owner: Atharva Soundankar (Formulation).
 
     from src.matcher.stage3 import predict
-    out = predict("full", "test")      # matches, status (with a reason), candidates, model card
+    out = predict("full_hard", "test") # matches, status (with a reason), candidates, model card
+                                       # (the run is the data folder: data_run("full", "hard"))
 
 predict() fits the matcher on the run's four training parts (fit, calibrate, select; see
 src/domains/stage3.py) and decides the records of one split. The labels it trains on come through
@@ -33,6 +34,14 @@ MAIN = STATED_LIMIT
 METHODS = ["Exact rules only", "Exact + tolerance rules", MAIN]
 ALPHAS = (0.01, 0.005, 0.001)
 GRID = np.round(np.arange(0.10, 1.0001, 0.005), 3)       # the M2 wide grid
+PROFILES = ("easy", "medium", "hard")
+
+
+def data_run(run: str, profile: str) -> str:
+    """The folder a run was built in (H2): easy is <run> itself, medium and hard are <run>_<profile>."""
+    if profile not in PROFILES:
+        raise ValueError(f"profile must be one of {PROFILES}, not {profile!r}")
+    return run if profile == "easy" else f"{run}_{profile}"
 
 
 def matcher(domain) -> Matcher:
