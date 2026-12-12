@@ -1,0 +1,106 @@
+"""Stage 3 matcher (A2): no identifier that lines up across the two sides is used, parts by date,
+the test split's labels are refused, and the engine runs end to end on the trial run."""
+import sys
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from src.matcher.pipeline import Stage  # noqa: E402
+from src.domains.stage3 import FORBIDDEN, SPEC, Stage3Domain, assign_parts, prepare  # noqa: E402
+from src.scorecard.labels import STAGE3_ROOT, label_pairs_stage3  # noqa: E402
+
+
+def _fills(n: int = 40, seed: int = 1) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """n fills on our side and the counterparty's copy of each, with the identifiers lined up."""
+    rng = np.random.default_rng(seed)
+    d0 = date(2026, 6, 1)
+    rows = []
+    for i in range(n):
+        q, px = float(rng.integers(1, 50) * 100), round(float(rng.uniform(1, 50)), 3)
+        td = d0 + timedelta(days=int(i % 5))
+        rows.append(dict(broker_code=f"CP0{1 + i % 3}", account=f"A-{10000 + i % 7}", isin=f"GB00000000{i % 4}",
+                         instrument_desc=f"COMPANY {i % 4} ORD", side="B" if i % 2 else "S", quantity=q, price=px,
+                         currency="GBP", price_unit="MAJOR", gross_amount=round(q * px, 2), commission=5.0,
+                         trade_date=td, settle_date=td + timedelta(days=2),
+                         exec_time=datetime(2026, 6, 1, 9, 0) + timedelta(minutes=7 * i),
+                         client_ref=f"OT{i // 2:07d}", trade_id=f"T{i // 2:07d}", venue_trade_id=f"XL{i:013d}",
+                         settlement_instruction_ref=f"SIRT{i:08d}", cpty_trade_ref=f"0{i:010d}",
+                         note_id=f"CP01N{i:06d}"))
+    ours = pd.DataFrame(rows).assign(record_id=[f"I{i:08d}" for i in range(n)])
+    theirs = pd.DataFrame(rows).assign(record_id=[f"C{i:08d}" for i in range(n)])
+    return ours, theirs
+
+
+def test_no_forbidden_identifier_is_a_feature_key_or_block():
+    used = set(SPEC.source_fields()) | set(SPEC.exact.fields) | {f for f, _ in SPEC.exact.rounded} \
+        | {f for ks in SPEC.blocking.key_sets for f in ks} | set(SPEC.triage.twins.fields) \
+        | {f for c in SPEC.comparison for f in c.sides()} | {f for c in SPEC.comparison for f in c.group}
+    assert not used & FORBIDDEN, used & FORBIDDEN
+    assert not set(SPEC.feature_names) & FORBIDDEN
+
+
+def test_scrambling_every_identifier_changes_nothing_the_matcher_sees():
+    ours, theirs = _fills()
+    theirs.loc[[3, 4], "quantity"] = theirs.loc[[3, 4], "quantity"] + 100     # two pairs left for the model
+    a = Stage(SPEC, ours, theirs, [], prepare)
+    rng = np.random.default_rng(9)
+    o2, t2 = ours.copy(), theirs.copy()
+    for d in (o2, t2):
+        for c in FORBIDDEN - {"record_id"}:
+            d[c] = rng.permutation(d[c].values)
+    # record ids are renamed so they no longer line up, and kept as a map to compare the results
+    o2["record_id"], t2["record_id"] = [f"X{i:08d}" for i in rng.permutation(len(o2))], \
+        [f"Y{i:08d}" for i in rng.permutation(len(t2))]
+    b = Stage(SPEC, o2, t2, [], prepare)
+    back_o, back_t = dict(zip(o2["record_id"], ours["record_id"])), dict(zip(t2["record_id"], theirs["record_id"]))
+    ex_a = sorted(zip(a.exact["ours_id"], a.exact["theirs_id"]))
+    ex_b = sorted(zip(b.exact["ours_id"].map(back_o), b.exact["theirs_id"].map(back_t)))
+    assert len(ex_a) > 0 and ex_a == ex_b
+    key = ["ours_id", "theirs_id"]
+    fb = b.cand.assign(ours_id=b.cand["ours_id"].map(back_o), theirs_id=b.cand["theirs_id"].map(back_t))
+    fa = a.cand.sort_values(key).reset_index(drop=True)
+    fb = fb.sort_values(key).reset_index(drop=True)
+    assert len(fa) > 0
+    pd.testing.assert_frame_equal(fa[key + SPEC.feature_names], fb[key + SPEC.feature_names])
+
+
+def test_adapter_never_imports_the_generator():
+    import ast
+    tree = ast.parse((Path(__file__).resolve().parents[1] / "src" / "domains" / "stage3.py").read_text(encoding="utf-8"))
+    mods = {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)} | \
+        {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
+    assert not any("notegen" in (m or "") for m in mods), mods
+
+
+def test_parts_are_by_date_inside_train_and_cal():
+    days = [date(2026, 1, d) for d in range(1, 21)]
+    rec = pd.DataFrame({"record_id": [f"I{i}" for i in range(20)], "trade_date": days})
+    split = pd.Series(["train"] * 10 + ["cal"] * 6 + ["test"] * 4, index=rec["record_id"])
+    part = assign_parts(rec, split)
+    assert list(part.values) == ["fit"] * 7 + ["calibrate"] * 3 + ["select"] * 3 + ["validate"] * 3 + ["test"] * 4
+
+
+def test_test_split_labels_are_refused():
+    pairs = pd.DataFrame({"ours_id": ["I1"], "theirs_id": ["C1"]})
+    with pytest.raises(PermissionError):
+        label_pairs_stage3(pairs, "trial", "test", purpose="train")
+    with pytest.raises(PermissionError):
+        Stage3Domain("trial").label_pairs(pairs, "test")
+
+
+@pytest.mark.slow
+def test_engine_runs_on_the_trial_run():
+    if not (STAGE3_ROOT / "trial" / "manifest.json").exists():
+        pytest.skip("Stage 3 trial data not generated: python -m src.notegen --run trial")
+    from src.matcher.pipeline import Matcher
+    d = Stage3Domain("trial")
+    M = Matcher(d, alphas=(0.001,), threshold_method="fixed_sequence").fit()
+    assert M.fit_report["cal_select_exact_wrong"] == 0
+    assert isinstance(M.fit_report["seen_counterparties"], int)          # hold-outs secret: only a count
+    m, s = M.predict("valid", 0.001)["methods"]["Exact + tolerance rules"]
+    assert "differences" in m.columns and (d.label_pairs(m, "valid") == 1).all()

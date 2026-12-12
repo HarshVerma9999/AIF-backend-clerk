@@ -92,6 +92,15 @@ def test_price_check_uses_the_decimals_the_broker_printed():
     assert list(_differences(m2, o2, t2)) == ["price", ""]
 
 
+def test_one_broker_printing_two_currencies_keeps_two_allowances():
+    # B1 prints GBP to four decimals and EUR to two. A EUR price rounded to two decimals is clean,
+    # even though the same broker's GBP prices carry four.
+    o = pd.concat([_records("T", [4.3123]), _records("U", [7.1234], currency="EUR")], ignore_index=True)
+    t = pd.concat([_records("B", [4.3123], currency="GBP"), _records("C", [7.12], currency="EUR")], ignore_index=True)
+    m = pd.DataFrame({"ours_id": ["U0"], "theirs_id": ["C0"]})
+    assert list(_differences(m, o, t)) == [""]
+
+
 def test_stated_limit_counts_exact_rule_matches():
     from src.matcher.pipeline import select_threshold_on_matches
     n = 4000

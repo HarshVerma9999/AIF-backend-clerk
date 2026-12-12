@@ -14,8 +14,10 @@ config/domains/<name>.yaml); this module names no field. Three kinds of check:
   printed_decimals  the two numbers may differ by at most half a unit in the last decimal
                     printed. A sender that prints a price to d decimals has rounded it, and
                     no more. The readers hand over numbers, not the printed text, so d is read
-                    off the numbers: the most decimals any of that sender's values carries (one
-                    price ending in zero, 4.30, shows as 4.3, but its other prices still show 2).
+                    off the numbers: the most decimals any value in its group carries (one price
+                    ending in zero, 4.30, shows as 4.3, but the group's other prices still show 2).
+                    A group is one sender and, where the spec says so, one currency and printed
+                    unit: a broker printing EUR to 2 decimals and pence to 4 is two groups.
                     Our own side is counted the same way, and the coarser side sets the
                     allowance. A price printed in pence and converted to pounds keeps its pence
                     decimals plus two, so the allowance stays half a pence unit.
@@ -41,14 +43,15 @@ def printed_decimals(x: pd.Series) -> pd.Series:
 
 
 def decimals_allowance(o: pd.DataFrame, t: pd.DataFrame, theirs_ids: pd.Series, f_ours: str, f_theirs: str,
-                       segment: str) -> np.ndarray:
+                       group_fields: list[str]) -> np.ndarray:
     """Half a unit in the last decimal printed, per match (the coarser side wins).
 
-    The sender's decimals are counted over all its records in t, not only the matched ones."""
+    A group's decimals are counted over all its records in t, not only the matched ones."""
     dp_ours = int(printed_decimals(o[f_ours]).max()) if len(o) else 0
-    group = t[segment] if segment in t.columns else pd.Series("", index=t.index)
-    dp_sender = printed_decimals(t[f_theirs]).groupby(group.values).max()
-    dp_t = theirs_ids.map(dict(zip(t["record_id"], group))).map(dp_sender)
+    fields = [f for f in group_fields if f in t.columns]
+    group = t[fields].astype(str).agg("|".join, axis=1) if fields else pd.Series("", index=t.index)
+    dp_group = printed_decimals(t[f_theirs]).groupby(group.values).max()
+    dp_t = theirs_ids.map(dict(zip(t["record_id"], group))).map(dp_group)
     dp = np.minimum(dp_t.fillna(dp_ours).to_numpy(dtype=float), dp_ours)
     return 0.5 * 10.0 ** -dp
 
@@ -67,7 +70,7 @@ def differences(matches: pd.DataFrame, o: pd.DataFrame, t: pd.DataFrame, checks,
         elif c.kind == "abs_tol":
             bad = np.abs(a.astype(float) - b.astype(float)) > c.tol + EPS
         else:  # printed_decimals
-            tol = decimals_allowance(o, t, matches["theirs_id"], f_o, f_t, segment)
+            tol = decimals_allowance(o, t, matches["theirs_id"], f_o, f_t, c.group or [segment])
             bad = np.abs(a.astype(float) - b.astype(float)) > tol + EPS
         out[bad] = np.where(out[bad] == "", c.name, out[bad] + ";" + c.name)
     return pd.Series(out, index=matches.index, dtype=str)
