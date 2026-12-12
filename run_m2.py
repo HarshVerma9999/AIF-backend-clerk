@@ -96,14 +96,15 @@ def triage_report(M: Matcher, splits=EVAL) -> dict:
             "cases": int(len(y)), "real_breaks": int((y != FALSE_ALARM).sum()),
             "model_answered_share": n / max(1, len(y)), "model_wrong_answered": k,
             "model_error_answered": k / max(1, n), "model_error_upper95": cp_upper(k, n),
-            "model_accuracy_if_always_answering": float((pr["predicted"].values == y).mean()),
-            "rules_accuracy": float((rules == y).mean()),
+            # None, not NaN, when there is no case: NaN is not valid JSON for the dashboard
+            "model_accuracy_if_always_answering": float((pr["predicted"].values == y).mean()) if len(y) else None,
+            "rules_accuracy": float((rules == y).mean()) if len(y) else None,
             "real_break_called_false_alarm": int(((ans == FALSE_ALARM) & (y != FALSE_ALARM)).sum()),
             "unseen_type_cases": int(unseen_cls.sum()),
             "unseen_type_sent_to_person": int((unseen_cls & (ans == NOT_SURE)).sum()),
             "by_class": pd.crosstab(pd.Series(y, name="truth"), pd.Series(ans, name="answer")).to_dict("index"),
         }
-        if split == "valid":
+        if split == "valid" and len(c):          # no case to explain (the hard trial's validate part)
             sv = np.abs(T.shap_values(c)).mean(0)
             out["shap_mean_abs"] = dict(sorted(zip(feats, sv.round(4).tolist()), key=lambda kv: -kv[1]))
             ra = answered & (ans != FALSE_ALARM)

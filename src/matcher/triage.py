@@ -90,7 +90,9 @@ def build_cases(stage, matches: pd.DataFrame, status: pd.DataFrame, spec: Domain
     # A side with no unpaired record gives empty object columns; pandas 3 keeps that dtype in the concat,
     # and LightGBM refuses object columns. Every triage feature is a number.
     cases[FEATURES] = cases[FEATURES].apply(pd.to_numeric)
-    cases["signature"] = cases["kind"].astype(str) + ":" + cases[FLAGS].astype(int).astype(str).agg("".join, axis=1)
+    # agg over no rows gives a frame, not a column (a part with no case, as on the hard profile)
+    cases["signature"] = cases["kind"].astype(str) + ":" + (
+        cases[FLAGS].astype(int).astype(str).agg("".join, axis=1) if len(cases) else "")
     return cases
 
 

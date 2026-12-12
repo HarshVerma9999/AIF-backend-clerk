@@ -1,0 +1,302 @@
+{
+  "note": "SIMULATED data. Validate part = second half of the cal split's days. The test split is not scored.",
+  "run": "trial",
+  "profile": "hard",
+  "data_folder": "data/notegen/trial_hard",
+  "alpha": 0.001,
+  "delta": 0.05,
+  "parts": {
+    "fit": {
+      "ours": 2085,
+      "theirs": 2095,
+      "exact_matches": 839,
+      "candidate_pairs": 5108,
+      "key_split": "train"
+    },
+    "calibrate": {
+      "ours": 954,
+      "theirs": 955,
+      "exact_matches": 425,
+      "candidate_pairs": 2228,
+      "key_split": "train"
+    },
+    "select": {
+      "ours": 491,
+      "theirs": 490,
+      "exact_matches": 210,
+      "candidate_pairs": 1110,
+      "key_split": "cal"
+    },
+    "validate": {
+      "ours": 388,
+      "theirs": 388,
+      "exact_matches": 152,
+      "candidate_pairs": 966,
+      "key_split": "cal"
+    }
+  },
+  "fit": {
+    "train_pairs": 5108,
+    "train_positive_pairs": 1251,
+    "train_exact_matches": 839,
+    "extra_labelled_pairs": 0,
+    "cal_fit_pairs": 2228,
+    "cal_select_pairs": 1110,
+    "cal_select_positive_pairs": 280,
+    "cal_select_exact_matches": 210,
+    "cal_select_exact_wrong": 0,
+    "seen_counterparties": 8,
+    "thresholds": {
+      "logreg@0.01": null,
+      "logreg@0.005": null,
+      "logreg@0.001": null,
+      "lgbm@0.01": null,
+      "lgbm@0.005": null,
+      "lgbm@0.001": null
+    },
+    "thresholds_pair_level": {
+      "logreg@0.01": null,
+      "logreg@0.005": null,
+      "logreg@0.001": null,
+      "lgbm@0.01": null,
+      "lgbm@0.005": null,
+      "lgbm@0.001": null
+    }
+  },
+  "limit": {
+    "0.01": {
+      "threshold": null,
+      "grid_floor": 0.1,
+      "certified": false,
+      "binds": false,
+      "loosest_tested": {
+        "threshold": 1.0,
+        "auto_matches": 336,
+        "wrong": 1,
+        "upper95": 0.014040229706421388,
+        "exact_matches": 210,
+        "model_matches": 126
+      },
+      "zero_wrong_matches_needed_to_certify": 299
+    },
+    "0.005": {
+      "threshold": null,
+      "grid_floor": 0.1,
+      "certified": false,
+      "binds": false,
+      "loosest_tested": {
+        "threshold": 1.0,
+        "auto_matches": 336,
+        "wrong": 1,
+        "upper95": 0.014040229706421388,
+        "exact_matches": 210,
+        "model_matches": 126
+      },
+      "zero_wrong_matches_needed_to_certify": 598
+    },
+    "0.001": {
+      "threshold": null,
+      "grid_floor": 0.1,
+      "certified": false,
+      "binds": false,
+      "loosest_tested": {
+        "threshold": 1.0,
+        "auto_matches": 336,
+        "wrong": 1,
+        "upper95": 0.014040229706421388,
+        "exact_matches": 210,
+        "model_matches": 126
+      },
+      "zero_wrong_matches_needed_to_certify": 2995
+    }
+  },
+  "model_matches_on_validate_at_threshold": 0,
+  "validate": {
+    "Exact rules only": {
+      "auto_matches": 152,
+      "wrong_auto_matches": 0,
+      "wrong_share": 0.0,
+      "wrong_share_upper95": 0.019515816917848233,
+      "within_limit": false,
+      "confirmations": 388,
+      "share_of_confirmations_auto_matched": 0.3917525773195876,
+      "share_matched_by_exact_rules": 0.3917525773195876,
+      "share_sent_to_person": 0.6082474226804123,
+      "share_unpaired_to_break_queue": 0.0,
+      "wrong_by_stage": {
+        "exact": 0
+      },
+      "matched_clean": 152,
+      "matched_with_differences": 0,
+      "share_matched_clean": 0.3917525773195876,
+      "share_matched_with_differences": 0.0,
+      "planted_breaks": 3,
+      "planted_breaks_passed_as_clean": 0,
+      "trades_without_break_flagged": 0,
+      "break_outcomes_by_type": {
+        "Date": {
+          "matched_with_differences": 0,
+          "sent_to_person": 2,
+          "break_queue": 0,
+          "passed_as_clean": 0,
+          "total": 2
+        },
+        "Quantity": {
+          "matched_with_differences": 0,
+          "sent_to_person": 1,
+          "break_queue": 0,
+          "passed_as_clean": 0,
+          "total": 1
+        }
+      }
+    },
+    "Exact + tolerance rules": {
+      "auto_matches": 327,
+      "wrong_auto_matches": 0,
+      "wrong_share": 0.0,
+      "wrong_share_upper95": 0.009119424281715922,
+      "within_limit": false,
+      "confirmations": 388,
+      "share_of_confirmations_auto_matched": 0.8427835051546392,
+      "share_matched_by_exact_rules": 0.3917525773195876,
+      "share_sent_to_person": 0.15721649484536082,
+      "share_unpaired_to_break_queue": 0.0,
+      "wrong_by_stage": {
+        "exact": 0,
+        "tolerance rule": 0
+      },
+      "matched_clean": 325,
+      "matched_with_differences": 2,
+      "share_matched_clean": 0.8376288659793815,
+      "share_matched_with_differences": 0.005154639175257732,
+      "planted_breaks": 3,
+      "planted_breaks_passed_as_clean": 0,
+      "trades_without_break_flagged": 1,
+      "break_outcomes_by_type": {
+        "Date": {
+          "matched_with_differences": 1,
+          "sent_to_person": 1,
+          "break_queue": 0,
+          "passed_as_clean": 0,
+          "total": 2
+        },
+        "Quantity": {
+          "matched_with_differences": 0,
+          "sent_to_person": 1,
+          "break_queue": 0,
+          "passed_as_clean": 0,
+          "total": 1
+        }
+      }
+    },
+    "Exact + LightGBM, stated limit": {
+      "auto_matches": 152,
+      "wrong_auto_matches": 0,
+      "wrong_share": 0.0,
+      "wrong_share_upper95": 0.019515816917848233,
+      "within_limit": false,
+      "confirmations": 388,
+      "share_of_confirmations_auto_matched": 0.3917525773195876,
+      "share_matched_by_exact_rules": 0.3917525773195876,
+      "share_sent_to_person": 0.6082474226804123,
+      "share_unpaired_to_break_queue": 0.0,
+      "wrong_by_stage": {
+        "exact": 0
+      },
+      "matched_clean": 152,
+      "matched_with_differences": 0,
+      "share_matched_clean": 0.3917525773195876,
+      "share_matched_with_differences": 0.0,
+      "planted_breaks": 3,
+      "planted_breaks_passed_as_clean": 0,
+      "trades_without_break_flagged": 0,
+      "break_outcomes_by_type": {
+        "Date": {
+          "matched_with_differences": 0,
+          "sent_to_person": 2,
+          "break_queue": 0,
+          "passed_as_clean": 0,
+          "total": 2
+        },
+        "Quantity": {
+          "matched_with_differences": 0,
+          "sent_to_person": 1,
+          "break_queue": 0,
+          "passed_as_clean": 0,
+          "total": 1
+        }
+      }
+    }
+  },
+  "status_reasons_validate": [
+    {
+      "source": "ours",
+      "status": "matched",
+      "reason": "exact rule",
+      "records": 152
+    },
+    {
+      "source": "ours",
+      "status": "not_sure",
+      "reason": "no threshold could be certified: a person decides",
+      "records": 236
+    },
+    {
+      "source": "theirs",
+      "status": "matched",
+      "reason": "exact rule",
+      "records": 152
+    },
+    {
+      "source": "theirs",
+      "status": "not_sure",
+      "reason": "no threshold could be certified: a person decides",
+      "records": 236
+    }
+  ],
+  "model": {
+    "model_version": "stage3-9f380ecaf4",
+    "method": "Exact + LightGBM, stated limit",
+    "alpha": 0.001,
+    "threshold": null,
+    "threshold_method": "fixed_sequence",
+    "grid": [
+      0.1,
+      1.0
+    ],
+    "date_trained": "2026-12-12T19:32:48",
+    "clerk_verdicts_used": 0,
+    "verdicts_through": null,
+    "features": [
+      "qty_rel",
+      "qty_log_ratio",
+      "px_rel",
+      "px_rel_unit",
+      "gross_rel",
+      "comm_rel",
+      "comm_theirs_zero",
+      "td_diff",
+      "sd_diff",
+      "time_diff_min",
+      "time_mod_hour",
+      "acct_equal",
+      "ref_both",
+      "ref_equal",
+      "inst_score",
+      "n_cand_theirs",
+      "n_cand_ours",
+      "rank_in_theirs"
+    ]
+  },
+  "feature_importance_gain": {
+    "rank_in_theirs": 33489.50794250285,
+    "time_mod_hour": 4243.683915284229,
+    "time_diff_min": 3051.1799724233424,
+    "gross_rel": 2292.4816725007945,
+    "n_cand_theirs": 1246.175010563416,
+    "comm_rel": 1211.2005197551916,
+    "ref_equal": 564.6250996701419,
+    "n_cand_ours": 561.3653517138446
+  },
+  "seconds": 2.8
+}

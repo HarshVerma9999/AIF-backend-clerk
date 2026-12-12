@@ -1,0 +1,28 @@
+{
+  "note": "SIMULATED data. Cases on the validate part: automatic matches with differences, and unpaired records. The test split is not scored.",
+  "run": "trial",
+  "profile": "hard",
+  "tau": 1.01,
+  "classes_seen_in_training": [
+    "Fee",
+    "Missing"
+  ],
+  "fit_cases": 16,
+  "cal_select_cases": 1,
+  "splits": {
+    "valid": {
+      "cases": 0,
+      "real_breaks": 0,
+      "model_answered_share": 0.0,
+      "model_wrong_answered": 0,
+      "model_error_answered": 0.0,
+      "model_error_upper95": 1.0,
+      "model_accuracy_if_always_answering": null,
+      "rules_accuracy": null,
+      "real_break_called_false_alarm": 0,
+      "unseen_type_cases": 0,
+      "unseen_type_sent_to_person": 0,
+      "by_class": {}
+    }
+  }
+}

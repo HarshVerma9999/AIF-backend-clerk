@@ -1,7 +1,7 @@
 {
   "note": "SIMULATED data. Cases on the validate part: automatic matches with differences, and unpaired records. The test split is not scored.",
   "run": "trial",
-  "profile": "default",
+  "profile": "easy",
   "tau": 1.01,
   "classes_seen_in_training": [
     "Account",

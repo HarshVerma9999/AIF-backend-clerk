@@ -188,3 +188,16 @@ def test_every_match_with_differences_is_a_triage_case_on_trial():
     pairs = cases[cases["case_id"].str.startswith("P:")].set_index("theirs_id")
     for tid, diff in zip(flagged["theirs_id"], flagged["differences"]):
         assert {c.name for c in SPEC.comparison if pairs.at[tid, f"cmp_{c.name}"]} == set(diff.split(";"))
+    # a part with no case at all (the hard trial's validate part) gives an empty table, not an error
+    none = build_cases(out["stage"], m.iloc[:0], s[s["status"] != "unpaired"], SPEC)
+    assert len(none) == 0 and "signature" in none
+
+
+# ---------------- A2 Phase 3: difficulty profiles ----------------
+
+def test_profile_names_the_data_folder_h2_builds():
+    from src.matcher.stage3 import data_run
+    assert [data_run("trial", p) for p in ("easy", "medium", "hard")] == ["trial", "trial_medium", "trial_hard"]
+    assert data_run("full", "hard") == "full_hard"
+    with pytest.raises(ValueError):
+        data_run("trial", "default")

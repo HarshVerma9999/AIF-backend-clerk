@@ -1,6 +1,6 @@
 """Stage 3 matcher run (A2), on SIMULATED data. The test split is not touched.
 
-    python run_stage3.py --run trial                  # the trial run, default profile
+    python run_stage3.py --run trial --profile hard   # reads data/notegen/trial_hard/ (easy: trial/)
     python run_stage3.py --run full --profile hard    # once the hard pack is shared (L2)
 
 Trains on the run's fit and calibrate parts, chooses the stated-limit threshold on the select part
@@ -32,7 +32,7 @@ warnings.filterwarnings("ignore")
 from run_m2 import triage_report  # noqa: E402
 from src.common.stats import cp_upper  # noqa: E402
 from src.matcher.pipeline import unique_above  # noqa: E402
-from src.matcher.stage3 import ALPHAS, GRID, MAIN, METHODS, fit, predict  # noqa: E402
+from src.matcher.stage3 import ALPHAS, GRID, METHODS, PROFILES, data_run, fit, predict  # noqa: E402
 from src.scorecard.stage3 import score_stage3  # noqa: E402
 
 PART_OF = {"train": "fit", "cal_fit": "calibrate", "cal_select": "select", "valid": "validate"}
@@ -77,17 +77,18 @@ def write_outputs(pred: dict, run: str, profile: str) -> Path:
 
 def main(run: str, profile: str) -> None:
     t0 = time.time()
-    print(f"1/5  fitting on run {run!r} (fit, calibrate, select parts) ...")
-    M = fit(run)
+    folder = data_run(run, profile)
+    print(f"1/5  fitting on data/notegen/{folder}/ (fit, calibrate, select parts) ...")
+    M = fit(folder)
     print("     thresholds:", M.fit_report["thresholds"])
 
     print("2/5  deciding the validate part ...")
-    pred = predict(run, "valid", 0.001, matcher=M)
+    pred = predict(folder, "valid", 0.001, matcher=M)
     st = pred["stage"]
     records = set(st.o["record_id"]) | set(st.t["record_id"])
 
     print("3/5  scoring the three methods (validate part of the cal split) ...")
-    methods = {n: score_stage3(m, s, run, "cal", records=records, alpha=0.001) for n, (m, s) in pred["methods"].items()}
+    methods = {n: score_stage3(m, s, folder, "cal", records=records, alpha=0.001) for n, (m, s) in pred["methods"].items()}
     lam = M.thresholds[("lgbm", 0.001)]
     p = pred["candidates"]["score"].to_numpy()
     at_lam = int(unique_above(st.cand, p, lam).sum()) if lam is not None else 0
@@ -101,7 +102,7 @@ def main(run: str, profile: str) -> None:
              for s in PART_OF}
     res = {
         "note": "SIMULATED data. Validate part = second half of the cal split's days. The test split is not scored.",
-        "run": run, "profile": profile, "alpha": 0.001, "delta": 0.05,
+        "run": run, "profile": profile, "data_folder": f"data/notegen/{folder}", "alpha": 0.001, "delta": 0.05,
         "parts": parts,
         "fit": M.fit_report,
         "limit": limit_report(M),
@@ -124,9 +125,10 @@ def main(run: str, profile: str) -> None:
     tri_path = REPO / "results" / f"stage3_triage_{profile}.json"
     tri_path.write_text(json.dumps(tri, indent=2, default=str), encoding="utf-8")
     v = tri["splits"]["valid"]
+    pct = lambda x: "-" if x is None else f"{100 * x:.0f}%"  # noqa: E731  (None: no case)
     print(f"tau {tri['tau']}; {v['cases']} cases ({v['real_breaks']} real breaks); model answers "
-          f"{100 * v['model_answered_share']:.0f}% with {v['model_wrong_answered']} wrong; rules accuracy "
-          f"{100 * v['rules_accuracy']:.0f}%, model if always answering {100 * v['model_accuracy_if_always_answering']:.0f}%; "
+          f"{pct(v['model_answered_share'])} with {v['model_wrong_answered']} wrong; rules accuracy "
+          f"{pct(v['rules_accuracy'])}, model if always answering {pct(v['model_accuracy_if_always_answering'])}; "
           f"real breaks called false alarm {v['real_break_called_false_alarm']} -> {tri_path.relative_to(REPO)}")
 
 
@@ -140,8 +142,9 @@ def print_summary(r: dict, path: Path, out_dir: Path) -> None:
               f"{a.get('planted_breaks_passed_as_clean', '-')}/{a.get('planted_breaks', '-')}")
     for a, d in r["limit"].items():
         state = ("binds" if d["binds"] else "at the grid floor") if d["certified"] else \
-            f"NOT certified ({d['loosest_tested']['auto_matches']} matches at {d['loosest_tested']['threshold']}; " \
-            f"{d['zero_wrong_matches_needed_to_certify']} right ones needed)"
+            f"NOT certified ({d['loosest_tested']['auto_matches']} matches, {d['loosest_tested']['wrong']} wrong, at " \
+            f"{d['loosest_tested']['threshold']} on the select part; {d['zero_wrong_matches_needed_to_certify']} " \
+            f"right ones and none wrong needed)"
         print(f"limit alpha={a}: threshold {d['threshold']}, {state}")
     print(f"done in {r['seconds']} s -> {path.relative_to(REPO)}, {out_dir.relative_to(REPO)}/")
 
@@ -149,6 +152,6 @@ def print_summary(r: dict, path: Path, out_dir: Path) -> None:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default="trial", help="the Stage 3 run folder to read")
-    ap.add_argument("--profile", default="default", help="the difficulty profile the run was built with (a label)")
+    ap.add_argument("--profile", default="easy", choices=PROFILES, help="the difficulty profile the run was built with (H2)")
     args = ap.parse_args()
     main(args.run, args.profile)

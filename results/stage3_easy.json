@@ -1,0 +1,329 @@
+{
+  "note": "SIMULATED data. Validate part = second half of the cal split's days. The test split is not scored.",
+  "run": "trial",
+  "profile": "easy",
+  "data_folder": "data/notegen/trial",
+  "alpha": 0.001,
+  "delta": 0.05,
+  "parts": {
+    "fit": {
+      "ours": 2090,
+      "theirs": 2107,
+      "exact_matches": 1900,
+      "candidate_pairs": 655,
+      "key_split": "train"
+    },
+    "calibrate": {
+      "ours": 863,
+      "theirs": 863,
+      "exact_matches": 819,
+      "candidate_pairs": 96,
+      "key_split": "train"
+    },
+    "select": {
+      "ours": 438,
+      "theirs": 438,
+      "exact_matches": 416,
+      "candidate_pairs": 40,
+      "key_split": "cal"
+    },
+    "validate": {
+      "ours": 466,
+      "theirs": 470,
+      "exact_matches": 439,
+      "candidate_pairs": 63,
+      "key_split": "cal"
+    }
+  },
+  "fit": {
+    "train_pairs": 655,
+    "train_positive_pairs": 203,
+    "train_exact_matches": 1900,
+    "extra_labelled_pairs": 0,
+    "cal_fit_pairs": 96,
+    "cal_select_pairs": 40,
+    "cal_select_positive_pairs": 22,
+    "cal_select_exact_matches": 416,
+    "cal_select_exact_wrong": 0,
+    "seen_counterparties": 8,
+    "thresholds": {
+      "logreg@0.01": 0.1,
+      "logreg@0.005": null,
+      "logreg@0.001": null,
+      "lgbm@0.01": 0.1,
+      "lgbm@0.005": null,
+      "lgbm@0.001": null
+    },
+    "thresholds_pair_level": {
+      "logreg@0.01": null,
+      "logreg@0.005": null,
+      "logreg@0.001": null,
+      "lgbm@0.01": null,
+      "lgbm@0.005": null,
+      "lgbm@0.001": null
+    }
+  },
+  "limit": {
+    "0.01": {
+      "threshold": 0.1,
+      "grid_floor": 0.1,
+      "certified": true,
+      "binds": false,
+      "loosest_tested": {
+        "threshold": 0.1,
+        "auto_matches": 438,
+        "wrong": 0,
+        "upper95": 0.006816234766836907,
+        "exact_matches": 416,
+        "model_matches": 22
+      },
+      "zero_wrong_matches_needed_to_certify": 299
+    },
+    "0.005": {
+      "threshold": null,
+      "grid_floor": 0.1,
+      "certified": false,
+      "binds": false,
+      "loosest_tested": {
+        "threshold": 1.0,
+        "auto_matches": 438,
+        "wrong": 0,
+        "upper95": 0.006816234766836907,
+        "exact_matches": 416,
+        "model_matches": 22
+      },
+      "zero_wrong_matches_needed_to_certify": 598
+    },
+    "0.001": {
+      "threshold": null,
+      "grid_floor": 0.1,
+      "certified": false,
+      "binds": false,
+      "loosest_tested": {
+        "threshold": 1.0,
+        "auto_matches": 438,
+        "wrong": 0,
+        "upper95": 0.006816234766836907,
+        "exact_matches": 416,
+        "model_matches": 22
+      },
+      "zero_wrong_matches_needed_to_certify": 2995
+    }
+  },
+  "model_matches_on_validate_at_threshold": 0,
+  "validate": {
+    "Exact rules only": {
+      "auto_matches": 439,
+      "wrong_auto_matches": 0,
+      "wrong_share": 0.0,
+      "wrong_share_upper95": 0.00680076095318446,
+      "within_limit": false,
+      "confirmations": 470,
+      "share_of_confirmations_auto_matched": 0.9340425531914893,
+      "share_matched_by_exact_rules": 0.9340425531914893,
+      "share_sent_to_person": 0.0574468085106383,
+      "share_unpaired_to_break_queue": 0.00851063829787234,
+      "wrong_by_stage": {
+        "exact": 0
+      },
+      "matched_clean": 438,
+      "matched_with_differences": 1,
+      "share_matched_clean": 0.9319148936170213,
+      "share_matched_with_differences": 0.002127659574468085,
+      "planted_breaks": 4,
+      "planted_breaks_passed_as_clean": 0,
+      "trades_without_break_flagged": 1,
+      "break_outcomes_by_type": {
+        "Account": {
+          "matched_with_differences": 0,
+          "sent_to_person": 1,
+          "break_queue": 0,
+          "passed_as_clean": 0,
+          "total": 1
+        },
+        "Missing": {
+          "matched_with_differences": 0,
+          "sent_to_person": 0,
+          "break_queue": 2,
+          "passed_as_clean": 0,
+          "total": 2
+        },
+        "Price": {
+          "matched_with_differences": 0,
+          "sent_to_person": 1,
+          "break_queue": 0,
+          "passed_as_clean": 0,
+          "total": 1
+        }
+      }
+    },
+    "Exact + tolerance rules": {
+      "auto_matches": 465,
+      "wrong_auto_matches": 0,
+      "wrong_share": 0.0,
+      "wrong_share_upper95": 0.006421727006370978,
+      "within_limit": false,
+      "confirmations": 470,
+      "share_of_confirmations_auto_matched": 0.9893617021276596,
+      "share_matched_by_exact_rules": 0.9340425531914893,
+      "share_sent_to_person": 0.002127659574468085,
+      "share_unpaired_to_break_queue": 0.00851063829787234,
+      "wrong_by_stage": {
+        "exact": 0,
+        "tolerance rule": 0
+      },
+      "matched_clean": 460,
+      "matched_with_differences": 5,
+      "share_matched_clean": 0.9787234042553191,
+      "share_matched_with_differences": 0.010638297872340425,
+      "planted_breaks": 4,
+      "planted_breaks_passed_as_clean": 0,
+      "trades_without_break_flagged": 1,
+      "break_outcomes_by_type": {
+        "Account": {
+          "matched_with_differences": 1,
+          "sent_to_person": 0,
+          "break_queue": 0,
+          "passed_as_clean": 0,
+          "total": 1
+        },
+        "Missing": {
+          "matched_with_differences": 0,
+          "sent_to_person": 0,
+          "break_queue": 2,
+          "passed_as_clean": 0,
+          "total": 2
+        },
+        "Price": {
+          "matched_with_differences": 1,
+          "sent_to_person": 0,
+          "break_queue": 0,
+          "passed_as_clean": 0,
+          "total": 1
+        }
+      }
+    },
+    "Exact + LightGBM, stated limit": {
+      "auto_matches": 439,
+      "wrong_auto_matches": 0,
+      "wrong_share": 0.0,
+      "wrong_share_upper95": 0.00680076095318446,
+      "within_limit": false,
+      "confirmations": 470,
+      "share_of_confirmations_auto_matched": 0.9340425531914893,
+      "share_matched_by_exact_rules": 0.9340425531914893,
+      "share_sent_to_person": 0.0574468085106383,
+      "share_unpaired_to_break_queue": 0.00851063829787234,
+      "wrong_by_stage": {
+        "exact": 0
+      },
+      "matched_clean": 438,
+      "matched_with_differences": 1,
+      "share_matched_clean": 0.9319148936170213,
+      "share_matched_with_differences": 0.002127659574468085,
+      "planted_breaks": 4,
+      "planted_breaks_passed_as_clean": 0,
+      "trades_without_break_flagged": 1,
+      "break_outcomes_by_type": {
+        "Account": {
+          "matched_with_differences": 0,
+          "sent_to_person": 1,
+          "break_queue": 0,
+          "passed_as_clean": 0,
+          "total": 1
+        },
+        "Missing": {
+          "matched_with_differences": 0,
+          "sent_to_person": 0,
+          "break_queue": 2,
+          "passed_as_clean": 0,
+          "total": 2
+        },
+        "Price": {
+          "matched_with_differences": 0,
+          "sent_to_person": 1,
+          "break_queue": 0,
+          "passed_as_clean": 0,
+          "total": 1
+        }
+      }
+    }
+  },
+  "status_reasons_validate": [
+    {
+      "source": "ours",
+      "status": "matched",
+      "reason": "exact rule",
+      "records": 439
+    },
+    {
+      "source": "ours",
+      "status": "not_sure",
+      "reason": "no threshold could be certified: a person decides",
+      "records": 27
+    },
+    {
+      "source": "theirs",
+      "status": "matched",
+      "reason": "exact rule",
+      "records": 439
+    },
+    {
+      "source": "theirs",
+      "status": "not_sure",
+      "reason": "no threshold could be certified: a person decides",
+      "records": 27
+    },
+    {
+      "source": "theirs",
+      "status": "unpaired",
+      "reason": "no candidate partner",
+      "records": 4
+    }
+  ],
+  "model": {
+    "model_version": "stage3-3610887259",
+    "method": "Exact + LightGBM, stated limit",
+    "alpha": 0.001,
+    "threshold": null,
+    "threshold_method": "fixed_sequence",
+    "grid": [
+      0.1,
+      1.0
+    ],
+    "date_trained": "2026-12-12T19:32:30",
+    "clerk_verdicts_used": 0,
+    "verdicts_through": null,
+    "features": [
+      "qty_rel",
+      "qty_log_ratio",
+      "px_rel",
+      "px_rel_unit",
+      "gross_rel",
+      "comm_rel",
+      "comm_theirs_zero",
+      "td_diff",
+      "sd_diff",
+      "time_diff_min",
+      "time_mod_hour",
+      "acct_equal",
+      "ref_both",
+      "ref_equal",
+      "inst_score",
+      "n_cand_theirs",
+      "n_cand_ours",
+      "rank_in_theirs"
+    ]
+  },
+  "feature_importance_gain": {
+    "rank_in_theirs": 4636.821139887849,
+    "time_diff_min": 1714.655876074624,
+    "time_mod_hour": 138.60351470805605,
+    "comm_rel": 130.87544816527915,
+    "qty_rel": 79.3205858799385,
+    "gross_rel": 15.531091169920671,
+    "px_rel": 12.934740036644584,
+    "n_cand_ours": 7.570954400812411
+  },
+  "seconds": 2.9
+}
