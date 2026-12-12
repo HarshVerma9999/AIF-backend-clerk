@@ -95,6 +95,8 @@ class FieldCheck(M):
     field: str = ""              # the same field on both sides ...
     fields: list[str] = []       # ... or [ours field, theirs field]
     tol: float = 0.0             # abs_tol only
+    group: list[str] = []        # printed_decimals: fields of the theirs side that share one way of printing
+                                 # (sender, currency, unit); default: the spec's segment field
 
     def sides(self) -> tuple[str, str]:
         return (self.fields[0], self.fields[1]) if self.fields else (self.field, self.field)

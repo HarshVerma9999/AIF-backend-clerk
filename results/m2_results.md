@@ -37,23 +37,23 @@ Matched clean: every field agrees. Matched with differences: paired, but a field
 | Split | Method | Automatic matches | Matched clean | Matched with differences | Planted breaks | Passed as clean | Clean trades flagged |
 |---|---|---|---|---|---|---|---|
 | valid | Exact rules only | 22,690 | 22,050 (55.1%) | 640 (1.6%) | 2092 | 0 | 442 |
-| valid | Exact + tolerance rules | 38,057 | 36,289 (90.7%) | 1,768 (4.4%) | 2092 | 0 | 1188 |
-| valid | Exact + LightGBM, stated limit | 35,150 | 32,651 (81.6%) | 2,499 (6.2%) | 2092 | 0 | 1146 |
+| valid | Exact + tolerance rules | 38,057 | 36,702 (91.7%) | 1,355 (3.4%) | 2092 | 0 | 775 |
+| valid | Exact + LightGBM, stated limit | 35,150 | 33,013 (82.5%) | 2,137 (5.3%) | 2092 | 0 | 784 |
 | valid_s1 | Exact rules only | 11,407 | 11,095 (54.8%) | 312 (1.5%) | 1031 | 0 | 232 |
-| valid_s1 | Exact + tolerance rules | 19,210 | 18,383 (90.8%) | 827 (4.1%) | 1031 | 0 | 580 |
-| valid_s1 | Exact + LightGBM, stated limit | 17,890 | 16,677 (82.3%) | 1,213 (6.0%) | 1031 | 0 | 557 |
+| valid_s1 | Exact + tolerance rules | 19,210 | 18,597 (91.8%) | 613 (3.0%) | 1031 | 0 | 366 |
+| valid_s1 | Exact + LightGBM, stated limit | 17,890 | 16,861 (83.2%) | 1,029 (5.1%) | 1031 | 0 | 373 |
 | valid_s2 | Exact rules only | 11,061 | 10,722 (54.7%) | 339 (1.7%) | 961 | 0 | 243 |
-| valid_s2 | Exact + tolerance rules | 18,673 | 17,786 (90.7%) | 887 (4.5%) | 961 | 0 | 633 |
-| valid_s2 | Exact + LightGBM, stated limit | 17,293 | 16,108 (82.1%) | 1,185 (6.0%) | 961 | 0 | 594 |
+| valid_s2 | Exact + tolerance rules | 18,673 | 18,008 (91.8%) | 665 (3.4%) | 961 | 0 | 411 |
+| valid_s2 | Exact + LightGBM, stated limit | 17,293 | 16,304 (83.1%) | 989 (5.0%) | 961 | 0 | 398 |
 | valid_s3 | Exact rules only | 11,406 | 11,058 (55.4%) | 348 (1.7%) | 1046 | 0 | 254 |
-| valid_s3 | Exact + tolerance rules | 19,021 | 18,184 (91.1%) | 837 (4.2%) | 1046 | 0 | 566 |
-| valid_s3 | Exact + LightGBM, stated limit | 17,461 | 16,265 (81.4%) | 1,196 (6.0%) | 1046 | 0 | 554 |
+| valid_s3 | Exact + tolerance rules | 19,021 | 18,366 (92.0%) | 655 (3.3%) | 1046 | 0 | 384 |
+| valid_s3 | Exact + LightGBM, stated limit | 17,461 | 16,430 (82.3%) | 1,031 (5.2%) | 1046 | 0 | 389 |
 | valid_s4 | Exact rules only | 11,299 | 10,978 (54.7%) | 321 (1.6%) | 1018 | 0 | 227 |
-| valid_s4 | Exact + tolerance rules | 19,168 | 18,319 (91.3%) | 849 (4.2%) | 1018 | 0 | 571 |
-| valid_s4 | Exact + LightGBM, stated limit | 17,667 | 16,471 (82.0%) | 1,196 (6.0%) | 1018 | 0 | 549 |
+| valid_s4 | Exact + tolerance rules | 19,168 | 18,505 (92.2%) | 663 (3.3%) | 1018 | 0 | 385 |
+| valid_s4 | Exact + LightGBM, stated limit | 17,667 | 16,642 (82.9%) | 1,025 (5.1%) | 1018 | 0 | 378 |
 | valid_s5 | Exact rules only | 11,493 | 11,160 (55.7%) | 333 (1.7%) | 980 | 0 | 241 |
-| valid_s5 | Exact + tolerance rules | 19,091 | 18,272 (91.3%) | 819 (4.1%) | 980 | 0 | 567 |
-| valid_s5 | Exact + LightGBM, stated limit | 17,718 | 16,536 (82.6%) | 1,182 (5.9%) | 980 | 0 | 572 |
+| valid_s5 | Exact + tolerance rules | 19,091 | 18,451 (92.2%) | 640 (3.2%) | 980 | 0 | 388 |
+| valid_s5 | Exact + LightGBM, stated limit | 17,718 | 16,712 (83.5%) | 1,006 (5.0%) | 980 | 0 | 396 |
 
 Where each planted break ended up (valid, Exact + LightGBM, stated limit):
 

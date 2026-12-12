@@ -70,10 +70,11 @@ triage:
     rounded: [[price, 4]]
 
 # Field comparison after pairing (A1): every automatic match is clean or matched with differences.
-# printed_decimals allows half a unit in the last decimal each broker printed; abs_tol is one penny.
+# printed_decimals allows half a unit in the last decimal each broker printed in that currency
+# (a broker prints EUR to 2 decimals and GBP to up to 4); abs_tol is one penny.
 comparison:
   - {name: quantity,    kind: equal,            field: quantity}
-  - {name: price,       kind: printed_decimals, field: price}
+  - {name: price,       kind: printed_decimals, field: price, group: [broker_code, currency]}
   - {name: gross,       kind: abs_tol,          field: gross_amount, tol: 0.01}
   - {name: commission,  kind: abs_tol,          field: commission, tol: 0.01}
   - {name: trade_date,  kind: equal,            field: trade_date}

@@ -826,13 +826,13 @@
       "Exact + tolerance rules": {
         "auto_matches": 38057,
         "wrong_auto_matches": 1,
-        "matched_clean": 36289,
-        "matched_with_differences": 1768,
-        "share_matched_clean": 0.9065450911816137,
-        "share_matched_with_differences": 0.0441668748438671,
+        "matched_clean": 36702,
+        "matched_with_differences": 1355,
+        "share_matched_clean": 0.9168623532350737,
+        "share_matched_with_differences": 0.03384961279040719,
         "planted_breaks": 2092,
         "planted_breaks_passed_as_clean": 0,
-        "trades_without_break_flagged": 1188,
+        "trades_without_break_flagged": 775,
         "break_outcomes_by_type": {
           "Account": {
             "matched_with_differences": 0,
@@ -888,13 +888,13 @@
       "Exact + LightGBM, stated limit": {
         "auto_matches": 35150,
         "wrong_auto_matches": 2,
-        "matched_clean": 32651,
-        "matched_with_differences": 2499,
-        "share_matched_clean": 0.8156632525605796,
-        "share_matched_with_differences": 0.062428178865850614,
+        "matched_clean": 33013,
+        "matched_with_differences": 2137,
+        "share_matched_clean": 0.8247064701473894,
+        "share_matched_with_differences": 0.05338496127904072,
         "planted_breaks": 2092,
         "planted_breaks_passed_as_clean": 0,
-        "trades_without_break_flagged": 1146,
+        "trades_without_break_flagged": 784,
         "break_outcomes_by_type": {
           "Account": {
             "matched_with_differences": 194,
@@ -1014,13 +1014,13 @@
       "Exact + tolerance rules": {
         "auto_matches": 19210,
         "wrong_auto_matches": 0,
-        "matched_clean": 18383,
-        "matched_with_differences": 827,
-        "share_matched_clean": 0.907533570300158,
-        "share_matched_with_differences": 0.04082740916271722,
+        "matched_clean": 18597,
+        "matched_with_differences": 613,
+        "share_matched_clean": 0.9180983412322274,
+        "share_matched_with_differences": 0.03026263823064771,
         "planted_breaks": 1031,
         "planted_breaks_passed_as_clean": 0,
-        "trades_without_break_flagged": 580,
+        "trades_without_break_flagged": 366,
         "break_outcomes_by_type": {
           "Account": {
             "matched_with_differences": 0,
@@ -1076,13 +1076,13 @@
       "Exact + LightGBM, stated limit": {
         "auto_matches": 17890,
         "wrong_auto_matches": 0,
-        "matched_clean": 16677,
-        "matched_with_differences": 1213,
-        "share_matched_clean": 0.8233116113744076,
-        "share_matched_with_differences": 0.05988349131121643,
+        "matched_clean": 16861,
+        "matched_with_differences": 1029,
+        "share_matched_clean": 0.8323953396524486,
+        "share_matched_with_differences": 0.050799763033175356,
         "planted_breaks": 1031,
         "planted_breaks_passed_as_clean": 0,
-        "trades_without_break_flagged": 557,
+        "trades_without_break_flagged": 373,
         "break_outcomes_by_type": {
           "Account": {
             "matched_with_differences": 115,
@@ -1202,13 +1202,13 @@
       "Exact + tolerance rules": {
         "auto_matches": 18673,
         "wrong_auto_matches": 0,
-        "matched_clean": 17786,
-        "matched_with_differences": 887,
-        "share_matched_clean": 0.9068937385274322,
-        "share_matched_with_differences": 0.045227411788700794,
+        "matched_clean": 18008,
+        "matched_with_differences": 665,
+        "share_matched_clean": 0.9182133387721803,
+        "share_matched_with_differences": 0.033907811543952684,
         "planted_breaks": 961,
         "planted_breaks_passed_as_clean": 0,
-        "trades_without_break_flagged": 633,
+        "trades_without_break_flagged": 411,
         "break_outcomes_by_type": {
           "Account": {
             "matched_with_differences": 0,
@@ -1264,13 +1264,13 @@
       "Exact + LightGBM, stated limit": {
         "auto_matches": 17293,
         "wrong_auto_matches": 0,
-        "matched_clean": 16108,
-        "matched_with_differences": 1185,
-        "share_matched_clean": 0.8213338772180298,
-        "share_matched_with_differences": 0.06042219049561493,
+        "matched_clean": 16304,
+        "matched_with_differences": 989,
+        "share_matched_clean": 0.8313277585151948,
+        "share_matched_with_differences": 0.05042830919844993,
         "planted_breaks": 961,
         "planted_breaks_passed_as_clean": 0,
-        "trades_without_break_flagged": 594,
+        "trades_without_break_flagged": 398,
         "break_outcomes_by_type": {
           "Account": {
             "matched_with_differences": 76,
@@ -1390,13 +1390,13 @@
       "Exact + tolerance rules": {
         "auto_matches": 19021,
         "wrong_auto_matches": 0,
-        "matched_clean": 18184,
-        "matched_with_differences": 837,
-        "share_matched_clean": 0.9105658487731597,
-        "share_matched_with_differences": 0.041912869303955935,
+        "matched_clean": 18366,
+        "matched_with_differences": 655,
+        "share_matched_clean": 0.9196795192789183,
+        "share_matched_with_differences": 0.032799198798197295,
         "planted_breaks": 1046,
         "planted_breaks_passed_as_clean": 0,
-        "trades_without_break_flagged": 566,
+        "trades_without_break_flagged": 384,
         "break_outcomes_by_type": {
           "Account": {
             "matched_with_differences": 0,
@@ -1452,13 +1452,13 @@
       "Exact + LightGBM, stated limit": {
         "auto_matches": 17461,
         "wrong_auto_matches": 0,
-        "matched_clean": 16265,
-        "matched_with_differences": 1196,
-        "share_matched_clean": 0.814471707561342,
-        "share_matched_with_differences": 0.05988983475212819,
+        "matched_clean": 16430,
+        "matched_with_differences": 1031,
+        "share_matched_clean": 0.8227341011517276,
+        "share_matched_with_differences": 0.051627441161742615,
         "planted_breaks": 1046,
         "planted_breaks_passed_as_clean": 0,
-        "trades_without_break_flagged": 554,
+        "trades_without_break_flagged": 389,
         "break_outcomes_by_type": {
           "Account": {
             "matched_with_differences": 89,
@@ -1578,13 +1578,13 @@
       "Exact + tolerance rules": {
         "auto_matches": 19168,
         "wrong_auto_matches": 1,
-        "matched_clean": 18319,
-        "matched_with_differences": 849,
-        "share_matched_clean": 0.9125280199252802,
-        "share_matched_with_differences": 0.04229140722291407,
+        "matched_clean": 18505,
+        "matched_with_differences": 663,
+        "share_matched_clean": 0.9217932752179328,
+        "share_matched_with_differences": 0.03302615193026152,
         "planted_breaks": 1018,
         "planted_breaks_passed_as_clean": 0,
-        "trades_without_break_flagged": 571,
+        "trades_without_break_flagged": 385,
         "break_outcomes_by_type": {
           "Account": {
             "matched_with_differences": 1,
@@ -1640,13 +1640,13 @@
       "Exact + LightGBM, stated limit": {
         "auto_matches": 17667,
         "wrong_auto_matches": 0,
-        "matched_clean": 16471,
-        "matched_with_differences": 1196,
-        "share_matched_clean": 0.8204732254047322,
-        "share_matched_with_differences": 0.05957658779576588,
+        "matched_clean": 16642,
+        "matched_with_differences": 1025,
+        "share_matched_clean": 0.8289912826899128,
+        "share_matched_with_differences": 0.05105853051058531,
         "planted_breaks": 1018,
         "planted_breaks_passed_as_clean": 0,
-        "trades_without_break_flagged": 549,
+        "trades_without_break_flagged": 378,
         "break_outcomes_by_type": {
           "Account": {
             "matched_with_differences": 90,
@@ -1766,13 +1766,13 @@
       "Exact + tolerance rules": {
         "auto_matches": 19091,
         "wrong_auto_matches": 0,
-        "matched_clean": 18272,
-        "matched_with_differences": 819,
-        "share_matched_clean": 0.9126873126873127,
-        "share_matched_with_differences": 0.04090909090909091,
+        "matched_clean": 18451,
+        "matched_with_differences": 640,
+        "share_matched_clean": 0.9216283716283716,
+        "share_matched_with_differences": 0.03196803196803197,
         "planted_breaks": 980,
         "planted_breaks_passed_as_clean": 0,
-        "trades_without_break_flagged": 567,
+        "trades_without_break_flagged": 388,
         "break_outcomes_by_type": {
           "Account": {
             "matched_with_differences": 0,
@@ -1828,13 +1828,13 @@
       "Exact + LightGBM, stated limit": {
         "auto_matches": 17718,
         "wrong_auto_matches": 0,
-        "matched_clean": 16536,
-        "matched_with_differences": 1182,
-        "share_matched_clean": 0.825974025974026,
-        "share_matched_with_differences": 0.05904095904095904,
+        "matched_clean": 16712,
+        "matched_with_differences": 1006,
+        "share_matched_clean": 0.8347652347652348,
+        "share_matched_with_differences": 0.05024975024975025,
         "planted_breaks": 980,
         "planted_breaks_passed_as_clean": 0,
-        "trades_without_break_flagged": 572,
+        "trades_without_break_flagged": 396,
         "break_outcomes_by_type": {
           "Account": {
             "matched_with_differences": 111,
@@ -1889,5 +1889,5 @@
       }
     }
   },
-  "seconds": 551
+  "seconds": 1445
 }
