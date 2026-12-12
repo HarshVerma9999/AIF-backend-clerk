@@ -35,12 +35,17 @@ NOT_SURE = "not_sure"
 KIND = {"pair": 0, "unpaired_theirs": 1, "unpaired_ours": 2}
 
 
+def comparison_flags(spec: DomainSpec) -> list[str]:
+    """One flag per comparison check (A1), when the spec asks triage to use them: cmp_<check name>."""
+    return [f"cmp_{c.name}" for c in spec.comparison] if spec.triage.use_comparison else []
+
+
 def features_of(spec: DomainSpec) -> list[str]:
-    return list(spec.triage.features)
+    return list(spec.triage.features) + comparison_flags(spec)
 
 
 def flags_of(spec: DomainSpec) -> list[str]:
-    return list(spec.triage.flags)
+    return list(spec.triage.flags) + comparison_flags(spec)
 
 
 def _twins(d: pd.DataFrame, spec: DomainSpec) -> pd.Series:
@@ -54,10 +59,14 @@ def build_cases(stage, matches: pd.DataFrame, status: pd.DataFrame, spec: Domain
     FEATURES, FLAGS = features_of(spec), flags_of(spec)
     cols = list(dict.fromkeys(["record_id", spec.segment_field] + spec.source_fields()
                               + spec.triage.twins.fields + [f for f, _ in spec.triage.twins.rounded]))
-    p = matches[["ours_id", "theirs_id"]].merge(o[cols].add_suffix("_o"), left_on="ours_id", right_on="record_id_o") \
+    keep = ["ours_id", "theirs_id"] + (["differences"] if comparison_flags(spec) else [])
+    p = matches[keep].merge(o[cols].add_suffix("_o"), left_on="ours_id", right_on="record_id_o") \
         .merge(t[cols].add_suffix("_t"), left_on="theirs_id", right_on="record_id_t")
     p = apply_abs(pair_differences(p, spec), spec)
     flags = pd.DataFrame({name: all_of(p, conds) for name, conds in spec.triage.flags.items()})
+    failed = p["differences"].str.split(";") if comparison_flags(spec) else None
+    for c in spec.comparison if comparison_flags(spec) else []:
+        flags[f"cmp_{c.name}"] = failed.map(lambda names, n=c.name: n in names).to_numpy()
     p = pd.concat([p, flags], axis=1)
     p = p[flags.any(axis=1)]
     pairs = p.assign(kind=KIND["pair"], same_side_twins=0, n_cand=np.nan, case_id="P:" + p.ours_id + "|" + p.theirs_id,
@@ -76,8 +85,8 @@ def build_cases(stage, matches: pd.DataFrame, status: pd.DataFrame, spec: Domain
     unp = pd.concat(rows, ignore_index=True)
     for f in FLAGS:
         unp[f] = False
-    cases = pd.concat([pairs[["case_id", "record_id", "ours_id", "theirs_id"] + FEATURES + FLAGS], unp],
-                      ignore_index=True)
+    cols = list(dict.fromkeys(["case_id", "record_id", "ours_id", "theirs_id"] + FEATURES + FLAGS))
+    cases = pd.concat([pairs[cols], unp], ignore_index=True)
     # A side with no unpaired record gives empty object columns; pandas 3 keeps that dtype in the concat,
     # and LightGBM refuses object columns. Every triage feature is a number.
     cases[FEATURES] = cases[FEATURES].apply(pd.to_numeric)

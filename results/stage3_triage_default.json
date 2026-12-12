@@ -1,0 +1,66 @@
+{
+  "note": "SIMULATED data. Cases on the validate part: automatic matches with differences, and unpaired records. The test split is not scored.",
+  "run": "trial",
+  "profile": "default",
+  "tau": 1.01,
+  "classes_seen_in_training": [
+    "Account",
+    "Fee",
+    "Missing"
+  ],
+  "fit_cases": 8,
+  "cal_select_cases": 2,
+  "splits": {
+    "valid": {
+      "cases": 5,
+      "real_breaks": 5,
+      "model_answered_share": 0.0,
+      "model_wrong_answered": 0,
+      "model_error_answered": 0.0,
+      "model_error_upper95": 1.0,
+      "model_accuracy_if_always_answering": 0.0,
+      "rules_accuracy": 1.0,
+      "real_break_called_false_alarm": 0,
+      "unseen_type_cases": 0,
+      "unseen_type_sent_to_person": 0,
+      "by_class": {
+        "Fee": {
+          "not_sure": 1
+        },
+        "Missing": {
+          "not_sure": 4
+        }
+      }
+    }
+  },
+  "shap_mean_abs": {
+    "kind": 0.0,
+    "qty_rel": 0.0,
+    "qty_log_ratio": 0.0,
+    "px_rel": 0.0,
+    "px_rel_unit": 0.0,
+    "gross_rel": 0.0,
+    "comm_rel": 0.0,
+    "comm_theirs_zero": 0.0,
+    "td_diff": 0.0,
+    "sd_diff": 0.0,
+    "acct_equal": 0.0,
+    "ref_both": 0.0,
+    "ref_equal": 0.0,
+    "inst_score": 0.0,
+    "same_side_twins": 0.0,
+    "n_cand": 0.0,
+    "cmp_quantity": 0.0,
+    "cmp_price": 0.0,
+    "cmp_gross": 0.0,
+    "cmp_commission": 0.0,
+    "cmp_trade_date": 0.0,
+    "cmp_settle_date": 0.0,
+    "cmp_account": 0.0,
+    "cmp_place_of_settlement": 0.0,
+    "cmp_deliverer": 0.0,
+    "cmp_receiver": 0.0,
+    "cmp_settlement_currency": 0.0,
+    "cmp_venue_fee": 0.0
+  }
+}

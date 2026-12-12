@@ -32,15 +32,17 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.domains.trades import norm_account, norm_ref, resolve_instruments
+from src.domains.trades import TRADES, norm_account, norm_ref, resolve_instruments
 from src.ingest.readers import read_stage3
 from src.matcher.pipeline import Stage
 from src.matcher.spec import load_spec
+from src.matcher.triage import FALSE_ALARM
 from src.scorecard import labels
 
 SPEC = load_spec("stage3")
 FEATURES = SPEC.feature_names
 
+SETTLEMENT_CHECKS = ["place_of_settlement", "deliverer", "receiver", "settlement_currency"]   # in stage3.yaml
 FORBIDDEN = {"record_id", "venue_trade_id", "trade_id", "cpty_trade_ref", "note_id", "settlement_instruction_ref"}
 
 # engine split name -> (Stage 3 split it lies in, part name)
@@ -113,3 +115,19 @@ class Stage3Domain:
         """1 if the two fills are the same trade, else 0. Refused for the test split (the scorecard raises)."""
         underlying = PARTS[split][0] if split in PARTS else split
         return labels.label_pairs_stage3(cand, self.run, underlying, purpose=purpose)
+
+    def label_records(self, record_ids: pd.Series, split: str, purpose: str = "train") -> pd.DataFrame:
+        """record_id, true_trade_id, break_type for triage (A3), through the same door as label_pairs."""
+        underlying = PARTS[split][0] if split in PARTS else split
+        key = labels.load_stage3_key(self.run, underlying, purpose)
+        key = key[key["record_id"].isin(set(record_ids))]
+        return pd.DataFrame({"record_id": key["record_id"].values, "true_trade_id": key["trade_id"].values,
+                             "break_type": key["break_type"].values})
+
+    def rules_baseline(self, cases: pd.DataFrame) -> np.ndarray:
+        """The trade spreadsheet rules (first differing field wins), then the checks only Stage 3 compares:
+        a settlement detail that differs is an account break, a venue fee that differs is a fee break."""
+        out = TRADES.rules_baseline(cases)
+        settle = cases[[f"cmp_{n}" for n in SETTLEMENT_CHECKS]].fillna(False).astype(bool).any(axis=1).to_numpy()
+        out = np.where((out == FALSE_ALARM) & settle, "Account", out)
+        return np.where((out == FALSE_ALARM) & cases["cmp_venue_fee"].fillna(False).astype(bool).to_numpy(), "Fee", out)

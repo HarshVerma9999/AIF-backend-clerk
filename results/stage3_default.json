@@ -290,7 +290,7 @@
       0.1,
       1.0
     ],
-    "date_trained": "2026-12-12T16:50:03",
+    "date_trained": "2026-12-12T16:56:18",
     "clerk_verdicts_used": 0,
     "verdicts_through": null,
     "features": [
@@ -324,5 +324,5 @@
     "px_rel": 12.934740036644584,
     "n_cand_ours": 7.570954400812411
   },
-  "seconds": 6.1
+  "seconds": 5.6
 }
