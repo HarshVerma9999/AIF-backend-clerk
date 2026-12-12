@@ -13,6 +13,7 @@ from src.common.stats import cp_upper
 
 from . import labels
 from .metrics import OUTCOMES, break_outcomes
+from .swaps import interchangeable_swaps
 
 
 def holdout_rows(matches: pd.DataFrame, status: pd.DataFrame, run: str, split: str, final: bool = False) -> dict:
@@ -23,6 +24,7 @@ def holdout_rows(matches: pd.DataFrame, status: pd.DataFrame, run: str, split: s
     layout = key["note_id"].map(dict(zip(notes["note_id"], notes["layout_id"])))
     right = labels.label_pairs_stage3(matches, run, split, purpose="evaluate", final=final).to_numpy() == 1
     wrong_ids = set(matches.loc[~right, "theirs_id"])
+    swap_ids = set(matches.loc[interchangeable_swaps(matches, ~right, run, split, final), "theirs_id"])
     matched = set(matches["theirs_id"])
     state = status.drop_duplicates("record_id").set_index("record_id")["status"]
 
@@ -31,6 +33,7 @@ def holdout_rows(matches: pd.DataFrame, status: pd.DataFrame, run: str, split: s
         n, k = len(ids & matched), len(ids & wrong_ids)
         s = state.reindex(sorted(ids))
         return {"confirmations": len(ids), "auto_matches": n, "wrong_auto_matches": k,
+                "wrong_of_which_interchangeable_swaps": len(ids & swap_ids),
                 "wrong_share_upper95": cp_upper(k, n) if n else None,
                 "sent_to_person": int((s == "not_sure").sum()), "unpaired": int((s == "unpaired").sum())}
 

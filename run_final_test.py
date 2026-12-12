@@ -73,7 +73,8 @@ def score(M, data: str, split: str, run: str, key_split: str, final: bool) -> di
     main = methods["model"]
     passed = main["auto_matches"] > 0 and main["wrong_share"] <= ALPHA and main["wrong_share_upper95"] <= ALPHA
     return {"methods": methods, "passed": bool(passed),
-            "verdict": f"{main['wrong_auto_matches']} wrong in {main['auto_matches']} automatic matches; upper bound "
+            "verdict": f"{main['wrong_auto_matches']} wrong in {main['auto_matches']} automatic matches (of which "
+                       f"{main['wrong_of_which_interchangeable_swaps']} interchangeable swaps, still counted); upper bound "
                        f"{main['wrong_share_upper95']:.5f}; limit {ALPHA}: {'within' if passed else 'NOT within'}",
             "held_out": holdout_rows(out["matches"], out["status"], run, key_split, final)}
 
