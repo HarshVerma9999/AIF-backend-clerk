@@ -30,9 +30,22 @@ Clean pairs also differ in harmless ways, which a matcher must not report as bre
 
 ## Difficulty profiles
 
-{{pending.hard_data_profiles}}
+In the first version of the data, both sides of a true pair carried the same venue trade id, order reference with fill number, execution time and settlement reference. Any one of these finds the partner, so plain rules could pair most records without really comparing them. We keep that data as the **easy** profile and add **medium** and **hard** profiles that take this help away. The rates are our choice, not measured from any firm.
 
-In the first version of the data both sides carried the same order reference, execution time and venue trade id, so plain rules could pair most records. The planned medium and hard profiles remove that help: record ids that do not line up, missing or mistyped references, execution times that differ, equal-sized fills, repeated trades on one day, and price breaks as small as one tick.
+| Switch | Medium | Hard |
+|---|---|---|
+| Record ids shuffled, so the two sides no longer line up | Yes | Yes |
+| Venue trade id blank on the counterparty's record | 30% | 70% |
+| Order reference missing / mistyped by one keying mistake (share of orders) | 15% / 5% | 40% / 10% |
+| Fill number blank, and the counterparty's own settlement reference | 30% | 70% |
+| Execution and order times moved | 30%, up to 60 seconds | 60%, up to 5 minutes |
+| Times cut to the minute, or given in local clock time | One layout, one counterparty | Two layouts, three counterparties |
+| Multi-fill orders filled in equal pieces at one price | 5% | 15% |
+| Trades repeated on the same day (same share, side, quantity and account) | 2% | 6% |
+| Price breaks of only one or two ticks | 30% of Price breaks | 60% of Price breaks |
+| Quantity breaks with two digits swapped | Up to 25% of Quantity breaks | Up to 50% of Quantity breaks |
+
+The first six rows are more harmless differences: the pair is still the same trade, and the answer key lists each one on the record it touched. The equal pieces and repeated trades are look-alikes, true trades that are hard to tell apart. On medium and hard a Price break is always large enough to change the printed price and the gross amount, so no break is hidden by the counterparty's rounding. A planned switch where one counterparty line confirms several of our fills was not built. The main results use the hard profile; the stress test also uses medium and easy.
 
 ## Splits, hold-outs and the answer key
 

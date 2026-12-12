@@ -1,7 +1,9 @@
 """The one locked-test run (task Y3), on SIMULATED data.
 
-    python3 run_final_test.py --rehearse      # trial run, calibration days only; never touches a test split
-    python3 run_final_test.py --hard full --medium <run> --easy <run> --confirm-once
+    python3 run_final_test.py --rehearse      # trial_hard run, calibration days only; never touches a test split
+    python3 run_final_test.py --hard full_hard --medium full_medium --easy full --confirm-once
+
+The folders are the ones `python3 -m src.notegen --run full --profile <profile>` writes under data/notegen/.
 
 It runs only if the tag matcher-frozen exists and the matcher's files are the tagged ones. It writes
 results/final_test.json once; with that file present the hard test is never scored again (a later call
@@ -84,17 +86,19 @@ def save(path: Path, result: dict) -> None:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="The one locked-test run.")
-    ap.add_argument("--hard", default="full", help="folder under data/notegen/ built with --profile hard")
+    ap.add_argument("--hard", default="full_hard", help="folder under data/notegen/ built with --profile hard")
     ap.add_argument("--medium", help="folder built with --profile medium")
     ap.add_argument("--easy", help="folder built with --profile easy")
     ap.add_argument("--confirm-once", action="store_true", help="yes, score the locked test now")
     ap.add_argument("--rehearse", action="store_true", help="trial run on calibration days; no test split, no tag")
+    ap.add_argument("--rehearse-run", default="trial_hard", help="the trial folder the rehearsal uses")
     a = ap.parse_args(argv)
 
     if a.rehearse:
-        M = fit("trial")
-        result = {"rehearsal": True, "hard": score(M, "trial", "valid", "trial", "cal", False),
-                  "t1": score(M, "trial_t1", "test", "trial", "t1_slice", False)}
+        r = a.rehearse_run
+        M = fit(r)
+        result = {"rehearsal": True, "run": r, "hard": score(M, r, "valid", r, "cal", False),
+                  "t1": score(M, f"{r}_t1", "test", r, "t1_slice", False)}
         save(REPO / "data" / "out" / "rehearsal_final_test.json", result)
         return 0
 

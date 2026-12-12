@@ -84,7 +84,7 @@ def test_the_hard_test_is_scored_once(monkeypatch, tmp_path):
     monkeypatch.setattr(rft, "fit", lambda run: Fitted())
     monkeypatch.setattr(rft, "score", fake_score)
     rft.main(["--confirm-once"])
-    assert scored == [("full", "test", True), ("full_t1", "t1_slice", False)]
+    assert scored == [("full_hard", "test", True), ("full_hard_t1", "t1_slice", False)]
     first = (tmp_path / "results" / "final_test.json").read_text()
 
     scored.clear()
