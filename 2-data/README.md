@@ -91,7 +91,9 @@ No real client data, account numbers or personal identifiers enter the repositor
 
 ```
 python -m src.notegen --run trial                  # 2,000 parent trades, 50 PDFs, every check
+python -m src.notegen --run trial --profile hard   # the same trial with the hard difficulty switches on
 python -m src.notegen --run full --confirm-full    # 250,000 parent trades; refused until the hold-outs are set
+python -m src.notegen.pack --run full --profile hard   # the zip the matcher's author is given
 ```
 
 - **Rows:** one row per fill. `trade_id` is the parent trade, and the run sizes count parent trades.
@@ -117,11 +119,32 @@ python -m src.notegen --run full --confirm-full    # 250,000 parent trades; refu
   - One thing stays visible in the data itself: a held-out counterparty only trades in the test period.
 - **Identifiers are invented:** firm names carry "(SIM)", LEIs start with `SIMU`, and ISINs have the form `cc00SM#####`. Check digits are valid, so a clash with a real code is unlikely but not impossible.
 
+- **Difficulty profiles:** `--profile easy` (the default), `medium` or `hard`. The `difficulty` block in `config/notegen.yaml` holds every rate.
+  - `easy` is the data as it was before the profiles existed, byte for byte. It is too easy: on a true pair the venue trade id, the order reference with the fill number, the execution time and the settlement instruction reference are each the same on both sides, so any one of them finds the partner.
+  - `medium` and `hard` take those give-aways away at the rates in the config. They are written to `data/notegen/<run>_medium/` and `data/notegen/<run>_hard/` (the T+1 slice adds `_t1`), so one profile never overwrites another.
+  - What the switches do to the counterparty's records. These are more **harmless differences**; the pair is still the same trade:
+    - (a) record ids are shuffled on each side and no longer line up; our duplicate copies lose their `D` marker
+    - (b) the venue trade id is blank
+    - (c) our order reference is left out, or mistyped by one keying mistake
+    - the fill number is blank, and the settlement instruction reference is the counterparty's own (two fields the task card did not list)
+    - (d) the execution time and order time are moved by seconds to minutes; cut to the minute on some layouts; given as local clock time by some counterparties. The text format and the column names (`..._utc`) do not change, so for those counterparties the column holds local time
+  - What the switches do to the trades themselves:
+    - (e) some multi-fill orders are filled in equal pieces at one price
+    - (f) some trades repeat an earlier trade of the same day: same share, side, quantity and account
+  - What they do to breaks:
+    - (g) some Price breaks are one or two ticks (`break_field` `price_tick`) and some Quantity breaks swap two neighbouring digits (`quantity_digit_swap`)
+    - on `medium` and `hard` a Price break is widened, by whole steps, until the printed price and the gross amount both show it. `easy` keeps the few breaks that the counterparty's rounding hides (section 4.2 of `docs/stage3-data-report/`), because its bytes must not change
+  - (h) one counterparty line for several of our fills is a stretch item. It is not built, and the loader refuses any rate above 0.
+  - **In the key:** every harmless difference is named in `harmless_diff_types` on the record it touched. `key/difficulty_key.csv` (medium and hard only) gives each record's equal-fill group, its repeat group and how many seconds each time was moved. Two fills in one equal-fill group can be told apart only by time, so a scorer may want to count a swap between them apart from other wrong matches.
+  - The hold-outs still work as before. If a layout or counterparty named in a difficulty switch is also held out, that behaviour appears only in the test split.
+- **The matcher pack:** `python -m src.notegen.pack --run <run> --profile <profile>` writes `data/notegen/<folder>_matcher_pack.zip` and prints its SHA-256. It holds `internal/`, `counterparty/`, a manifest, and the answer-key rows of the train and cal splits only. It leaves out every test-split key row, `key/held_out.json`, `key/note_key.csv`, `key/checks.json`, the PDFs and the T+1 slice. Unzip it inside `data/notegen/`. A record with no row in the pack's key is a test-period record. The command refuses a run whose checks did not all pass.
+
 Each run writes `key/checks.json` covering:
 - schema
 - arithmetic
 - dates
 - answer key
+- difficulty switches (how often each fired, and that each clean pair differs only by the differences the key lists)
 - the PDF round trip
 - hold-outs
 - leakage

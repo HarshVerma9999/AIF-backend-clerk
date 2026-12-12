@@ -82,8 +82,15 @@ def _pick(rng, weights: dict[str, float]) -> str:
 
 
 def generate(cfg: Config, cal: Calendars, win: Window, n_trades: int, rng: np.random.Generator,
-             trade_prefix: str = "T") -> pd.DataFrame:
-    """One row per fill. Columns are the internal truth plus static fields the planter needs."""
+             trade_prefix: str = "T", drng: np.random.Generator | None = None) -> pd.DataFrame:
+    """One row per fill. Columns are the internal truth plus static fields the planter needs.
+
+    `drng` is a second random stream used only by the difficulty switches, so the main stream `rng`
+    draws the same numbers on every profile and the easy profile is unchanged byte for byte.
+    Switch (e) turns a multi-fill order into equal pieces at one price; switch (f) makes a trade
+    repeat an earlier trade of the same day (same share, side, quantity and account)."""
+    diff = cfg.diff
+    history, root_of, members = [], {}, {}
     inst = instruments(cfg)
     mids = price_paths(cfg, inst, win.days, rng)
     day_index = {d: i for i, d in enumerate(win.days)}
@@ -108,9 +115,6 @@ def generate(cfg: Config, cal: Calendars, win: Window, n_trades: int, rng: np.ra
         mic = _pick(rng, open_venues)
         idx = by_venue[mic]
         k = idx[rng.choice(len(idx), p=pop[idx] / pop[idx].sum())]
-        ins = inst.loc[k]
-        mid = mids[k, day_index[d]]
-        tick = tick_major(mid, ins.currency)
         side = "BUY" if rng.random() < pt.buy_share else "SELL"
         qty_parent = max(1, int(round(rng.lognormal(pt.quantity_lognormal["mean"], pt.quantity_lognormal["sigma"]))))
         w = np.array(pt.fill_count_weights)
@@ -118,6 +122,19 @@ def generate(cfg: Config, cal: Calendars, win: Window, n_trades: int, rng: np.ra
         cuts = np.sort(rng.choice(np.arange(1, qty_parent), size=n_fills - 1, replace=False)) if n_fills > 1 else np.array([], int)
         qtys = np.diff(np.concatenate([[0], cuts, [qty_parent]])).astype(int)
         client = int(rng.integers(n_clients))
+        equal, root = False, t
+        if diff.on:
+            if history and drng.random() < diff.repeat_trade_rate:
+                src = history[int(drng.integers(len(history)))]
+                d, split, cp, mic, k, side, qtys, client, equal, root = src
+            elif n_fills > 1 and drng.random() < diff.equal_fill_rate:
+                qtys, equal = np.full(n_fills, qty_parent // n_fills), True
+            history.append((d, split, cp, mic, k, side, qtys, client, equal, root))
+            root_of[t] = root
+            members[root] = members.get(root, 0) + 1
+        ins = inst.loc[k]
+        mid = mids[k, day_index[d]]
+        tick = tick_major(mid, ins.currency)
         cpc = cfg.counterparties[cp]
         cycle = cycle_days(cfg, d)
         sdate = cal.add_bdays(d, cycle, cfg.venues[mic].calendar)
@@ -131,7 +148,7 @@ def generate(cfg: Config, cal: Calendars, win: Window, n_trades: int, rng: np.ra
         fills, t_exec = [], start
         for j, q in enumerate(qtys, 1):
             px = max(tick, round(mid * (1 + rng.normal(0, 0.002)) / tick) * tick)
-            p_e4 = int(round(px * 10_000))
+            p_e4 = fills[0]["price_e4"] if equal and fills else int(round(px * 10_000))
             cons = consideration_minor(int(q), p_e4)
             venue_seq[(mic, d)] = venue_seq.get((mic, d), 0) + 1
             t_exec = t_exec + timedelta(seconds=int(rng.integers(0, 90)))
@@ -161,5 +178,10 @@ def generate(cfg: Config, cal: Calendars, win: Window, n_trades: int, rng: np.ra
                 settlement_instruction_ref=f"SIR{trade_prefix}{t:07d}{j}",
                 place_of_settlement=cfg.venues[mic].place_of_settlement,
                 deliverer_participant_id=deliverer, receiver_participant_id=receiver,
-                cpty_trade_ref=cpty_ref, split=split))
-    return pd.DataFrame(rows)
+                cpty_trade_ref=cpty_ref, split=split, trade_no=t,
+                equal_fill_group=f"E{trade_prefix}{t:07d}" if equal else ""))
+    out = pd.DataFrame(rows)
+    # a repeat group holds the first trade and every later trade that repeats it
+    out["repeat_group"] = [f"R{trade_prefix}{root_of[t]:07d}" if members.get(root_of.get(t), 0) > 1 else ""
+                           for t in out.pop("trade_no")]
+    return out
