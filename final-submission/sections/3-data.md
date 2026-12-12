@@ -1,1 +1,53 @@
 # Data
+
+No firm publishes its trade breaks, and the public datasets we found contain only made-up ones. Trade confirmations carry client names, accounts and positions, which are confidential and often personal data. So the practice data in this project is **simulated**, with an answer key, and every result measured on it is a result on simulated data.
+
+## Real records and public facts
+
+We were given about 8,000 trade details from Angel One and about 3,000 from Zerodha. We used them to study structure only. They carry personal details, so they are kept off GitHub, and no result in this report was measured on them. The Angel One contract note we studied is for Indian index options, while this project covers EU and UK cash equities, so these records are a weak guide to our market.
+
+The simulator takes these public facts into the data: UK bank holidays (GOV.UK), euro-market closing days (ECB TARGET), UK Stamp Duty Reserve Tax at 0.5% on purchases of UK shares, the UK levy of GBP 1.50 on trades in UK shares above GBP 10,000, and settlement two days after trading (T+2), moving to one day (T+1) for trades from 11 October 2027. Everything else is invented: firm and client names, accounts, instrument codes and names, and prices, which follow a random walk from a plausible starting level.
+
+## How the practice data is built
+
+The generator creates parent trades in cash equities on three venues (XLON, XPAR, XETR), in pounds and euros, filled in one to eight pieces. It writes our own records and, for each of eight invented counterparties, their records and confirmation notes, with a sample of the notes also as PDF files in six layouts. The matcher reads the CSV files. The full set has 250,000 parent trades over 250 UK trading days, plus a separate set of 10,000 around the move to T+1. A fixed random seed rebuilds the same files byte for byte.
+
+## Breaks and harmless differences
+
+A break is planted in 5% of parent trades. The rate and the mix are our choice, not measured from any firm.
+
+| Break type | What differs | Weight in the mix |
+|---|---|---|
+| Price | The two sides show different prices, including pence read as pounds | 20% |
+| Quantity | Different number of shares | 15% |
+| Fee | A commission or other charge differs | 15% |
+| Date | Trade date or settlement date differs | 15% |
+| Account | Wrong account or settlement instruction | 15% |
+| Missing | One side has no record of the trade | 10% |
+| Duplicate | The same trade appears twice | 10% |
+
+Clean pairs also differ in harmless ways, which a matcher must not report as breaks: prices printed in pence, prices rounded to fewer decimals, optional items left out, and a one-penny rounding gap on a note total.
+
+## Difficulty profiles
+
+{{pending.hard_data_profiles}}
+
+In the first version of the data both sides carried the same order reference, execution time and venue trade id, so plain rules could pair most records. The planned medium and hard profiles remove that help: record ids that do not line up, missing or mistyped references, execution times that differ, equal-sized fills, repeated trades on one day, and price breaks as small as one tick.
+
+## Splits, hold-outs and the answer key
+
+The trading days are split by date into training (60%), calibration (20%) and test (20%). The test days are scored once, after the matcher is frozen. Some layouts, some counterparties and one whole break type appear only in testing. The person who writes the break planter chooses them, keeps them out of the repository and does not tell the person who writes the matcher.
+
+The answer key is written apart from the data, and only the scorecard code may open it. It gives labels for training and calibration days and refuses the test days until the one final run. Tests check that the matcher does not import the generator. The result file of the final run records the frozen version of the matcher it scored.
+
+## The simulated clerk
+
+The safety checks and the learning experiment need a person's verdict on thousands of cases. A simulated clerk gives the verdict a careful clerk would give by looking it up in the answer key, on training and calibration days only, and can be told to be wrong on a chosen share of cases. Its verdicts are stored as "simulated", apart from any real person's. Its mistakes are random, while a real clerk's mistakes would gather on the hard cases.
+
+## What the simulator cannot show
+
+- How often breaks really happen, or which kinds are most common.
+- The mess of real documents: scans, free-text emails, and formats we did not think of.
+- How a real broker's systems behave over months, or what happens after settlement fails.
+- Whether the files and break types look realistic to a practitioner. No practitioner has reviewed them.
+- Anything about markets outside EU and UK cash equities.
