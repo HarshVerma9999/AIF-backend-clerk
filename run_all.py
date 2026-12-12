@@ -25,6 +25,7 @@ warnings.filterwarnings("ignore")
 
 from src.common.stats import cp_upper                          # noqa: E402
 from src.ingest.readers import read_split                      # noqa: E402
+from src.domains.trades import TRADES                          # noqa: E402
 from src.matcher.pipeline import Matcher, decide_model          # noqa: E402
 from src.scorecard import figures                               # noqa: E402
 from src.scorecard.metrics import (data_summary, diagnostics, score,  # noqa: E402
@@ -53,7 +54,7 @@ def main(regen: bool) -> None:
     manifests = generate(force=regen)
 
     print("2/6  matcher: training, calibrating, choosing the stated-limit thresholds ...")
-    M = Matcher().fit()
+    M = Matcher(TRADES).fit()
 
     print("3/6  scoring the validation split ...")
     pred = M.predict("valid", ALPHA)
@@ -62,7 +63,7 @@ def main(regen: bool) -> None:
 
     print("4/6  risk-coverage curves and threshold tables ...")
     grid = np.round(np.arange(0.30, 1.0001, 0.01), 2)
-    held = set(pred["held_out_brokers"])
+    held = set(pred["held_out"])
     curves = {}
     for kind in ("lgbm", "logreg"):
         rows = []
@@ -104,7 +105,7 @@ def main(regen: bool) -> None:
         "ingest_report_valid": st.ingest_report,
         "fit": M.fit_report,
         "valid": valid,
-        "held_out_brokers": pred["held_out_brokers"],
+        "held_out_brokers": pred["held_out"],
         "seeds": seeds,
         "seeds_pooled": {n: {"auto_matches": sum(d[n]["auto_matches"] for d in seeds.values()),
                              "wrong": sum(d[n]["wrong_auto_matches"] for d in seeds.values()),

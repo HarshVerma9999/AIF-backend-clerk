@@ -1,0 +1,92 @@
+# UAE exchange-house payouts: our transfer ledger (ours) against each partner's payout lines (theirs),
+# then each bank batch debit against the partner lines it settles (many-to-one).
+# Same engine as trades (src/matcher/); only this file and src/domains/payouts.py are payout-specific.
+name: payouts
+segment_field: partner_id
+segment_label: partners
+report_segments: false             # payout hold-outs are secret: report how many partners, never which
+
+# Prepared by the adapter (src/domains/payouts.py): ref_n (our reference, upper case, letters and
+# digits; on a partner line, the reference it printed), acct_n (account, letters and digits),
+# name_n (name in lower case, spaces collapsed).
+features:
+  - {name: aed_rel,       kind: rel_ours,        field: aed_amount}
+  - {name: pay_rel,       kind: rel_ours,        field: payout_amount}
+  - {name: rate_rel,      kind: rel_ours,        field: fx_rate}
+  - {name: fee_rel,       kind: rel_floor,       field: partner_fee, params: {floor: 1, fill: 0}}
+  - {name: fee_missing,   kind: theirs_missing,  field: partner_fee}
+  - {name: late_days,     kind: day_diff,        fields: [due_date, payout_date]}     # > 0: paid after the due date
+  - {name: name_sim,      kind: name_similarity, field: beneficiary_name}
+  - {name: name_equal,    kind: equal,           field: name_n}
+  - {name: acct_equal,    kind: equal,           field: acct_n}
+  - {name: bank_equal,    kind: equal,           field: beneficiary_bank}
+  - {name: ref_both,      kind: both_present,    field: ref_n}
+  - {name: ref_equal,     kind: equal_both,      field: ref_n}
+  - {name: n_cand_theirs, kind: count_theirs}
+  - {name: n_cand_ours,   kind: count_ours}
+  - {name: rank_in_theirs, kind: rank}
+
+exact:
+  fields: [partner_id, ref_n, acct_n, name_n, payout_ccy]
+  rounded: [[aed_amount, 2], [payout_amount, 2]]
+  require_nonempty: [ref_n]
+
+blocking:
+  key_sets: [[partner_id, ref_n], [partner_id, aed_amount]]   # the union: same reference, or same amount sent
+  window: {feature: late_days, min: -7, max: 10}
+  top_k: 5
+  prescore:
+    - {feature: pay_rel, weight: 20}
+    - {feature: ref_equal, weight: 5, transform: one_minus}
+    - {feature: acct_equal, weight: 1, transform: one_minus}
+    - {feature: name_sim, weight: 1, transform: one_minus}
+    - {feature: late_days, weight: 0.1, transform: abs}
+
+unresolved_if_empty: []
+
+# A clerk's tolerance rules: same amount sent, payout within 0.05%, same reference and account, on time.
+tolerance_rule: [[aed_rel, "==", 0], [pay_rel, "<=", 0.0005], [ref_equal, "==", 1], [acct_equal, "==", 1],
+                 [late_days, "<=", 0]]
+
+triage:
+  features: [kind, aed_rel, pay_rel, rate_rel, fee_rel, fee_missing, late_days, name_sim, name_equal, acct_equal,
+             bank_equal, ref_both, ref_equal, same_side_twins, n_cand]
+  flags:
+    d_aed: [[aed_rel, ">", 0]]
+    d_pay: [[pay_rel, ">", 0]]
+    d_rate: [[rate_rel, ">", 0]]
+    d_fee: [[fee_rel, ">", 1.0e-6], [fee_missing, "==", 0]]
+    d_late: [[late_days, ">", 0]]
+    d_name: [[name_equal, "==", 0]]
+    d_acct: [[acct_equal, "==", 0]]
+    d_ref: [[ref_both, "==", 1], [ref_equal, "==", 0]]
+  # Guardrail (capstone plan): changed beneficiary details always go to a person, never auto-dismissed.
+  always_to_person: [d_name, d_acct]
+  twins:                             # a second payment of the same transfer looks the same except its own reference
+    fields: [partner_id, ref_n, acct_n]
+    rounded: [[payout_amount, 2]]
+
+# Settlement: one bank batch debit pays the partner's lines for one day, plus any fees it takes there.
+many_to_one:
+  one_key: batch_ref
+  many_key: batch_ref
+  one_amount: amount_signed
+  one_sign: -1
+  many_amounts: [payout_amount, partner_fee]
+  one_extra: charges
+  one_date: booking_date
+  many_date: payout_date
+  tolerance: 0.005
+
+investigation:
+  break_types: [Amount, FxRate, Missing, Duplicate, Late, Beneficiary, BatchTotal]
+  checks:
+    - {when: [[rate_rel, ">", 0.001]], break_type: FxRate, field: fx_rate}
+    - {when: [[pay_rel, ">", 0.001]], break_type: Amount, field: payout_amount}
+    - {when: [[fee_missing, "==", 0], [fee_rel, ">", 1.0e-6]], break_type: Amount, field: partner_fee}
+    - {when: [[late_days, ">", 0]], break_type: Late, field: payout_date}
+    - {when: [[name_equal, "==", 0]], break_type: Beneficiary, field: beneficiary_name}
+    - {when: [[acct_equal, "==", 0]], break_type: Beneficiary, field: beneficiary_account}
+  money_field: payout_amount
+  reference_field: our_ref
+  counterparty: partner

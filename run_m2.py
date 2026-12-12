@@ -22,9 +22,9 @@ REPO = Path(__file__).resolve().parent
 sys.path.insert(0, str(REPO))
 
 from src.common.stats import cp_upper  # noqa: E402
-from src.matcher.candidates import FEATURES  # noqa: E402
-from src.matcher.pipeline import Matcher, get_stage  # noqa: E402
-from src.matcher.triage import FEATURES as TRIAGE_FEATURES, FALSE_ALARM, NOT_SURE, Triage, build_cases, case_labels, rules_baseline  # noqa: E402
+from src.domains.trades import FEATURES, TRADES, TRIAGE_FEATURES  # noqa: E402
+from src.matcher.pipeline import Matcher  # noqa: E402
+from src.matcher.triage import FALSE_ALARM, NOT_SURE, Triage, build_cases, case_labels  # noqa: E402
 from src.scorecard.labels import label_records  # noqa: E402
 from src.scorecard.metrics import score  # noqa: E402
 
@@ -46,7 +46,7 @@ VARIANTS = {
 def matcher_rows() -> list[dict]:
     rows = []
     for name, kw in VARIANTS.items():
-        M = Matcher(alphas=ALPHAS, **kw).fit()
+        M = Matcher(TRADES, alphas=ALPHAS, **kw).fit()
         for a in ALPHAS:
             per = [score(*M.predict(s, a)["methods"][MAIN], s, alpha=a) for s in EVAL]
             seen = [r["seen_brokers"] for r in per]
@@ -69,7 +69,7 @@ def matcher_rows() -> list[dict]:
 def triage_cases(M: Matcher, split: str, purpose: str):
     pr = M.predict(split, 0.001)
     m, s = pr["methods"][MAIN]
-    cases = build_cases(pr["stage"], m, s)
+    cases = build_cases(pr["stage"], m, s, TRADES.spec)
     rec = label_records(pd.concat([pr["stage"].o.record_id, pr["stage"].t.record_id]), split, purpose)
     return cases, case_labels(cases, rec)
 
@@ -77,7 +77,7 @@ def triage_cases(M: Matcher, split: str, purpose: str):
 def triage_report(M: Matcher) -> dict:
     fit_c, fit_y = triage_cases(M, "cal_fit", "train")
     sel_c, sel_y = triage_cases(M, "cal_select", "train")
-    T = Triage().fit(fit_c, fit_y).choose_tau(sel_c, sel_y)
+    T = Triage(TRIAGE_FEATURES).fit(fit_c, fit_y).choose_tau(sel_c, sel_y)
     out = {"tau": T.tau, "classes_seen_in_training": [c for c in T.classes_],
            "fit_cases": int(fit_y.notna().sum()), "cal_select_cases": int(sel_y.notna().sum()), "splits": {}}
     for split in EVAL:
@@ -85,7 +85,7 @@ def triage_report(M: Matcher) -> dict:
         keep = y.notna().values
         c, y = c[keep], y[keep].values
         pr = T.predict(c)
-        ans, rules = pr["answer"].values, rules_baseline(c)
+        ans, rules = pr["answer"].values, TRADES.rules_baseline(c)
         answered = ans != NOT_SURE
         k, n = int((ans[answered] != y[answered]).sum()), int(answered.sum())
         unseen_cls = ~np.isin(y, T.classes_)
@@ -140,7 +140,7 @@ def main():
     print("1/2  matcher variants ...")
     matcher = matcher_rows()
     print("2/2  triage ...")
-    M = Matcher(alphas=ALPHAS, grid=WIDE, threshold_method="fixed_sequence").fit()
+    M = Matcher(TRADES, alphas=ALPHAS, grid=WIDE, threshold_method="fixed_sequence").fit()
     triage = triage_report(M)
     res = {"note": "SIMULATED data; validation split and five seeds; locked test set not scored.",
            "matcher": matcher, "triage": triage, "seconds": round(time.time() - t0)}

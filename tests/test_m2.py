@@ -9,7 +9,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.matcher.pipeline import select_threshold_fixed_sequence  # noqa: E402
-from src.matcher.triage import FEATURES, NOT_SURE, Triage  # noqa: E402
+from src.domains.trades import TRIAGE_FEATURES as FEATURES  # noqa: E402
+from src.matcher.triage import NOT_SURE, Triage  # noqa: E402
 
 
 def test_fixed_sequence_stops_at_first_failure():
@@ -45,7 +46,7 @@ def test_triage_sends_unseen_pattern_to_a_person():
     X["signature"] = "0:10000000"
     X["case_id"] = [f"c{i}" for i in range(len(X))]
     y = pd.Series(np.where(X["qty_rel"] > 0.5, "Quantity", "false_alarm"))
-    T = Triage().fit(X, y)
+    T = Triage(FEATURES).fit(X, y)
     T.tau = 0.0
     new = X.head(3).copy()
     new["signature"] = "0:00000010"          # a pattern of differing fields never seen in training

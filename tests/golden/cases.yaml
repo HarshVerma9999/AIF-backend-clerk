@@ -1,0 +1,141 @@
+# Golden cases (M3): small hand-written records whose right answer is known, run through the engine's
+# plain-code parts (exact rules, blocking, tolerance rule, the doubt rule, routing of unseen senders,
+# triage flags, many-to-one batches). Invented data. tests/test_golden.py runs every case.
+#
+# A pair is written "ours_id|theirs_id". Dates are YYYY-MM-DD.
+
+- id: payout-exact
+  why: same reference, amounts, account, name and currency -> one exact match
+  domain: payouts
+  ours:
+    - {record_id: EH1, partner_id: P1, aed_amount: 1000.00, fx_rate: 24.12345, payout_amount: 24123.45, partner_fee: 40.0,
+       payout_ccy: INR, due_date: 2026-12-08, beneficiary_name: Joseph Menon, beneficiary_account: "302532285996", beneficiary_bank: SIMC0453887}
+  theirs:
+    - {record_id: BG1, our_ref: EH1, partner_id: P1, aed_amount: 1000.00, fx_rate: 24.1235, payout_amount: 24123.45, partner_fee: 40.0,
+       payout_ccy: INR, payout_date: 2026-12-08, beneficiary_name: JOSEPH MENON, beneficiary_account: "302532285996", beneficiary_bank: SIMC0453887}
+  expect:
+    exact: ["EH1|BG1"]
+
+- id: payout-fx-rounding
+  why: the partner recomputed the payout from a rate printed to 4 decimals (0.41 apart) -> not exact, but the
+       tolerance rule (payout within 0.05%) pairs it, and triage sees a payout and a rate difference
+  domain: payouts
+  ours:
+    - {record_id: EH2, partner_id: P1, aed_amount: 8227.78, fx_rate: 24.02925, payout_amount: 197707.38, partner_fee: 60.0,
+       payout_ccy: INR, due_date: 2026-12-05, beneficiary_name: Anil Thomas, beneficiary_account: "884712072666", beneficiary_bank: SIMC0560442}
+  theirs:
+    - {record_id: BG2, our_ref: EH2, partner_id: P1, aed_amount: 8227.78, fx_rate: 24.0293, payout_amount: 197707.79, partner_fee: 60.0,
+       payout_ccy: INR, payout_date: 2026-12-04, beneficiary_name: ANIL THOMAS, beneficiary_account: "884712072666", beneficiary_bank: SIMC0560442}
+  expect:
+    exact: []
+    candidates_include: ["EH2|BG2"]
+    tolerance: ["EH2|BG2"]
+    features: {"EH2|BG2": {ref_equal: 1, acct_equal: 1, name_equal: 1, late_days: -1}}
+    flags: {"EH2|BG2": [d_pay, d_rate]}
+
+- id: payout-duplicate
+  why: the partner paid twice -> two lines claim one transfer; even at p = 0.99 the doubt rule sends all three to a person
+  domain: payouts
+  ours:
+    - {record_id: EH3, partner_id: P2, aed_amount: 3784.00, fx_rate: 76.217, payout_amount: 288405.13, partner_fee: 150.0,
+       payout_ccy: PKR, due_date: 2026-12-07, beneficiary_name: Zainab Shah, beneficiary_account: PK87SIMD4126911768711204, beneficiary_bank: ""}
+  theirs:
+    - {record_id: SC1, our_ref: EH3, partner_id: P2, aed_amount: 3784.00, fx_rate: 76.217, payout_amount: 288405.13, partner_fee: 150.0,
+       payout_ccy: PKR, payout_date: 2026-12-07, beneficiary_name: Zainab Shah, beneficiary_account: PK87SIMD4126911768711204, beneficiary_bank: ""}
+    - {record_id: SC2, our_ref: EH3, partner_id: P2, aed_amount: 3784.00, fx_rate: 76.217, payout_amount: 288405.13, partner_fee: 150.0,
+       payout_ccy: PKR, payout_date: 2026-12-08, beneficiary_name: Zainab Shah, beneficiary_account: PK87SIMD4126911768711204, beneficiary_bank: ""}
+  expect:
+    exact: []
+    model: {probabilities: {"EH3|SC1": 0.99, "EH3|SC2": 0.99}, threshold: 0.5,
+            status: {SC1: not_sure, SC2: not_sure, EH3: not_sure}}
+
+- id: payout-name-spelt-two-ways
+  why: the same person, Mohammed / Muhammad -> not exact; triage sees only the name flag
+  domain: payouts
+  ours:
+    - {record_id: EH4, partner_id: P4, aed_amount: 2743.00, fx_rate: 12.95865, payout_amount: 35545.58, partner_fee: 20.0,
+       payout_ccy: EGP, due_date: 2026-12-08, beneficiary_name: Mohammed Hassan, beneficiary_account: EG100902609684163986996539401, beneficiary_bank: ""}
+  theirs:
+    - {record_id: PL1, our_ref: EH4, partner_id: P4, aed_amount: 2743.00, fx_rate: 12.95865, payout_amount: 35545.58, partner_fee: 20.0,
+       payout_ccy: EGP, payout_date: 2026-12-06, beneficiary_name: MUHAMMAD HASSAN, beneficiary_account: EG100902609684163986996539401, beneficiary_bank: ""}
+  expect:
+    exact: []
+    candidates_include: ["EH4|PL1"]
+    flags: {"EH4|PL1": [d_name]}
+
+- id: payout-late
+  why: paid three days after the due date -> triage sees only the late flag
+  domain: payouts
+  ours:
+    - {record_id: EH5, partner_id: P1, aed_amount: 500.00, fx_rate: 24.0, payout_amount: 12000.00, partner_fee: 40.0,
+       payout_ccy: INR, due_date: 2026-12-07, beneficiary_name: Priya Nair, beneficiary_account: "111122223333", beneficiary_bank: SIMA0000001}
+  theirs:
+    - {record_id: BG5, our_ref: EH5, partner_id: P1, aed_amount: 500.00, fx_rate: 24.0, payout_amount: 12000.00, partner_fee: 40.0,
+       payout_ccy: INR, payout_date: 2026-12-10, beneficiary_name: PRIYA NAIR, beneficiary_account: "111122223333", beneficiary_bank: SIMA0000001}
+  expect:
+    exact: ["EH5|BG5"]
+    flags: {"EH5|BG5": [d_late]}
+
+- id: payout-unseen-partner
+  why: a partner never seen in training is routed to a person even at p = 0.99
+  domain: payouts
+  ours:
+    - {record_id: EH6, partner_id: P3, aed_amount: 619.00, fx_rate: 15.75, payout_amount: 9749.25, partner_fee: 25.0,
+       payout_ccy: PHP, due_date: 2026-12-04, beneficiary_name: Mark Garcia, beneficiary_account: "221374323271", beneficiary_bank: SIMAPHM1}
+  theirs:
+    - {record_id: PB1, our_ref: EH6, partner_id: P3, aed_amount: 619.00, fx_rate: 15.75, payout_amount: 9749.26, partner_fee: null,
+       payout_ccy: PHP, payout_date: 2026-12-04, beneficiary_name: Mark Garcia, beneficiary_account: "221374323271", beneficiary_bank: SIMAPHM1}
+  expect:
+    exact: []
+    model: {probabilities: {"EH6|PB1": 0.99}, threshold: 0.5, blocked: [P3], status: {PB1: not_sure, EH6: not_sure}}
+
+- id: payout-batches
+  why: one bank debit per partner day; it must equal the lines' payouts + fees + charges
+  domain: payouts
+  many:
+    - {record_id: a, batch_ref: BP1261207, payout_amount: 100.0, partner_fee: 1.0, payout_date: 2026-12-07}
+    - {record_id: b, batch_ref: BP1261207, payout_amount: 50.0, partner_fee: null, payout_date: 2026-12-07}
+    - {record_id: c, batch_ref: BP2261207, payout_amount: 70.0, partner_fee: 2.0, payout_date: 2026-12-07}
+    - {record_id: d, batch_ref: BP3261207, payout_amount: 30.0, partner_fee: 0.0, payout_date: 2026-12-07}
+  one:
+    - {record_id: x, batch_ref: BP1261207, amount_signed: -156.0, charges: 5.0, booking_date: 2026-12-07}
+    - {record_id: y, batch_ref: BP2261207, amount_signed: -142.0, charges: 0.0, booking_date: 2026-12-07}
+    - {record_id: z, batch_ref: BP3261207, amount_signed: -30.0, charges: 0.0, booking_date: 2026-12-08}
+    - {record_id: w, batch_ref: BP9261207, amount_signed: -10.0, charges: 0.0, booking_date: 2026-12-07}
+  expect:
+    batches: {x: matched, y: break, z: break, w: unpaired}
+
+- id: trade-exact
+  why: every key field agrees -> one exact match
+  domain: trades
+  ours:
+    - {record_id: O1, broker_code: B01, account: A-00001, isin: GB00SM000381, side: B, quantity: 1000, price: 1.5,
+       currency: GBP, gross_amount: 1500.0, commission: 3.0, trade_date: 2026-12-07, settle_date: 2026-12-09,
+       exec_time: "2026-12-07T10:00:00", client_ref: ORD-1}
+  theirs:
+    - {record_id: T1, broker_code: B01, account: A00001, isin: GB00SM000381, side: B, quantity: 1000, price: 1.5,
+       currency: GBP, gross_amount: 1500.0, commission: 3.0, trade_date: 2026-12-07, settle_date: 2026-12-09,
+       exec_time: "2026-12-07T10:00:05", client_ref: ord1}
+  expect:
+    exact: ["O1|T1"]
+
+- id: trade-pence-and-dates
+  why: price printed in pence (150 against 1.50) -> px_rel near 1 but px_rel_unit 0; a fill two business days
+       away is still a candidate, three days away is not
+  domain: trades
+  ours:
+    - {record_id: O2, broker_code: B02, account: A-2, isin: GB00SM000399, side: S, quantity: 500, price: 1.5,
+       currency: GBP, gross_amount: 750.0, commission: 2.0, trade_date: 2026-12-07, settle_date: 2026-12-09,
+       exec_time: "2026-12-07T11:00:00", client_ref: R2}
+    - {record_id: O3, broker_code: B02, account: A-2, isin: GB00SM000399, side: S, quantity: 500, price: 1.5,
+       currency: GBP, gross_amount: 750.0, commission: 2.0, trade_date: 2026-12-02, settle_date: 2026-12-04,
+       exec_time: "2026-12-02T11:00:00", client_ref: R3}
+  theirs:
+    - {record_id: T2, broker_code: B02, account: A-2, isin: GB00SM000399, side: S, quantity: 500, price: 150.0,
+       currency: GBP, gross_amount: 750.0, commission: 2.0, trade_date: 2026-12-09, settle_date: 2026-12-11,
+       exec_time: "2026-12-09T11:00:00", client_ref: R2}
+  expect:
+    exact: []
+    candidates_include: ["O2|T2"]
+    not_candidates: ["O3|T2"]
+    features: {"O2|T2": {px_rel_unit: 0.0, td_diff: 2, ref_equal: 1}}

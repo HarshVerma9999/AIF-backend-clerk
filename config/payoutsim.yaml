@@ -1,0 +1,108 @@
+# UAE exchange-house outward remittance payouts. Every switch lives here.
+# Run:  python -m src.payoutsim.pick_holdouts                (once: writes the git-ignored local file, shows nothing)
+#       python -m src.payoutsim --run trial
+#       python -m src.payoutsim --run eval                    (60 days; needs the hold-outs set)
+#       python -m src.payoutsim --run full --confirm-full     (only after the trial is approved)
+# Everything it writes is invented: the exchange house, partners, banks, people, accounts and rates.
+# FX rates are a synthetic random walk from a plausible level per corridor. No market data is used.
+
+seed: 20261211
+
+runs:
+  trial: {days: 5, transfers_per_day: 400}
+  eval: {days: 60, transfers_per_day: 1000}     # M2+: what the engine trains, calibrates and is scored on
+  full: {days: 250, transfers_per_day: 1000}
+
+# The window is the last N business days of window.calendar up to end_date (N = runs.<run>.days).
+window: {end_date: 2026-12-10, calendar: AE}
+
+# Chronological split of the window by send date, with the same roles as the trade data (M2):
+# train fits the pair scorer, cal_fit calibrates it, cal_select picks the stated-limit threshold,
+# valid is reported, test is locked. Payout days after the window belong to the last split.
+splits:
+  - {name: train, fraction: 0.5}
+  - {name: cal_fit, fraction: 0.1}
+  - {name: cal_select, fraction: 0.15}
+  - {name: valid, fraction: 0.1}
+  - {name: test, fraction: 0.15}
+
+# Leave these empty here. The planter's author sets them in config/payoutsim.local.yaml (git-ignored;
+# run python -m src.payoutsim.pick_holdouts, or copy payoutsim.local.example.yaml), so they never reach git.
+# A held-out layout belongs to one partner, so that partner (and its corridor) appears only in held_out.split.
+# `full` refuses to run while either is unset.
+held_out:
+  split: test
+  break_type: null
+  layouts: []
+
+# Business days. Weekends are general knowledge and NOT VERIFIED. Public holidays are not modelled:
+# a calendar may list holidays only with holidays_verified: true (the loader enforces it).
+calendars:
+  AE: {weekend: [Sat, Sun], note: "UAE five-day week (Saturday-Sunday weekend) from 2022. NOT VERIFIED; holidays not modelled."}
+  IN: {weekend: [Sun], closed_saturdays: [2, 4], note: "Indian banks: Sundays and the 2nd and 4th Saturdays. NOT VERIFIED; holidays not modelled."}
+  PK: {weekend: [Sat, Sun], note: "NOT VERIFIED; holidays not modelled."}
+  PH: {weekend: [Sat, Sun], note: "NOT VERIFIED; holidays not modelled."}
+  EG: {weekend: [Fri, Sat], note: "Egypt Friday-Saturday weekend. NOT VERIFIED; holidays not modelled."}
+
+# rate_start: AED -> payout currency, a plausible level only. Our customer rate = reference x (1 - margin).
+corridors:
+  AED-INR: {country: IN, payout_ccy: INR, calendar: IN, rate_start: 24.15, daily_vol: 0.0015, margin_bps: 50}
+  AED-PKR: {country: PK, payout_ccy: PKR, calendar: PK, rate_start: 76.60, daily_vol: 0.0010, margin_bps: 50}
+  AED-PHP: {country: PH, payout_ccy: PHP, calendar: PH, rate_start: 15.85, daily_vol: 0.0030, margin_bps: 60}
+  AED-EGP: {country: EG, payout_ccy: EGP, calendar: EG, rate_start: 13.05, daily_vol: 0.0040, margin_bps: 70}
+
+our_firm:
+  name: DEMO EXCHANGE HOUSE (SIM) LLC
+  ref_prefix: EH
+  customer_fee: {flat_minor: 2300, high_minor: 2900, band_aed_minor: 500000}   # AED 23 up to AED 5,000, then AED 29
+
+# One partner per corridor, each with its own report layout (R1-R4, defined in src/payoutsim/layouts.py).
+# fee: the partner's charge to us per payout, in the payout currency (minor units), by the AED amount sent.
+# rate_dp: decimals the partner prints the rate with. payout_from_printed_rate: the partner recomputes the
+# payout from that printed rate (so it can differ from ours by the rounding). spread_bps: the agreed tolerance
+# between the partner's applied rate and ours. sla_bdays: payout due within N business days of the first
+# payout-country business day on or after the send date. fee_at_settlement: the fee is not on the report
+# lines but is taken in the daily settlement batch.
+partners:
+  P1: {name: Banyan Grove Payouts (SIM) Pvt Ltd, corridor: AED-INR, layout: R1, weight: 0.35, ref_prefix: BG,
+       rate_dp: 4, payout_from_printed_rate: true, spread_bps: 25, sla_bdays: 1,
+       fee: {flat_minor: 4000, high_minor: 6000, band_aed_minor: 500000}, fee_at_settlement: false,
+       settlement_account: SIMIINBBXXX/004512000187}
+  P2: {name: Saltcliff Remit Network (SIM) Ltd, corridor: AED-PKR, layout: R2, weight: 0.30, ref_prefix: SC,
+       rate_dp: 4, payout_from_printed_rate: false, spread_bps: 30, sla_bdays: 1,
+       fee: {flat_minor: 15000, high_minor: 25000, band_aed_minor: 500000}, fee_at_settlement: false,
+       settlement_account: SIMKPKKAXXX/0012004512000187}
+  P3: {name: Pandan Bay Padala (SIM) Inc, corridor: AED-PHP, layout: R3, weight: 0.20, ref_prefix: PB,
+       rate_dp: 2, payout_from_printed_rate: true, spread_bps: 25, sla_bdays: 0,
+       fee: {flat_minor: 2500, high_minor: 4000, band_aed_minor: 500000}, fee_at_settlement: true,
+       settlement_account: SIMHPHMMXXX/004512000188}
+  P4: {name: Papyrus Lane Transfers (SIM) SAE, corridor: AED-EGP, layout: R4, weight: 0.15, ref_prefix: PL,
+       rate_dp: 6, payout_from_printed_rate: false, spread_bps: 40, sla_bdays: 2,
+       fee: {flat_minor: 2000, high_minor: 3500, band_aed_minor: 500000}, fee_at_settlement: false,
+       settlement_account: SIMEEGCXXXX/1004512000189}
+
+beneficiaries_per_corridor: 1500
+
+# AED sent per transfer: lognormal (median about AED 1,340), clipped; most are whole dirhams.
+amounts: {lognormal_mean: 7.2, lognormal_sigma: 0.9, min_minor: 10000, max_minor: 5000000, whole_dirham_share: 0.8}
+
+breaks:
+  rate: 0.05          # share of transfers with a planted break (the six transfer-level types)
+  weights: {Amount: 0.25, FxRate: 0.15, Missing: 0.15, Duplicate: 0.15, Late: 0.15, Beneficiary: 0.15}
+  batch_rate: 0.05    # share of daily settlement batches whose bank total does not add up (BatchTotal)
+  amount_field_weights: {payout_amount: 0.7, partner_fee: 0.3}        # partner_fee only where fees are on the lines
+  beneficiary_field_weights: {beneficiary_name: 0.5, beneficiary_account: 0.5}
+  fx_spread_multiple: [2.0, 5.0]       # an FxRate break moves the rate this many agreed spreads away
+  late_extra_bdays: [1, 3]             # a Late payout lands this many business days after the due date
+  duplicate_next_day_share: 0.4        # the second payment of a Duplicate lands a business day later
+  batch_mode_weights: {line_dropped: 0.4, line_doubled: 0.3, mis_keyed: 0.3}
+
+# Harmless differences ("lookalikes"). FX rounding follows each partner's rate_dp and payout_from_printed_rate;
+# fees at settlement follow fee_at_settlement; every bank batch line covers many payouts.
+lookalikes:
+  name_variant_rate: 0.08      # partner spells the beneficiary's name another way (Mohammed/Muhammad, Abdul Rahman/Abdulrahman, word order)
+  value_date_gap_rate: 0.15    # bank batch line valued one business day before or after its booking date
+
+# Our settlement account at each partner's bank is prefunded: topped up to target_days x the mean daily
+# batch whenever a day opens below floor_days x the mean daily batch.
+prefunding: {target_days: 3, floor_days: 1.5}

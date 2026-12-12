@@ -1,0 +1,23 @@
+# The eval harness (M3): one command, the same results table for every domain, and the pass rules.
+# Run:  python -m src.evals                   (both domains; exits 1 if any rule fails)
+#       python -m src.evals --save-baseline   (after a change the team accepts: the new automation floor)
+alpha: 0.001          # the stated limit: at most 1 wrong in 1,000 automatic matches
+delta: 0.05           # 95% upper bounds
+split: valid          # the locked test split is never scored here
+
+domains:
+  trades:
+    threshold_method: bonferroni      # v0, as in run_all.py; the M2 proposal (fixed-sequence) is Atharva's call
+    grid: v0                          # 0.50-1.00, step 0.005
+  payouts:
+    run: eval
+    threshold_method: fixed_sequence  # see DECISIONS.md (M2): Bonferroni cannot certify 1 in 1,000 on this run
+    grid: wide                        # 0.10-1.00, step 0.005
+
+# Pass rules. Each is checked per domain on the main method (LightGBM with the stated limit), seen senders.
+pass_rules:
+  limit_upper95_max: 0.001            # the 95% upper bound on wrong automatic matches stays within the limit
+  automation_drop_max: 0.02           # automatic share may not fall more than 2 points below the saved baseline
+  triage_error_upper95_max: 0.05      # triage: upper bound on wrong answers among answered cases
+  triage_missed_breaks_max: 5         # triage: real breaks called a false alarm (a working count: the team sets it)
+  batch_missed_max: 0                 # payouts: planted batch-total breaks passed as matched

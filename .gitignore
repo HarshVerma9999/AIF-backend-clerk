@@ -33,3 +33,7 @@ data/sim/
 .pytest_cache/
 data/notegen/
 config/notegen.local.yaml
+data/payoutsim/
+config/payoutsim.local.yaml
+data/agents/
+data/audit/

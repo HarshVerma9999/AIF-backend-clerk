@@ -10,3 +10,9 @@ lightgbm
 rapidfuzz
 matplotlib
 pytest
+shap               # triage reasons (src/matcher/triage.py)
+numba>=0.68        # shap needs numba; 0.63 refuses NumPy 2.4
+langgraph          # the agent graph (M4)
+mcp>=2             # the MCP tool server (M4)
+ollama             # client for a local Ollama model (M4); the stub agents need no model
+streamlit          # the local approval screen (M5)

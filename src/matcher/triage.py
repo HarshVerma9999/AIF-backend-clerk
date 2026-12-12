@@ -1,7 +1,8 @@
 """Triage (M2, RQ3): for every case the matcher leaves, say whether it is a real break or a false
 alarm, name the break type, or answer Not sure.
 
-Owner: Atharva Soundankar. Written in M2 with Claude Code.
+Owner: Atharva Soundankar. Written in M2 with Claude Code; made domain-generic in the engine and
+adapter split (features, flags and the duplicate key come from the domain spec).
 
 A case is
   * a matched pair whose money, date, account or reference fields differ (time alone is not a case), or
@@ -23,38 +24,40 @@ import numpy as np
 import pandas as pd
 import shap
 
-from src.common.calendar import bday_diff
 from src.common.stats import cp_upper
-from src.matcher.candidates import pair_differences
+
+from .candidates import key_text, pair_differences
+from .features import apply_abs
+from .spec import DomainSpec, all_of
 
 FALSE_ALARM = "false_alarm"
 NOT_SURE = "not_sure"
-FEATURES = ["kind", "qty_rel", "qty_log_ratio", "px_rel", "px_rel_unit", "gross_rel", "comm_rel",
-            "comm_theirs_zero", "td_diff", "sd_diff", "acct_equal", "ref_both", "ref_equal", "inst_score",
-            "same_side_twins", "n_cand"]
-FLAGS = ["d_qty", "d_px", "d_gross", "d_comm", "d_td", "d_sd", "d_acct", "d_ref"]
 KIND = {"pair": 0, "unpaired_theirs": 1, "unpaired_ours": 2}
-_COLS = ["record_id", "broker_code", "isin", "side", "quantity", "price", "gross_amount", "commission",
-         "trade_date", "settle_date", "exec_time", "acct_n", "ref_n", "inst_score"]
 
 
-def _twins(d: pd.DataFrame) -> pd.Series:
+def features_of(spec: DomainSpec) -> list[str]:
+    return list(spec.triage.features)
+
+
+def flags_of(spec: DomainSpec) -> list[str]:
+    return list(spec.triage.flags)
+
+
+def _twins(d: pd.DataFrame, spec: DomainSpec) -> pd.Series:
     """How many other records on the same side look identical (a duplicate's tell)."""
-    k = d[["broker_code", "isin", "side", "quantity", "trade_date"]].astype(str).agg("|".join, axis=1) \
-        + "|" + d["price"].round(4).astype(str)
+    k = key_text(d, spec.triage.twins)
     return k.map(k.value_counts()) - 1
 
 
-def build_cases(stage, matches: pd.DataFrame, status: pd.DataFrame) -> pd.DataFrame:
+def build_cases(stage, matches: pd.DataFrame, status: pd.DataFrame, spec: DomainSpec) -> pd.DataFrame:
     o, t = stage.o, stage.t
-    p = matches[["ours_id", "theirs_id"]].merge(o[_COLS].add_suffix("_o"), left_on="ours_id", right_on="record_id_o") \
-        .merge(t[_COLS].add_suffix("_t"), left_on="theirs_id", right_on="record_id_t")
-    p["td_diff"] = bday_diff(p["trade_date_o"].values, p["trade_date_t"].values)
-    p = pair_differences(p)
-    p["td_diff"], p["sd_diff"] = p["td_diff"].abs(), p["sd_diff"].abs()
-    flags = pd.DataFrame({"d_qty": p.qty_rel > 0, "d_px": p.px_rel > 1e-9, "d_gross": p.gross_rel > 1e-6,
-                          "d_comm": p.comm_rel > 1e-6, "d_td": p.td_diff > 0, "d_sd": p.sd_diff > 0,
-                          "d_acct": p.acct_equal == 0, "d_ref": (p.ref_both == 1) & (p.ref_equal == 0)})
+    FEATURES, FLAGS = features_of(spec), flags_of(spec)
+    cols = list(dict.fromkeys(["record_id", spec.segment_field] + spec.source_fields()
+                              + spec.triage.twins.fields + [f for f, _ in spec.triage.twins.rounded]))
+    p = matches[["ours_id", "theirs_id"]].merge(o[cols].add_suffix("_o"), left_on="ours_id", right_on="record_id_o") \
+        .merge(t[cols].add_suffix("_t"), left_on="theirs_id", right_on="record_id_t")
+    p = apply_abs(pair_differences(p, spec), spec)
+    flags = pd.DataFrame({name: all_of(p, conds) for name, conds in spec.triage.flags.items()})
     p = pd.concat([p, flags], axis=1)
     p = p[flags.any(axis=1)]
     pairs = p.assign(kind=KIND["pair"], same_side_twins=0, n_cand=np.nan, case_id="P:" + p.ours_id + "|" + p.theirs_id,
@@ -62,8 +65,8 @@ def build_cases(stage, matches: pd.DataFrame, status: pd.DataFrame) -> pd.DataFr
 
     n_cand_t = stage.cand.groupby("theirs_id").size()
     n_cand_o = stage.cand.groupby("ours_id").size()
-    twins_t = pd.Series(_twins(t).values, index=t.record_id)
-    twins_o = pd.Series(_twins(o).values, index=o.record_id)
+    twins_t = pd.Series(_twins(t, spec).values, index=t.record_id)
+    twins_o = pd.Series(_twins(o, spec).values, index=o.record_id)
     un = status[status.status == "unpaired"]
     rows = []
     for src, kind, tw, nc in (("theirs", "unpaired_theirs", twins_t, n_cand_t), ("ours", "unpaired_ours", twins_o, n_cand_o)):
@@ -80,13 +83,15 @@ def build_cases(stage, matches: pd.DataFrame, status: pd.DataFrame) -> pd.DataFr
 
 
 def case_labels(cases: pd.DataFrame, rec: pd.DataFrame) -> pd.Series:
-    """Class of each case from per-record labels (record_id, true_trade_id, break_type, is_copy).
-    A pair of two different trades is a wrong match and gets no class (None)."""
+    """Class of each case from per-record labels (record_id, true_id, break_type; the trade
+    domain's true_trade_id is accepted as true_id). A pair of two different underlying items
+    (trades, transfers) is a wrong match and gets no class (None)."""
     r = rec.set_index("record_id")
+    tid_col = "true_id" if "true_id" in r else "true_trade_id"
     out = []
     for kind, rid, oid, tid in zip(cases.kind, cases.record_id, cases.ours_id, cases.theirs_id):
         if kind == KIND["pair"]:
-            if r.at[oid, "true_trade_id"] != r.at[tid, "true_trade_id"]:
+            if r.at[oid, tid_col] != r.at[tid, tid_col]:
                 out.append(None)
                 continue
             bt = r.at[tid, "break_type"]
@@ -97,29 +102,18 @@ def case_labels(cases: pd.DataFrame, rec: pd.DataFrame) -> pd.Series:
     return pd.Series(out, index=cases.index)
 
 
-def rules_baseline(cases: pd.DataFrame) -> np.ndarray:
-    """The plain-rules triage a clerk's spreadsheet would do: first differing field wins."""
-    out = []
-    for c in cases.itertuples():
-        if c.kind != KIND["pair"]:
-            out.append("Duplicate" if c.same_side_twins > 0 else "Missing")
-        elif c.px_rel_unit > 0.0005:
-            out.append("Price")
-        elif c.qty_rel > 0:
-            out.append("Quantity")
-        elif c.td_diff > 0 or c.sd_diff > 0:
-            out.append("Date")
-        elif c.acct_equal == 0:
-            out.append("Account")
-        elif c.comm_rel > 0.01:
-            out.append("Fee")
-        else:
-            out.append(FALSE_ALARM)
-    return np.array(out, dtype=object)
+def rules_baseline(cases: pd.DataFrame, domain) -> np.ndarray:
+    """The plain-rules triage a clerk's spreadsheet would do; each domain writes its own rules."""
+    return domain.rules_baseline(cases)
 
 
 class Triage:
-    def __init__(self, error_target: float = 0.05, delta: float = 0.05, seed: int = 7):
+    def __init__(self, features: list[str], error_target: float = 0.05, delta: float = 0.05, seed: int = 7,
+                 always_to_person: list[str] = ()):
+        """always_to_person: flags (e.g. a changed beneficiary name or account) whose cases go to a person
+        whatever the model says, as a guardrail in plain code."""
+        self.features = list(features)
+        self.always_to_person = list(always_to_person)
         self.error_target, self.delta = error_target, delta
         self.model = lgb.LGBMClassifier(n_estimators=300, learning_rate=0.05, num_leaves=31, min_child_samples=20,
                                         random_state=seed, verbose=-1)
@@ -127,7 +121,7 @@ class Triage:
 
     def fit(self, cases: pd.DataFrame, y: pd.Series) -> "Triage":
         keep = y.notna()
-        self.model.fit(cases.loc[keep, FEATURES], y[keep])
+        self.model.fit(cases.loc[keep, self.features], y[keep])
         self.classes_ = list(self.model.classes_)
         self.seen_signatures = set(cases.loc[keep, "signature"])
         return self
@@ -136,10 +130,10 @@ class Triage:
         """Fixed-sequence over tau, strictest first: keep loosening while the 95% upper bound on the
         error among accepted cases stays within the target."""
         keep = y.notna().values
-        proba = self.model.predict_proba(cases.loc[keep, FEATURES])
+        proba = self.model.predict_proba(cases.loc[keep, self.features])
         pred = np.array(self.classes_, dtype=object)[proba.argmax(1)]
         conf = proba.max(1)
-        known = cases.loc[keep, "signature"].isin(self.seen_signatures).values
+        known = cases.loc[keep, "signature"].isin(self.seen_signatures).values & ~self._forced(cases.loc[keep])
         truth = y[keep].values
         rows, chosen = [], None
         for tau in sorted(grid, reverse=True):
@@ -159,18 +153,24 @@ class Triage:
     def predict(self, cases: pd.DataFrame) -> pd.DataFrame:
         if not len(cases):
             return pd.DataFrame(columns=["case_id", "predicted", "confidence", "answer"])
-        proba = self.model.predict_proba(cases[FEATURES])
+        proba = self.model.predict_proba(cases[self.features])
         pred = np.array(self.classes_, dtype=object)[proba.argmax(1)]
         conf = proba.max(1)
         known = cases["signature"].isin(self.seen_signatures).values
-        answer = np.where((conf >= self.tau) & known, pred, NOT_SURE)
+        forced = self._forced(cases)
+        answer = np.where((conf >= self.tau) & known & ~forced, pred, NOT_SURE)
         return pd.DataFrame({"case_id": cases.case_id.values, "predicted": pred, "confidence": conf,
-                             "unseen_pattern": ~known, "answer": answer})
+                             "unseen_pattern": ~known, "guardrail": forced, "answer": answer})
+
+    def _forced(self, cases: pd.DataFrame) -> np.ndarray:
+        if not self.always_to_person:
+            return np.zeros(len(cases), dtype=bool)
+        return cases[self.always_to_person].fillna(False).astype(bool).any(axis=1).values
 
     def shap_values(self, cases: pd.DataFrame) -> np.ndarray:
         """SHAP values for each case's predicted class: shape (cases, features)."""
-        sv = shap.TreeExplainer(self.model).shap_values(cases[FEATURES])
-        cls = self.model.predict_proba(cases[FEATURES]).argmax(1)
+        sv = shap.TreeExplainer(self.model).shap_values(cases[self.features])
+        cls = self.model.predict_proba(cases[self.features]).argmax(1)
         sv = np.stack(sv, axis=-1) if isinstance(sv, list) else np.asarray(sv)
         if sv.ndim == 2:          # two classes: SHAP gives the second class only; the first is its negative
             return sv * np.where(cls == 1, 1, -1)[:, None]
@@ -180,4 +180,4 @@ class Triage:
         """The k features that pushed hardest toward each case's answer, for the review screen."""
         sv = self.shap_values(cases)
         top = np.argsort(-sv, axis=1)[:, :k]
-        return [", ".join(FEATURES[j] for j in row) for row in top]
+        return [", ".join(self.features[j] for j in row) for row in top]

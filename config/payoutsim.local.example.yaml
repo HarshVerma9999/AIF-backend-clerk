@@ -1,0 +1,6 @@
+# Copy to config/payoutsim.local.yaml (git-ignored) and fill in, or run  python -m src.payoutsim.pick_holdouts
+# to pick both at random without showing them. Only the planter's author edits this.
+# Do not commit the filled-in file and do not tell the matcher's author the values (CLAUDE.md rule 8).
+held_out:
+  break_type: null        # one of: Amount, FxRate, Missing, Duplicate, Late, Beneficiary, BatchTotal
+  layouts: []             # one of R1-R4 (each belongs to one partner; at least one partner must stay in training)

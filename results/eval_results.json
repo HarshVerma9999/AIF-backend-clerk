@@ -1,0 +1,277 @@
+{
+  "generated_at": "2026-12-11T20:27:20",
+  "alpha": 0.001,
+  "delta": 0.05,
+  "split": "valid",
+  "note": "SIMULATED data, valid split. The locked test split is not scored; payout hold-outs are not named.",
+  "domains": {
+    "trades": {
+      "domain": "trades",
+      "split": "valid",
+      "threshold_method": "bonferroni",
+      "threshold": 0.5,
+      "matching": [
+        {
+          "domain": "trades",
+          "method": "Exact rules only",
+          "auto_share": 0.6132430174265935,
+          "auto": 20551,
+          "wrong": 1,
+          "upper95": 0.0002308127310181796,
+          "within_limit": true,
+          "person_share": 0.38648842205777034,
+          "unpaired_share": 0.00026856051563619004,
+          "hidden_breaks": 1,
+          "records": 33512
+        },
+        {
+          "domain": "trades",
+          "method": "Exact + tolerance rules",
+          "auto_share": 0.9521067080448794,
+          "auto": 31907,
+          "wrong": 1,
+          "upper95": 0.00014866913882839868,
+          "within_limit": true,
+          "person_share": 0.04762473143948436,
+          "unpaired_share": 0.00026856051563619004,
+          "hidden_breaks": 1,
+          "records": 33512
+        },
+        {
+          "domain": "trades",
+          "method": "Exact + logistic regression, stated limit",
+          "auto_share": 0.9798281212699929,
+          "auto": 32836,
+          "wrong": 5,
+          "upper95": 0.00032014107625921056,
+          "within_limit": true,
+          "person_share": 0.018262115063260923,
+          "unpaired_share": 0.0019097636667462401,
+          "hidden_breaks": 5,
+          "records": 33512
+        },
+        {
+          "domain": "trades",
+          "method": "Exact + LightGBM, plain 0.5 cut-off",
+          "auto_share": 0.9924206254476009,
+          "auto": 33258,
+          "wrong": 2,
+          "upper95": 0.00018928940507080148,
+          "within_limit": true,
+          "person_share": 0.004565528765815231,
+          "unpaired_share": 0.0030138457865839102,
+          "hidden_breaks": 2,
+          "records": 33512
+        },
+        {
+          "domain": "trades",
+          "method": "Exact + LightGBM, stated limit",
+          "auto_share": 0.986721174504655,
+          "auto": 33067,
+          "wrong": 2,
+          "upper95": 0.0001903826983216606,
+          "within_limit": true,
+          "person_share": 0.010264979708761042,
+          "unpaired_share": 0.0030138457865839102,
+          "hidden_breaks": 2,
+          "records": 33512
+        }
+      ],
+      "triage": {
+        "tau": 0.3,
+        "cases": 5788,
+        "real_breaks": 1705,
+        "answered_share": 0.9670006910850034,
+        "wrong_answered": 88,
+        "error": 0.015722708593889585,
+        "upper95": 0.018742949666278017,
+        "model_accuracy": 0.9517968210089841,
+        "rules_accuracy": 0.531271596406358,
+        "real_break_called_false_alarm": 1,
+        "unseen_type_cases": 199,
+        "unseen_type_sent_to_person": 191,
+        "sent_to_person_by_guardrail": 0,
+        "real_break_called_false_alarm_without_guardrail": 1
+      },
+      "batches": null,
+      "seconds": 32.4
+    },
+    "payouts": {
+      "domain": "payouts",
+      "split": "valid",
+      "threshold_method": "fixed_sequence",
+      "threshold": 0.1,
+      "matching": [
+        {
+          "domain": "payouts",
+          "method": "Exact rules only",
+          "auto_share": 0.6059039359573049,
+          "auto": 3633,
+          "wrong": 0,
+          "upper95": 0.0008242492399818715,
+          "within_limit": true,
+          "person_share": 0.39409606404269515,
+          "unpaired_share": 0.0,
+          "hidden_breaks": 0,
+          "records": 5996
+        },
+        {
+          "domain": "payouts",
+          "method": "Exact + tolerance rules",
+          "auto_share": 0.961974649766511,
+          "auto": 5768,
+          "wrong": 0,
+          "upper95": 0.0005192362101065753,
+          "within_limit": true,
+          "person_share": 0.03802535023348899,
+          "unpaired_share": 0.0,
+          "hidden_breaks": 0,
+          "records": 5996
+        },
+        {
+          "domain": "payouts",
+          "method": "Exact + logistic regression, stated limit",
+          "auto_share": 0.986324216144096,
+          "auto": 5914,
+          "wrong": 0,
+          "upper95": 0.0005064209771188452,
+          "within_limit": true,
+          "person_share": 0.013675783855903937,
+          "unpaired_share": 0.0,
+          "hidden_breaks": 0,
+          "records": 5996
+        },
+        {
+          "domain": "payouts",
+          "method": "Exact + LightGBM, plain 0.5 cut-off",
+          "auto_share": 0.9931621080720481,
+          "auto": 5955,
+          "wrong": 0,
+          "upper95": 0.0005029351605115357,
+          "within_limit": true,
+          "person_share": 0.006837891927951968,
+          "unpaired_share": 0.0,
+          "hidden_breaks": 0,
+          "records": 5996
+        },
+        {
+          "domain": "payouts",
+          "method": "Exact + LightGBM, stated limit",
+          "auto_share": 0.986324216144096,
+          "auto": 5914,
+          "wrong": 0,
+          "upper95": 0.0005064209771188452,
+          "within_limit": true,
+          "person_share": 0.013675783855903937,
+          "unpaired_share": 0.0,
+          "hidden_breaks": 0,
+          "records": 5996
+        }
+      ],
+      "triage": {
+        "tau": 0.3,
+        "cases": 4783,
+        "real_breaks": 290,
+        "answered_share": 0.8833368178967176,
+        "wrong_answered": 2,
+        "error": 0.00047337278106508875,
+        "upper95": 0.001489371300324058,
+        "model_accuracy": 0.9918461216809534,
+        "rules_accuracy": 0.8979719841103909,
+        "real_break_called_false_alarm": 2,
+        "unseen_type_cases": 0,
+        "unseen_type_sent_to_person": 0,
+        "sent_to_person_by_guardrail": 558,
+        "real_break_called_false_alarm_without_guardrail": 14
+      },
+      "batches": {
+        "batches": 16,
+        "auto_matched": 16,
+        "share_auto_matched": 1.0,
+        "wrong_auto_matches": 0,
+        "wrong_share_upper95": 0.1707497229824809,
+        "within_limit": false,
+        "flagged_without_planted_break": 0,
+        "unpaired": 0,
+        "partner_lines_with_no_batch": 0
+      },
+      "seconds": 14.7
+    }
+  },
+  "gates": [
+    {
+      "domain": "trades",
+      "rule": "limit: upper 95% bound on wrong automatic matches",
+      "value": 0.0001903826983216606,
+      "limit": 0.001,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "domain": "trades",
+      "rule": "automation: share auto-matched vs saved baseline",
+      "value": 0.986721174504655,
+      "limit": 0.966721174504655,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "domain": "trades",
+      "rule": "triage: upper 95% bound on wrong answers",
+      "value": 0.018742949666278017,
+      "limit": 0.05,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "domain": "trades",
+      "rule": "triage: real breaks called a false alarm",
+      "value": 1,
+      "limit": 5,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "domain": "payouts",
+      "rule": "limit: upper 95% bound on wrong automatic matches",
+      "value": 0.0005064209771188452,
+      "limit": 0.001,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "domain": "payouts",
+      "rule": "automation: share auto-matched vs saved baseline",
+      "value": 0.986324216144096,
+      "limit": 0.966324216144096,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "domain": "payouts",
+      "rule": "triage: upper 95% bound on wrong answers",
+      "value": 0.001489371300324058,
+      "limit": 0.05,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "domain": "payouts",
+      "rule": "triage: real breaks called a false alarm",
+      "value": 2,
+      "limit": 5,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "domain": "payouts",
+      "rule": "batches: planted batch-total breaks passed as matched",
+      "value": 0,
+      "limit": 0,
+      "passed": true,
+      "note": ""
+    }
+  ],
+  "all_passed": true,
+  "runtime_seconds": 47.2
+}

@@ -114,3 +114,53 @@ def stage3_splits(run: str, t1: bool = False) -> pd.Series:
     key = pd.read_csv(run_dir / "key" / "answer_key.csv", dtype=str, keep_default_na=False,
                       usecols=["record_id", "split"])
     return key.set_index("record_id")["split"]
+
+
+# ---------------- payouts (second domain, src/payoutsim) ----------------
+# Same rules as Stage 3: training labels only for train, cal_fit and cal_select; the test split is
+# scored once with final=True after its files are checked against manifest.json; payout_splits()
+# tells the matcher which split each record is in, and nothing else from the key.
+PAYOUT_ROOT = REPO / "data" / "payoutsim"
+PAYOUT_TRAINING = {"train", "cal_fit", "cal_select"}
+PAYOUT_LOCKED = {"test"}
+
+
+def load_payout_key(run: str, split: str, purpose: str, final: bool = False) -> pd.DataFrame:
+    if purpose not in {"train", "evaluate"}:
+        raise ValueError(f"purpose must be 'train' or 'evaluate', not {purpose!r}")
+    if purpose == "train" and split not in PAYOUT_TRAINING:
+        raise PermissionError(f"training labels are not available for split {split!r}")
+    run_dir = PAYOUT_ROOT / run
+    if split in PAYOUT_LOCKED:
+        if not final:
+            raise PermissionError("the payout test split is scored once, for the final report")
+        if not check_stage3_files(run_dir):
+            raise RuntimeError("payout files changed since they were written")
+    key = pd.read_csv(run_dir / "key" / "answer_key.csv", dtype=str, keep_default_na=False)
+    return key[key["split"] == split].reset_index(drop=True)
+
+
+def payout_splits(run: str) -> pd.Series:
+    """record_id -> split. Only the split leaves the key."""
+    key = pd.read_csv(PAYOUT_ROOT / run / "key" / "answer_key.csv", dtype=str, keep_default_na=False,
+                      usecols=["record_id", "split"])
+    return key.set_index("record_id")["split"]
+
+
+def label_pairs_payout(pairs: pd.DataFrame, run: str, split: str, purpose: str = "train",
+                       final: bool = False) -> pd.Series:
+    """1 if the partner's payout line pays the transfer in our ledger, else 0 (ours_id, theirs_id).
+    Both copies of a duplicate payment pay the same transfer, so both are labelled 1; it is the
+    doubt rule's job not to match both."""
+    key = load_payout_key(run, split, purpose, final)
+    pays = dict(zip(key["record_id"], key["our_ref"]))
+    return (pairs["theirs_id"].map(pays) == pairs["ours_id"]).astype(int)
+
+
+def label_records_payout(record_ids: pd.Series, run: str, split: str, purpose: str = "train",
+                         final: bool = False) -> pd.DataFrame:
+    """Per record: the transfer it belongs to (true_id) and that transfer's break type ('' if none)."""
+    key = load_payout_key(run, split, purpose, final).set_index("record_id")
+    k = key.reindex(record_ids.values)
+    return pd.DataFrame({"record_id": record_ids.values, "true_id": k["our_ref"].fillna("").values,
+                         "break_type": k["break_type"].fillna("").values})

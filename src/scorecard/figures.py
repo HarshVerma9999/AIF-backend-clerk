@@ -14,7 +14,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
-from src.matcher.candidates import FEATURES  # noqa: E402
 from src.scorecard.labels import label_pairs  # noqa: E402
 
 TEXT, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
@@ -36,7 +35,7 @@ plt.rcParams.update({
 def calibration_points(M, st, split: str) -> dict:
     y = label_pairs(st.cand, split, purpose="evaluate").to_numpy()
     s = M.scorers["lgbm"]
-    raw, cal = s.raw(st.cand[FEATURES]), s.proba(st.cand[FEATURES])
+    raw, cal = s.raw(st.cand[M.features]), s.proba(st.cand[M.features])
     bins = np.linspace(0, 1, 11)
     out = {}
     for name, p in (("raw", raw), ("calibrated", cal)):
