@@ -91,3 +91,85 @@ def test_case_detail(tmp_path):
 def test_missing_files_name_the_command(tmp_path):
     with pytest.raises(FileNotFoundError, match="run_stage3.py"):
         C.load_run(tmp_path)
+
+
+fastapi = pytest.importorskip("fastapi")
+pytest.importorskip("httpx")
+from fastapi.testclient import TestClient  # noqa: E402
+
+from src.api.main import Settings, create_app  # noqa: E402
+
+
+@pytest.fixture
+def client(tmp_path):
+    out, res = write_run(tmp_path)
+    s = Settings(run="trial", profile="default", out_dir=out, results_path=res, db_path=tmp_path / "c.sqlite",
+                 records=lambda run: book())
+    return TestClient(create_app(s))
+
+
+def verdict(**kw):
+    body = {"case_id": CID, "ours_id": "O2", "theirs_id": "T1", "verdict": "same_trade",
+            "note": "Broker F prints time to the minute. Same fill.", "clerk": "Demo clerk"}
+    body.update(kw)
+    return body
+
+
+def test_health(client):
+    h = client.get("/api/health").json()
+    assert h["ok"] and h["data"] == "simulated" and h["model_version"] == "stage3-test"
+
+
+def test_overview_counts(client):
+    o = client.get("/api/overview").json()
+    assert o["counts"]["theirs"]["not_sure"] == 1 and o["counts"]["theirs"]["unpaired"] == 1
+    assert o["limit"]["0.001"]["certified"] is False
+
+
+def test_api_lists_and_opens_cases(client):
+    rows = client.get("/api/cases", params={"status": "not_sure"}).json()
+    assert [r["case_id"] for r in rows] == [CID]
+    d = client.get(f"/api/cases/{CID}").json()
+    assert d["theirs"]["record_id"] == "T1" and d["history"] == []
+    assert client.get("/api/cases", params={"status": "maybe"}).status_code == 422
+    assert client.get("/api/cases/trial/default/theirs/NOPE").status_code == 404
+
+
+def test_api_saves_verdict_and_note(client):
+    r = client.post("/api/feedback", json=verdict())
+    assert r.status_code == 201
+    saved = r.json()
+    assert saved["model_version"] == "stage3-test" and saved["note"].startswith("Broker F")
+    rows = client.get("/api/feedback", params={"case_id": CID}).json()
+    assert len(rows) == 1 and rows[0]["verdict"] == "same_trade"
+    assert client.get(f"/api/cases/{CID}").json()["history"][0]["clerk"] == "Demo clerk"
+
+
+def test_api_refuses_a_verdict_outside_the_six(client):
+    r = client.post("/api/feedback", json=verdict(verdict="looks fine"))
+    assert r.status_code == 422 and "six verdicts" in r.json()["detail"]
+    assert client.get("/api/feedback").json() == []
+
+
+def test_api_refuses_real_break_without_type(client):
+    r = client.post("/api/feedback", json=verdict(verdict="real_break"))
+    assert r.status_code == 422 and "break type" in r.json()["detail"]
+    assert client.post("/api/feedback", json=verdict(verdict="real_break", break_type="Quantity")).status_code == 201
+
+
+def test_api_refuses_unknown_case(client):
+    assert client.post("/api/feedback", json=verdict(case_id="trial/default/theirs/NOPE")).status_code == 404
+
+
+def test_earlier_note_from_same_broker_is_shown(client):
+    client.post("/api/feedback", json=verdict())
+    notes = client.get("/api/cases/trial/default/theirs/T9").json()["notes"]
+    assert notes and notes[0]["note"].startswith("Broker F") and notes[0]["clerk"] == "Demo clerk"
+
+
+def test_missing_output_files_say_what_to_run(tmp_path):
+    empty = tmp_path / "none"
+    empty.mkdir()
+    c = TestClient(create_app(Settings(out_dir=empty, db_path=tmp_path / "c.sqlite", records=lambda run: book())))
+    r = c.get("/api/cases")
+    assert r.status_code == 503 and "run_stage3.py" in r.json()["detail"]
