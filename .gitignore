@@ -32,6 +32,7 @@ _deck_preview.html
 data/sim/
 .pytest_cache/
 data/notegen/
+data/out/
 config/notegen.local.yaml
 data/payoutsim/
 config/payoutsim.local.yaml
