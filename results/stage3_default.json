@@ -38,6 +38,7 @@
     "train_pairs": 655,
     "train_positive_pairs": 203,
     "train_exact_matches": 1900,
+    "extra_labelled_pairs": 0,
     "cal_fit_pairs": 96,
     "cal_select_pairs": 40,
     "cal_select_positive_pairs": 22,
@@ -280,7 +281,7 @@
     }
   ],
   "model": {
-    "model_version": "stage3-7c3856194b",
+    "model_version": "stage3-3610887259",
     "method": "Exact + LightGBM, stated limit",
     "alpha": 0.001,
     "threshold": null,
@@ -289,8 +290,9 @@
       0.1,
       1.0
     ],
-    "date_trained": "2026-12-12T16:24:17",
+    "date_trained": "2026-12-12T16:50:03",
     "clerk_verdicts_used": 0,
+    "verdicts_through": null,
     "features": [
       "qty_rel",
       "qty_log_ratio",
@@ -322,5 +324,5 @@
     "px_rel": 12.934740036644584,
     "n_cand_ours": 7.570954400812411
   },
-  "seconds": 3.5
+  "seconds": 6.1
 }
