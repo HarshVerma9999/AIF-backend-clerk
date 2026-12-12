@@ -59,6 +59,7 @@ unresolved_if_empty: [isin]
 tolerance_rule: [[qty_rel, "==", 0], [px_rel, "<=", 0.005], [td_diff, "==", 0], [acct_equal, "==", 1]]
 
 triage:
+  use_comparison: true               # settlement details are compared only after pairing (A1): triage sees them too
   features: [kind, qty_rel, qty_log_ratio, px_rel, px_rel_unit, gross_rel, comm_rel, comm_theirs_zero,
              td_diff, sd_diff, acct_equal, ref_both, ref_equal, inst_score, same_side_twins, n_cand]
   flags:                             # a matched pair becomes a case when any flag is set

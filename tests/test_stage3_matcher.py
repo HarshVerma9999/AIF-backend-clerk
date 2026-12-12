@@ -147,3 +147,44 @@ def test_predict_gives_what_the_dashboard_safety_net_and_learning_job_read():
     sc = score_stage3(*out["methods"]["Exact rules only"], "trial", "cal",
                       records=set(st.o["record_id"]) | set(st.t["record_id"]))
     assert sc["wrong_auto_matches"] == 0 and sc["planted_breaks_passed_as_clean"] == 0
+
+
+# ---------------- A3 Phase 6: triage on Stage 3 ----------------
+
+def test_only_the_stage3_spec_makes_comparison_checks_triage_flags():
+    from src.domains.trades import TRADES
+    from src.matcher.triage import features_of, flags_of
+    cmp = [f"cmp_{c.name}" for c in SPEC.comparison]
+    assert cmp and set(cmp) <= set(features_of(SPEC)) and set(cmp) <= set(flags_of(SPEC))
+    assert not any(f.startswith("cmp_") for f in features_of(TRADES.spec) + flags_of(TRADES.spec))
+
+
+def test_stage3_rules_baseline_reads_the_settlement_checks():
+    from src.matcher.triage import FALSE_ALARM, KIND
+    base = {"kind": KIND["pair"], "same_side_twins": 0, "px_rel_unit": 0.0, "qty_rel": 0.0, "td_diff": 0, "sd_diff": 0,
+            "acct_equal": 1, "comm_rel": 0.0} | {f"cmp_{c.name}": False for c in SPEC.comparison}
+    cases = pd.DataFrame([base, base | {"cmp_place_of_settlement": True}, base | {"cmp_venue_fee": True},
+                          base | {"qty_rel": 0.1, "cmp_receiver": True}])
+    got = list(Stage3Domain().rules_baseline(cases))
+    assert got == [FALSE_ALARM, "Account", "Fee", "Quantity"]
+
+
+def test_triage_labels_are_refused_for_the_test_split():
+    with pytest.raises(PermissionError):
+        Stage3Domain().label_records(pd.Series(["x"]), "test", purpose="train")
+
+
+@pytest.mark.slow
+def test_every_match_with_differences_is_a_triage_case_on_trial():
+    if not (STAGE3_ROOT / "trial" / "manifest.json").exists():
+        pytest.skip("Stage 3 trial data not generated: python -m src.notegen --run trial")
+    from src.matcher.stage3 import predict
+    from src.matcher.triage import build_cases
+    out = predict("trial", "valid")
+    m, s = out["methods"]["Exact + tolerance rules"]          # the method with the most matches to check
+    cases = build_cases(out["stage"], m, s, SPEC)
+    flagged = m[m["differences"] != ""]
+    assert len(flagged) and set("P:" + flagged["ours_id"] + "|" + flagged["theirs_id"]) <= set(cases["case_id"])
+    pairs = cases[cases["case_id"].str.startswith("P:")].set_index("theirs_id")
+    for tid, diff in zip(flagged["theirs_id"], flagged["differences"]):
+        assert {c.name for c in SPEC.comparison if pairs.at[tid, f"cmp_{c.name}"]} == set(diff.split(";"))
