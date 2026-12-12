@@ -27,17 +27,22 @@ import numpy as np
 import pandas as pd
 
 from src.domains.stage3 import Stage3Domain
-from src.matcher.pipeline import MU, Matcher
+from src.matcher.pipeline import MU, STATED_LIMIT, Matcher
 
-MAIN = "Exact + LightGBM, stated limit"
+MAIN = STATED_LIMIT
 METHODS = ["Exact rules only", "Exact + tolerance rules", MAIN]
 ALPHAS = (0.01, 0.005, 0.001)
 GRID = np.round(np.arange(0.10, 1.0001, 0.005), 3)       # the M2 wide grid
 
 
+def matcher(domain) -> Matcher:
+    """The M2 choice, not yet fitted (the learning job refits it with the clerk's verdicts)."""
+    return Matcher(domain, alphas=ALPHAS, grid=GRID, threshold_method="fixed_sequence")
+
+
 def fit(run: str, root=None) -> Matcher:
     """The matcher, trained, calibrated and with its thresholds chosen on the run's training parts."""
-    return Matcher(Stage3Domain(run, root), alphas=ALPHAS, grid=GRID, threshold_method="fixed_sequence").fit()
+    return matcher(Stage3Domain(run, root)).fit()
 
 
 def reasons(stage, matches: pd.DataFrame, status: pd.DataFrame, p: np.ndarray, lam: float | None,
@@ -69,14 +74,15 @@ def reasons(stage, matches: pd.DataFrame, status: pd.DataFrame, p: np.ndarray, l
     return pd.Series([one(r, s) for r, s in zip(status["record_id"], status["status"])], index=status.index)
 
 
-def model_card(M: Matcher, alpha: float, clerk_verdicts: int = 0) -> dict:
+def model_card(M: Matcher, alpha: float) -> dict:
     lam = M.thresholds[("lgbm", alpha)]
+    clerk_verdicts, through = M.fit_report.get("clerk_verdicts_used", 0), M.fit_report.get("verdicts_through")
     ident = json.dumps({"run": M.domain.run, "features": M.features, "thresholds": M.fit_report["thresholds"],
-                        "verdicts": clerk_verdicts}, sort_keys=True)
+                        "verdicts": clerk_verdicts, "through": through}, sort_keys=True)
     return {"model_version": "stage3-" + hashlib.sha256(ident.encode()).hexdigest()[:10],
             "method": MAIN, "alpha": alpha, "threshold": lam, "threshold_method": "fixed_sequence",
             "grid": [float(GRID.min()), float(GRID.max())], "date_trained": datetime.now().isoformat(timespec="seconds"),
-            "clerk_verdicts_used": clerk_verdicts, "features": M.features}
+            "clerk_verdicts_used": clerk_verdicts, "verdicts_through": through, "features": M.features}
 
 
 def predict(run: str, split: str = "test", alpha: float = 0.001, matcher: Matcher | None = None, root=None) -> dict:
