@@ -29,6 +29,8 @@ from src.matcher.compare import differences
 from src.matcher.scorer import GRID, PairScorer, select_threshold
 from src.matcher.spec import DomainSpec, all_of
 
+STATED_LIMIT = "Exact + LightGBM, stated limit"      # the method the product uses
+
 MU = 0.05          # at or below this probability a pair is "not matched" (set for workload)
 
 
@@ -205,10 +207,16 @@ class Matcher:
         self.threshold_tables_pair: dict[tuple[str, float], pd.DataFrame] = {}
         self.fit_report: dict = {}
 
-    def fit(self) -> "Matcher":
+    def fit(self, extra: pd.DataFrame | None = None) -> "Matcher":
+        """extra: more labelled pairs for the scorer only (feature columns and y), such as the clerk's
+        verdicts (A3). Calibration and the threshold still use only the calibration days."""
         d, seg = self.domain, self.spec.segment_field
         tr = d.stage("train")
         y = d.label_pairs(tr.cand, "train", purpose="train")
+        X_tr, y_tr = tr.cand[self.features], y
+        if extra is not None and len(extra):
+            X_tr = pd.concat([X_tr, extra[self.features]], ignore_index=True)
+            y_tr = pd.concat([pd.Series(np.asarray(y)), extra["y"].astype(int)], ignore_index=True)
         self.seen_segments = set(tr.t[seg])
         cf = d.stage("cal_fit")
         y_cf = d.label_pairs(cf.cand, "cal_fit", purpose="train")
@@ -217,7 +225,7 @@ class Matcher:
         y_ex = d.label_pairs(cs.exact, "cal_select", purpose="train").to_numpy()
         m_exact, k_exact = int(len(y_ex)), int((y_ex == 0).sum())
         for kind in ("logreg", "lgbm"):
-            s = PairScorer(kind).fit(tr.cand[self.features], y).calibrate(cf.cand[self.features], y_cf)
+            s = PairScorer(kind).fit(X_tr, y_tr).calibrate(cf.cand[self.features], y_cf)
             self.scorers[kind] = s
             p_cs = s.proba(cs.cand[self.features])
             for a in self.alphas:
@@ -232,6 +240,7 @@ class Matcher:
         self.fit_report = {
             "train_pairs": int(len(tr.cand)), "train_positive_pairs": int(y.sum()),
             "train_exact_matches": int(len(tr.exact)),
+            "extra_labelled_pairs": int(len(extra)) if extra is not None else 0,
             "cal_fit_pairs": int(len(cf.cand)), "cal_select_pairs": int(len(cs.cand)),
             "cal_select_positive_pairs": int(y_cs.sum()),
             "cal_select_exact_matches": m_exact, "cal_select_exact_wrong": k_exact,
@@ -256,7 +265,7 @@ class Matcher:
                 decide_model(st, p["logreg"], self.thresholds[("logreg", alpha)], held, stage_name="logreg"),
             "Exact + LightGBM, plain 0.5 cut-off":
                 decide_model(st, p["lgbm"], 0.5, set(), greedy=True, stage_name="lgbm 0.5"),
-            "Exact + LightGBM, stated limit":
+            STATED_LIMIT:
                 decide_model(st, p["lgbm"], self.thresholds[("lgbm", alpha)], held, stage_name="lgbm"),
             f"Exact + LightGBM, stated limit, held-out {label} not routed":
                 decide_model(st, p["lgbm"], self.thresholds[("lgbm", alpha)], set(), stage_name="lgbm"),

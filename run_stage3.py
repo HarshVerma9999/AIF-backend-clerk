@@ -62,6 +62,17 @@ def _needed(alpha: float, delta: float = 0.05) -> int:
     return n
 
 
+def write_outputs(pred: dict, run: str, profile: str) -> Path:
+    """The 4b files the dashboard, the safety net and the learning job read."""
+    out_dir = REPO / "data" / "out" / run / profile
+    out_dir.mkdir(parents=True, exist_ok=True)
+    pred["matches"][["ours_id", "theirs_id", "stage", "score", "differences"]].to_csv(out_dir / "matches.csv", index=False)
+    pred["status"][["record_id", "source", "status", "reason"]].to_csv(out_dir / "status.csv", index=False)
+    pred["candidates"].to_csv(out_dir / "candidates.csv", index=False)
+    (out_dir / "model.json").write_text(json.dumps(pred["model"], indent=2), encoding="utf-8")
+    return out_dir
+
+
 def main(run: str, profile: str) -> None:
     t0 = time.time()
     print(f"1/4  fitting on run {run!r} (fit, calibrate, select parts) ...")
@@ -80,13 +91,7 @@ def main(run: str, profile: str) -> None:
     at_lam = int(unique_above(st.cand, p, lam).sum()) if lam is not None else 0
 
     print("4/4  writing the output files ...")
-    out_dir = REPO / "data" / "out" / run / profile
-    out_dir.mkdir(parents=True, exist_ok=True)
-    m = pred["matches"]
-    m[["ours_id", "theirs_id", "stage", "score", "differences"]].to_csv(out_dir / "matches.csv", index=False)
-    pred["status"][["record_id", "source", "status", "reason"]].to_csv(out_dir / "status.csv", index=False)
-    pred["candidates"].to_csv(out_dir / "candidates.csv", index=False)
-    (out_dir / "model.json").write_text(json.dumps(pred["model"], indent=2), encoding="utf-8")
+    out_dir = write_outputs(pred, run, profile)
 
     parts = {PART_OF[s]: {"ours": int(len(M.domain.stage(s).o)), "theirs": int(len(M.domain.stage(s).t)),
                           "exact_matches": int(len(M.domain.stage(s).exact)),
