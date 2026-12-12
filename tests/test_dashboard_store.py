@@ -93,3 +93,62 @@ def test_a_changed_row_breaks_the_chain(tmp_path):
     con.commit()
     ok, bad, checked = store.verify_chain(con)
     assert not ok and bad == 2 and checked == 2
+
+
+def test_no_action_runs_without_approval(tmp_path):
+    con = store.connect(tmp_path / "c.sqlite")
+    a = store.propose_action(con, "broker_query", "Please confirm the quantity for OR-61190.", "triage")
+    assert a["status"] == "pending"
+    assert "action_run" not in [e["kind"] for e in store.list_events(con)]
+    done = store.approve_action(con, a["id"], "Demo clerk")
+    assert done["status"] == "approved" and done["decided_by"] == "Demo clerk"
+    kinds = [e["kind"] for e in store.list_events(con)]
+    assert kinds[:2] == ["action_run", "action_approved"]          # newest first
+    with pytest.raises(store.StoreError, match="already approved"):
+        store.approve_action(con, a["id"], "Demo clerk")
+
+
+def test_approval_needs_a_named_person(tmp_path):
+    con = store.connect(tmp_path / "c.sqlite")
+    a = store.propose_action(con, "close_case", "Close case NS-03 as matched.", "triage")
+    with pytest.raises(store.StoreError, match="named person"):
+        store.approve_action(con, a["id"], " ")
+    assert store.get_action(con, a["id"])["status"] == "pending"
+
+
+def test_rejection_needs_a_reason(tmp_path):
+    con = store.connect(tmp_path / "c.sqlite")
+    a = store.propose_action(con, "close_case", "Close case NS-03 as matched.", "triage")
+    with pytest.raises(store.StoreError, match="reason"):
+        store.reject_action(con, a["id"], "Demo clerk", "")
+    r = store.reject_action(con, a["id"], "Demo clerk", "Quantity differs")
+    assert r["status"] == "rejected" and r["reason"] == "Quantity differs"
+    assert "action_run" not in [e["kind"] for e in store.list_events(con)]
+
+
+def test_audit_checks_are_counted(tmp_path):
+    con = store.connect(tmp_path / "c.sqlite")
+    store.record_audit_check(con, "O1", "T1", "random", "confirmed", "Demo clerk")
+    store.record_audit_check(con, "O2", "T2", "random", "rejected", "Demo clerk")
+    store.record_audit_check(con, "O3", "T3", "lowest_score", "rejected", "Demo clerk")
+    assert store.audit_check_counts(con) == {"checked": 2, "wrong": 1}
+    with pytest.raises(store.StoreError):
+        store.record_audit_check(con, "O4", "T4", "random", "maybe", "Demo clerk")
+
+
+def test_verify_command(tmp_path):
+    path = tmp_path / "c.sqlite"
+    con = store.connect(path)
+    save(con)
+    con.close()
+    ok = subprocess.run([sys.executable, "-m", "src.approval", "verify", "--db", str(path)], cwd=REPO,
+                        capture_output=True, text=True)
+    assert ok.returncode == 0 and "intact" in ok.stdout
+    con = sqlite3.connect(path)
+    con.execute("DROP TRIGGER events_no_update")
+    con.execute("UPDATE events SET actor = 'someone else' WHERE seq = 1")
+    con.commit()
+    con.close()
+    bad = subprocess.run([sys.executable, "-m", "src.approval", "verify", "--db", str(path)], cwd=REPO,
+                         capture_output=True, text=True)
+    assert bad.returncode == 1 and "broken at event #1" in bad.stdout

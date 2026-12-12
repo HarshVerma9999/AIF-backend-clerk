@@ -138,3 +138,89 @@ def list_feedback(con: sqlite3.Connection, case_id: str | None = None) -> list[d
     if case_id:
         q, args = q + " WHERE case_id = ?", [case_id]
     return [dict(r) for r in con.execute(q + " ORDER BY time, rowid", args)]
+
+
+# ---------------------------------------------------------------- the approval gate
+def propose_action(con: sqlite3.Connection, kind: str, draft: str, proposed_by: str, case_id: str = "") -> dict:
+    """A proposed action waits as pending. Nothing runs until a named person approves it."""
+    if not (draft or "").strip():
+        raise StoreError("An action needs a draft.")
+    cur = con.execute("INSERT INTO actions (kind, case_id, draft, proposed_by, time) VALUES (?,?,?,?,?)",
+                      (kind, case_id, draft.strip(), proposed_by, now()))
+    con.commit()
+    append_event(con, "action_proposed", proposed_by, case_id, {"action_id": cur.lastrowid, "kind": kind})
+    return get_action(con, cur.lastrowid)
+
+
+def get_action(con: sqlite3.Connection, action_id: int) -> dict:
+    r = con.execute("SELECT * FROM actions WHERE id = ?", (action_id,)).fetchone()
+    if r is None:
+        raise StoreError(f"There is no action {action_id}.")
+    return dict(r)
+
+
+def list_actions(con: sqlite3.Connection, status: str | None = None) -> list[dict]:
+    q, args = "SELECT * FROM actions", []
+    if status:
+        q, args = q + " WHERE status = ?", [status]
+    return [dict(r) for r in con.execute(q + " ORDER BY id DESC", args)]
+
+
+def _decide(con: sqlite3.Connection, action_id: int, clerk: str, status: str, reason: str = "") -> dict:
+    a = get_action(con, action_id)
+    if a["status"] != "pending":
+        raise StoreError(f"Action {action_id} is already {a['status']}.")
+    con.execute("UPDATE actions SET status = ?, decided_by = ?, reason = ?, decided_at = ? WHERE id = ?",
+                (status, clerk, reason, now(), action_id))
+    con.commit()
+    return get_action(con, action_id)
+
+
+def approve_action(con: sqlite3.Connection, action_id: int, clerk: str) -> dict:
+    """A named person approves; then the stub runs. The stub only writes to the log: nothing leaves the laptop."""
+    clerk = (clerk or "").strip()
+    if not clerk:
+        raise StoreError("Only a named person can approve an action.")
+    a = _decide(con, action_id, clerk, "approved")
+    append_event(con, "action_approved", clerk, a["case_id"], {"action_id": action_id})
+    append_event(con, "action_run", "stub", a["case_id"],
+                 {"action_id": action_id, "kind": a["kind"], "effect": "logged only; nothing left the laptop"})
+    return a
+
+
+def reject_action(con: sqlite3.Connection, action_id: int, clerk: str, reason: str) -> dict:
+    clerk, reason = (clerk or "").strip(), (reason or "").strip()
+    if not clerk:
+        raise StoreError("Only a named person can reject an action.")
+    if not reason:
+        raise StoreError("Give a reason for rejecting the action.")
+    a = _decide(con, action_id, clerk, "rejected", reason)
+    append_event(con, "action_rejected", clerk, a["case_id"], {"action_id": action_id, "reason": reason})
+    return a
+
+
+# ---------------------------------------------------------------- audit sample (H3, Net 1)
+def record_audit_check(con: sqlite3.Connection, ours_id: str, theirs_id: str, picked_because: str, result: str,
+                       clerk: str) -> dict:
+    """A person's check of one automatic match picked for the audit sample."""
+    if picked_because not in ("random", "lowest_score"):
+        raise StoreError("picked_because must be random or lowest_score.")
+    if result not in ("confirmed", "rejected"):
+        raise StoreError("The result must be confirmed or rejected.")
+    clerk = (clerk or "").strip()
+    if not clerk:
+        raise StoreError("Enter your name before checking a match.")
+    row = {"ours_id": ours_id, "theirs_id": theirs_id, "picked_because": picked_because, "result": result,
+           "clerk": clerk, "time": now()}
+    con.execute("INSERT INTO audit_checks (ours_id, theirs_id, picked_because, result, clerk, time) VALUES (?,?,?,?,?,?)",
+                list(row.values()))
+    con.commit()
+    append_event(con, "audit_check", clerk, "", row)
+    return row
+
+
+def audit_check_counts(con: sqlite3.Connection, picked_because: str = "random") -> dict:
+    """Checks and wrong matches among the random part of the sample: the part the error bound uses."""
+    r = con.execute("SELECT COUNT(*) AS n, SUM(result = 'rejected') AS k FROM audit_checks WHERE picked_because = ?",
+                    (picked_because,)).fetchone()
+    return {"checked": int(r["n"]), "wrong": int(r["k"] or 0)}
