@@ -2,6 +2,10 @@
 
 You are helping a student team of four build a course prototype. They are not deep technical experts and work on MacBooks. Explain steps simply, one at a time.
 
+## Start here (12 to 13 December 2026)
+
+Read `MASTER_INSTRUCTIONS.md` first and follow its Section 1. It says who does which task in the last two days, which files each member may change, and how branches and pull requests work. Where it and the older notes below disagree about what to build now, it wins. The hard rules below still hold.
+
 ## Read these first, in this order
 
 1. `README.md`
