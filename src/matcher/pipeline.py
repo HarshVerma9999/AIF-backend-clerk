@@ -5,14 +5,18 @@ report; made domain-generic in M2 (engine and adapter split). A domain adapter (
 reads a split's files, prepares them and gives training labels; this module never names a field.
 
 Input: a split's records, from a domain adapter.
-Output, per method: matches (ours_id, theirs_id, stage, score) and a status for every
-record: "matched", "not_sure" (a person decides) or "unpaired" (no partner: break queue).
+Output, per method: matches (ours_id, theirs_id, stage, score, and differences when the domain
+spec lists a field comparison) and a status for every record: "matched", "not_sure" (a person decides) or "unpaired" (no partner: break queue).
 
 Safety rules in code, not in a prompt:
   * If a record has two pairs above the threshold, neither is matched: both become Not sure.
   * Senders (brokers, partners) never seen in training are routed to Not sure (exact rules still apply).
   * The answer key is never read here; training labels come only through the domain adapter,
     which takes them from the scorecard (src.scorecard.labels, purpose="train").
+  * The stated limit is on every automatic match, so the exact-rule matches on the calibration
+    days count when the threshold is chosen, not only the model's matches (A1).
+  * Every automatic match is compared field by field afterwards (compare.differences): it is
+    clean, or matched with differences and flagged for triage (A1).
 """
 from __future__ import annotations
 
@@ -21,6 +25,7 @@ import pandas as pd
 
 from src.common.stats import cp_upper
 from src.matcher.candidates import candidate_pairs, exact_rules
+from src.matcher.compare import differences
 from src.matcher.scorer import GRID, PairScorer, select_threshold
 from src.matcher.spec import DomainSpec, all_of
 
@@ -112,6 +117,15 @@ def decide_model(stage: Stage, p: np.ndarray, lam: float | None, blocked_brokers
     return matches, _status(stage, matches, unsure_t, unsure_o)
 
 
+def with_differences(stage: Stage, matches: pd.DataFrame) -> pd.DataFrame:
+    """Add the field comparison: '' for a clean match, else the checks that fail.
+    A domain whose spec lists no comparison is returned unchanged."""
+    if not stage.spec.comparison:
+        return matches
+    d = differences(matches, stage.o, stage.t, stage.spec.comparison, stage.spec.segment_field)
+    return matches.assign(differences=d.values)
+
+
 def unique_above(cand: pd.DataFrame, p: np.ndarray, lam: float) -> np.ndarray:
     """Mask of candidate pairs that become automatic matches at threshold lam
     (above lam, and no rival pair above lam for either record)."""
@@ -124,35 +138,49 @@ def unique_above(cand: pd.DataFrame, p: np.ndarray, lam: float) -> np.ndarray:
     return mask
 
 
+def _count(cand: pd.DataFrame, p: np.ndarray, y: np.ndarray, lam: float, m_exact: int, k_exact: int) -> dict:
+    """Automatic matches at threshold lam and how many are wrong: the model's matches plus the
+    exact-rule matches made on the same days, because the limit is on every automatic match."""
+    mask = unique_above(cand, p, lam)
+    m_model, k_model = int(mask.sum()), int((y[mask] == 0).sum())
+    return {"lambda": float(lam), "m": m_exact + m_model, "k": k_exact + k_model,
+            "m_model": m_model, "k_model": k_model, "m_exact": m_exact, "k_exact": k_exact}
+
+
 def select_threshold_on_matches(cand: pd.DataFrame, p: np.ndarray, y: np.ndarray, alpha: float,
-                                delta: float = 0.05, grid: np.ndarray = GRID):
+                                delta: float = 0.05, grid: np.ndarray = GRID,
+                                m_exact: int = 0, k_exact: int = 0):
     """Equation (3) applied to what the limit measures: the automatic matches the system
-    actually makes at each threshold (after the one-to-one doubt rule), not every pair."""
+    actually makes at each threshold (after the one-to-one doubt rule), not every pair,
+    plus the exact-rule matches on the same days (m_exact of them, k_exact wrong)."""
     level = 1 - delta / len(grid)
     rows = []
     for lam in grid:
-        mask = unique_above(cand, p, lam)
-        m, k = int(mask.sum()), int((y[mask] == 0).sum())
-        rows.append({"lambda": float(lam), "m": m, "k": k, "upper": cp_upper(k, m, level)})
+        r = _count(cand, p, y, lam, m_exact, k_exact)
+        rows.append({**r, "upper": cp_upper(r["k"], r["m"], level)})
     table = pd.DataFrame(rows)
     ok = table[(table["upper"] <= alpha) & (table["m"] > 0)]
     return (float(ok["lambda"].min()) if len(ok) else None), table
 
 
 def select_threshold_fixed_sequence(cand: pd.DataFrame, p: np.ndarray, y: np.ndarray, alpha: float,
-                                    delta: float = 0.05, grid: np.ndarray = GRID):
+                                    delta: float = 0.05, grid: np.ndarray = GRID,
+                                    m_exact: int = 0, k_exact: int = 0):
     """Fixed-sequence testing (M2). Thresholds are tested from strictest to loosest, each at the
     full level 1 - delta, and testing stops at the first threshold whose upper bound exceeds alpha.
     The order is fixed before the labels are seen, so the family-wise error stays at delta with no
     Bonferroni split. Thresholds with no automatic match carry no evidence and are skipped; which
-    ones they are depends only on the scores, never on the labels."""
+    ones they are depends only on the scores, never on the labels.
+
+    The exact-rule matches on the same days count at every threshold (m_exact, k_exact). A
+    threshold where the model makes no match still has no evidence of its own, so it is
+    skipped as before; the exact-rule count alone cannot pass it."""
     rows, chosen = [], None
     for lam in sorted(grid, reverse=True):
-        mask = unique_above(cand, p, lam)
-        m, k = int(mask.sum()), int((y[mask] == 0).sum())
-        u = cp_upper(k, m, 1 - delta)
-        rows.append({"lambda": float(lam), "m": m, "k": k, "upper": u})
-        if m == 0:
+        r = _count(cand, p, y, lam, m_exact, k_exact)
+        u = cp_upper(r["k"], r["m"], 1 - delta)
+        rows.append({**r, "upper": u})
+        if r["m_model"] == 0:
             continue
         if u > alpha:
             break
@@ -186,12 +214,15 @@ class Matcher:
         y_cf = d.label_pairs(cf.cand, "cal_fit", purpose="train")
         cs = d.stage("cal_select")
         y_cs = d.label_pairs(cs.cand, "cal_select", purpose="train").to_numpy()
+        y_ex = d.label_pairs(cs.exact, "cal_select", purpose="train").to_numpy()
+        m_exact, k_exact = int(len(y_ex)), int((y_ex == 0).sum())
         for kind in ("logreg", "lgbm"):
             s = PairScorer(kind).fit(tr.cand[self.features], y).calibrate(cf.cand[self.features], y_cf)
             self.scorers[kind] = s
             p_cs = s.proba(cs.cand[self.features])
             for a in self.alphas:
-                lam, table = THRESHOLD_METHODS[self.threshold_method](cs.cand, p_cs, y_cs, a, self.delta, self.grid)
+                lam, table = THRESHOLD_METHODS[self.threshold_method](
+                    cs.cand, p_cs, y_cs, a, self.delta, self.grid, m_exact=m_exact, k_exact=k_exact)
                 self.thresholds[(kind, a)] = lam
                 self.threshold_tables[(kind, a)] = table
                 lam_p, table_p = select_threshold(p_cs, y_cs, a, self.delta)
@@ -203,6 +234,7 @@ class Matcher:
             "train_exact_matches": int(len(tr.exact)),
             "cal_fit_pairs": int(len(cf.cand)), "cal_select_pairs": int(len(cs.cand)),
             "cal_select_positive_pairs": int(y_cs.sum()),
+            "cal_select_exact_matches": m_exact, "cal_select_exact_wrong": k_exact,
             # a domain whose hold-outs are secret reports only how many senders training saw
             f"seen_{label}": sorted(self.seen_segments) if self.spec.report_segments else len(self.seen_segments),
             "thresholds": {f"{k}@{a}": v for (k, a), v in self.thresholds.items()},
@@ -234,4 +266,5 @@ class Matcher:
         for a in self.alphas:
             out[f"LightGBM limit alpha={a}"] = decide_model(st, p["lgbm"], self.thresholds[("lgbm", a)],
                                                             held, stage_name="lgbm")
+        out = {name: (with_differences(st, m), s) for name, (m, s) in out.items()}
         return {"methods": out, "stage": st, "p": p, "held_out": sorted(held)}

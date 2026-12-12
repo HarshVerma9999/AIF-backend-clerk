@@ -4,6 +4,8 @@ It takes the matcher's decisions and the answer key and reports, for every metho
   * wrong automatic matches: count, share, and the exact 95% Clopper-Pearson upper bound
   * how much was decided automatically, sent to a person, or left unpaired (break queue)
   * whether any planted break was hidden by a wrong match
+  * how many automatic matches are clean and how many are matched with differences
+  * where every planted break ended up, and how many passed as clean matches
   * the same split by brokers seen in training and brokers held out
 """
 from __future__ import annotations
@@ -27,9 +29,48 @@ def true_pair_trades(key: pd.DataFrame) -> set[int]:
     return set(sides[sides == 2].index)
 
 
+OUTCOMES = ["matched_with_differences", "sent_to_person", "break_queue", "passed_as_clean"]
+
+
+def break_outcomes(matches: pd.DataFrame, status: pd.DataFrame, key: pd.DataFrame) -> dict:
+    """Where each trade ended up, by planted break type, for seen and held-out brokers.
+
+    A trade's records are each: in a clean match, in a match with differences, sent to a
+    person, or left without a partner. A planted break has passed as clean only if every
+    record of the trade sits in a clean match: nobody would look at it again. Otherwise the
+    trade counts under the first of OUTCOMES that any of its records reached."""
+    diff = pd.concat([pd.Series(matches["differences"].values, index=matches["ours_id"].values),
+                      pd.Series(matches["differences"].values, index=matches["theirs_id"].values)])
+    diff = diff[~diff.index.duplicated()]
+    st = status.drop_duplicates("record_id").set_index("record_id")["status"]
+    k = key[["record_id", "true_trade_id", "break_type", "held_out_broker"]].copy()
+    in_match = k["record_id"].map(diff)
+    k["state"] = k["record_id"].map(st).map({"not_sure": "sent_to_person", "unpaired": "break_queue"})
+    k.loc[in_match.notna(), "state"] = in_match[in_match.notna()].map(
+        lambda d: "matched_with_differences" if d else "passed_as_clean")
+    k["rank"] = k["state"].map({o: i for i, o in enumerate(OUTCOMES)})
+    trades = k.groupby("true_trade_id").agg(break_type=("break_type", "first"),
+                                            held_out=("held_out_broker", "first"), rank=("rank", "min"))
+    trades["outcome"] = trades["rank"].map(dict(enumerate(OUTCOMES)))
+
+    def table(tr: pd.DataFrame) -> dict:
+        planted = tr[tr["break_type"] != ""]
+        by_type = {bt: {o: int((g["outcome"] == o).sum()) for o in OUTCOMES} | {"total": int(len(g))}
+                   for bt, g in planted.groupby("break_type")}
+        clean = tr[tr["break_type"] == ""]
+        return {"by_type": by_type, "planted_breaks": int(len(planted)),
+                "planted_breaks_passed_as_clean": int((planted["outcome"] == "passed_as_clean").sum()),
+                "trades_without_break": int(len(clean)),
+                "trades_without_break_flagged": int((clean["outcome"] == "matched_with_differences").sum())}
+
+    return {"all": table(trades), "seen_brokers": table(trades[~trades["held_out"]]),
+            "held_out_brokers": table(trades[trades["held_out"]])}
+
+
 def score(matches: pd.DataFrame, status: pd.DataFrame, split: str, final: bool = False,
           alpha: float = 0.001) -> dict:
-    """matches: ours_id, theirs_id, stage. status: record_id, source, status."""
+    """matches: ours_id, theirs_id, stage (and differences, when the field comparison ran).
+    status: record_id, source, status."""
     key, tt, brk = _truth(split, final)
     held = dict(zip(key["record_id"], key["held_out_broker"]))
     m = matches.copy()
@@ -46,7 +87,14 @@ def score(matches: pd.DataFrame, status: pd.DataFrame, split: str, final: bool =
     def block(mm: pd.DataFrame, st: pd.DataFrame, n_true: int) -> dict:
         k, n = int(mm["wrong"].sum()), int(len(mm))
         nt = max(1, len(st))
+        compared = {}
+        if "differences" in mm.columns:
+            n_diff = int((mm["differences"] != "").sum())
+            compared = {"matched_clean": n - n_diff, "matched_with_differences": n_diff,
+                        "share_matched_clean": (n - n_diff) / nt,
+                        "share_matched_with_differences": n_diff / nt}
         return {
+            **compared,
             "auto_matches": n, "wrong_auto_matches": k,
             "wrong_share": (k / n) if n else 0.0, "wrong_share_upper95": cp_upper(k, n),
             "within_limit": cp_upper(k, n) <= alpha if n else True,
@@ -71,6 +119,9 @@ def score(matches: pd.DataFrame, status: pd.DataFrame, split: str, final: bool =
         "n_confirmations": n_theirs,
         "n_true_pairs": len(pairs),
     }
+    if "differences" in m.columns:
+        for grp, table in break_outcomes(m, status, key).items():
+            out[grp]["break_outcomes"] = table
     return out
 
 

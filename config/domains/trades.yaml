@@ -69,6 +69,17 @@ triage:
     fields: [broker_code, isin, side, quantity, trade_date]
     rounded: [[price, 4]]
 
+# Field comparison after pairing (A1): every automatic match is clean or matched with differences.
+# printed_decimals allows half a unit in the last decimal each broker printed; abs_tol is one penny.
+comparison:
+  - {name: quantity,    kind: equal,            field: quantity}
+  - {name: price,       kind: printed_decimals, field: price}
+  - {name: gross,       kind: abs_tol,          field: gross_amount, tol: 0.01}
+  - {name: commission,  kind: abs_tol,          field: commission, tol: 0.01}
+  - {name: trade_date,  kind: equal,            field: trade_date}
+  - {name: settle_date, kind: equal,            field: settle_date}
+  - {name: account,     kind: equal,            field: acct_n}
+
 # Investigation (M4): what the stub Investigator and the Verifier know about this domain. The first check
 # that holds names the break; a record with no partner is a Duplicate if it has a twin, else Missing.
 investigation:

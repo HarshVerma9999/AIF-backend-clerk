@@ -4,6 +4,8 @@ The locked test set is not touched.
   1. Threshold: v0 (Bonferroni, grid 0.50-1.00) vs a wider grid, Bonferroni vs fixed-sequence.
   2. Ablation: the chosen method without rank_in_theirs.
   3. Triage: LightGBM + SHAP vs a plain-rules baseline, Not sure on unseen patterns.
+  4. Field comparison after pairing: matched clean vs matched with differences, and where
+     every planted break ended up (A1).
 
 Run:  python run_m2.py   (needs data/sim from python run_all.py)
 Writes results/m2_results.json and results/m2_results.md.
@@ -111,6 +113,27 @@ def triage_report(M: Matcher) -> dict:
     return out
 
 
+COMPARE_METHODS = ["Exact rules only", "Exact + tolerance rules", MAIN]
+
+
+def comparison_report(M: Matcher) -> dict:
+    """Clean vs with differences per method, and the planted-break outcomes, valid + five seeds."""
+    out = {}
+    for split in EVAL:
+        pr = M.predict(split, 0.001)
+        out[split] = {}
+        for n in COMPARE_METHODS:
+            a = score(*pr["methods"][n], split, alpha=0.001)["all"]
+            out[split][n] = {k: a[k] for k in ("auto_matches", "wrong_auto_matches", "matched_clean",
+                                               "matched_with_differences", "share_matched_clean",
+                                               "share_matched_with_differences")} | {
+                "planted_breaks": a["break_outcomes"]["planted_breaks"],
+                "planted_breaks_passed_as_clean": a["break_outcomes"]["planted_breaks_passed_as_clean"],
+                "trades_without_break_flagged": a["break_outcomes"]["trades_without_break_flagged"],
+                "break_outcomes_by_type": a["break_outcomes"]["by_type"]}
+    return out
+
+
 def write_md(res: dict) -> str:
     L = ["# M2 matcher results (SIMULATED data, validation split + five seeds; test set not scored)", "",
          "## 1-2. Threshold method and ablation (seen brokers, LightGBM, stated limit)", "",
@@ -132,18 +155,38 @@ def write_md(res: dict) -> str:
                  f"{d['real_break_called_false_alarm']} | {d['unseen_type_sent_to_person']} / {d['unseen_type_cases']} |")
     L += ["", "Mean |SHAP| on valid (predicted class): " +
           ", ".join(f"{k} {v}" for k, v in list(t.get("shap_mean_abs", {}).items())[:8]), ""]
+    c = res["comparison"]
+    L += ["## 4. Field comparison after pairing (fixed-sequence matcher, alpha = 0.001, all brokers)", "",
+          "Matched clean: every field agrees. Matched with differences: paired, but a field differs, so the "
+          "case goes to triage. A planted break passed as clean was paired and nothing flagged it.", "",
+          "| Split | Method | Automatic matches | Matched clean | Matched with differences | Planted breaks | Passed as clean | Clean trades flagged |",
+          "|---|---|---|---|---|---|---|---|"]
+    for s, by in c.items():
+        for n, d in by.items():
+            L.append(f"| {s} | {n} | {d['auto_matches']:,} | {d['matched_clean']:,} ({100 * d['share_matched_clean']:.1f}%) | "
+                     f"{d['matched_with_differences']:,} ({100 * d['share_matched_with_differences']:.1f}%) | "
+                     f"{d['planted_breaks']} | {d['planted_breaks_passed_as_clean']} | {d['trades_without_break_flagged']} |")
+    L += ["", f"Where each planted break ended up (valid, {MAIN}):", "",
+          "| Break type | Total | Matched with differences | Sent to a person | Break queue | Passed as clean |",
+          "|---|---|---|---|---|---|"]
+    for bt, d in c["valid"][MAIN]["break_outcomes_by_type"].items():
+        L.append(f"| {bt} | {d['total']} | {d['matched_with_differences']} | {d['sent_to_person']} | "
+                 f"{d['break_queue']} | {d['passed_as_clean']} |")
+    L.append("")
     return "\n".join(L)
 
 
 def main():
     t0 = time.time()
-    print("1/2  matcher variants ...")
+    print("1/3  matcher variants ...")
     matcher = matcher_rows()
-    print("2/2  triage ...")
+    print("2/3  triage ...")
     M = Matcher(TRADES, alphas=ALPHAS, grid=WIDE, threshold_method="fixed_sequence").fit()
     triage = triage_report(M)
+    print("3/3  field comparison after pairing ...")
+    comparison = comparison_report(M)
     res = {"note": "SIMULATED data; validation split and five seeds; locked test set not scored.",
-           "matcher": matcher, "triage": triage, "seconds": round(time.time() - t0)}
+           "matcher": matcher, "triage": triage, "comparison": comparison, "seconds": round(time.time() - t0)}
     OUT.mkdir(exist_ok=True)
     (OUT / "m2_results.json").write_text(json.dumps(res, indent=2, default=str), encoding="utf-8")
     md = write_md(res)
