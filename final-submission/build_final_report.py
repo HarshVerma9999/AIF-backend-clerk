@@ -107,11 +107,12 @@ def fill_placeholders(text: str, results: dict, where: str = "") -> tuple[str, l
 
 
 # ------------------------------------------------------------------ citations
-YEAR = r"\d{4}[a-z]?"
-NAME = r"[A-Z][\w'’\-]+"
+YEAR = r"(?:\d{4}[a-z]?|n\.d\.)"                     # 2020, 2020a, or n.d. (no date)
+NAME = r"[A-ZÀ-ÖØ-ÞĀ-Ž][\w'’\-]+"                     # a capitalised word; accents allowed (Šimsa)
 NARRATIVE = re.compile(rf"({NAME}(?:\s+(?:and|&)\s+{NAME}|\s+et al\.)?),?\s+\(({YEAR})\)")
-PAREN = re.compile(r"\(([^()]*\b\d{4}[a-z]?\b[^()]*)\)")
-PIECE = re.compile(rf"^\s*(?:e\.g\.,?\s*|see\s+|cf\.\s*)?({NAME}(?:\s+(?:and|&)\s+{NAME}|\s+et al\.)?)\s*,?\s+({YEAR})")
+PAREN = re.compile(r"\(([^()]*(?:\b\d{4}[a-z]?\b|\bn\.d\.)[^()]*)\)")
+PIECE = re.compile(rf"^\s*(?:e\.g\.,?\s*|see\s+|cf\.\s*)?({NAME}(?:\s+{NAME})*(?:\s+(?:and|&)\s+{NAME}|\s+et al\.)?)\s*,?\s+({YEAR})")
+LAW_ID = re.compile(r"\b(\d{3,4}/\d{4})\b")            # a regulation cited by its number, such as 909/2014
 
 
 def _tokens(name: str) -> list[str]:
@@ -142,25 +143,33 @@ def references_in(text: str) -> list[dict]:
         line = raw.strip().lstrip("-*•").strip()
         if not line or line.startswith("#"):
             continue
-        ym = re.search(rf"\(({YEAR})\)", line)
+        ym = re.search(rf"\(({YEAR})(?:,[^)]*)?\)", line)          # (2020) or (2026, October 16) or (n.d.)
         if not ym:
             continue
         head = line[: ym.start()]
         first_author = re.split(r",|&|\band\b", head)[0]
         words = set(_tokens(first_author)[-1:]) | set(_tokens(head)[:1])
         words |= {w.lower() for w in re.findall(r"\(([A-Z][A-Za-z]+)\)", head)}      # an abbreviation such as (ESMA)
-        refs.append({"line": line, "year": ym.group(1), "words": words})
+        law = LAW_ID.search(head)
+        refs.append({"line": line, "year": ym.group(1), "words": words, "law_id": law.group(1) if law else None})
     return refs
 
 
 def check_citations(body_text: str, refs_text: str) -> tuple[list[str], list[str]]:
-    """Returns (cited but not in the reference list, in the reference list but never cited)."""
+    """Returns (cited but not in the reference list, in the reference list but never cited).
+
+    A regulation counts as cited when its number (such as 909/2014) appears in the text."""
     cites = citations_in(body_text)
     refs = references_in(refs_text)
     missing = sorted(f"{w.capitalize()} ({y})" for w, y in cites
                      if not any(y == r["year"] and w in r["words"] for r in refs))
-    unused = sorted(r["line"][:90] for r in refs
-                    if not any(y == r["year"] and w in r["words"] for w, y in cites))
+
+    def used(r):
+        if r["law_id"] and r["law_id"] in body_text:
+            return True
+        return any(y == r["year"] and w in r["words"] for w, y in cites)
+
+    unused = sorted(r["line"][:90] for r in refs if not used(r))
     return missing, unused
 
 

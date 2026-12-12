@@ -12,7 +12,9 @@ What is on this page:
 
 Rubric weight: the literature survey is 10 points of 50 in the proposal, 10 in the interim report and 5 in the final report. References are 5 points in each.
 
-**To do for the interim report**
+**Final report (12 December 2026).** The final survey is [`final-submission/sections/2-literature.md`](../final-submission/sections/2-literature.md), and the one reference list for the whole report is [`final-submission/references.md`](../final-submission/references.md). They supersede the text below, which is kept as the interim version. The fix list in `literature-review.md` and its three open items were applied there; see `docs/explain/k1.md`.
+
+**To do for the interim report** (done)
 
 - Add prior work on machine learning for reconciliation and for predicting settlement fails, if any is found. The survey is thin there.
 - Check the sources nobody has verified yet: the Deutsche Bank survey numbers, the ECSDA claim and the UK taskforce claim.
