@@ -16,3 +16,4 @@ langgraph          # the agent graph (M4)
 mcp>=2             # the MCP tool server (M4)
 ollama             # client for a local Ollama model (M4); the stub agents need no model
 streamlit          # the local approval screen (M5)
+python-docx        # the final report builder (final-submission/build_final_report.py, K2)
