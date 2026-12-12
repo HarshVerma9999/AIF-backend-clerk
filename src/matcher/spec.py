@@ -72,6 +72,7 @@ class TriageSpec(M):
     flags: dict[str, list[tuple[str, str, float]]]
     twins: KeySpec
     always_to_person: list[str] = []     # flags whose cases are never answered by the model (a guardrail)
+    use_comparison: bool = False         # each failed comparison check (A1) is also a flag and a feature
 
 
 class ManyToOne(M):

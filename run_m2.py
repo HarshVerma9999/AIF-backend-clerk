@@ -24,10 +24,9 @@ REPO = Path(__file__).resolve().parent
 sys.path.insert(0, str(REPO))
 
 from src.common.stats import cp_upper  # noqa: E402
-from src.domains.trades import FEATURES, TRADES, TRIAGE_FEATURES  # noqa: E402
+from src.domains.trades import FEATURES, TRADES  # noqa: E402
 from src.matcher.pipeline import Matcher  # noqa: E402
-from src.matcher.triage import FALSE_ALARM, NOT_SURE, Triage, build_cases, case_labels  # noqa: E402
-from src.scorecard.labels import label_records  # noqa: E402
+from src.matcher.triage import FALSE_ALARM, NOT_SURE, Triage, build_cases, case_labels, features_of  # noqa: E402
 from src.scorecard.metrics import score  # noqa: E402
 
 OUT = REPO / "results"
@@ -71,23 +70,25 @@ def matcher_rows() -> list[dict]:
 def triage_cases(M: Matcher, split: str, purpose: str):
     pr = M.predict(split, 0.001)
     m, s = pr["methods"][MAIN]
-    cases = build_cases(pr["stage"], m, s, TRADES.spec)
-    rec = label_records(pd.concat([pr["stage"].o.record_id, pr["stage"].t.record_id]), split, purpose)
+    cases = build_cases(pr["stage"], m, s, M.spec)
+    rec = M.domain.label_records(pd.concat([pr["stage"].o.record_id, pr["stage"].t.record_id]), split, purpose)
     return cases, case_labels(cases, rec)
 
 
-def triage_report(M: Matcher) -> dict:
+def triage_report(M: Matcher, splits=EVAL) -> dict:
+    """Fit on cal_fit cases, choose tau on cal_select, answer each split; any domain (Stage 3 reuses it)."""
+    feats = features_of(M.spec)
     fit_c, fit_y = triage_cases(M, "cal_fit", "train")
     sel_c, sel_y = triage_cases(M, "cal_select", "train")
-    T = Triage(TRIAGE_FEATURES).fit(fit_c, fit_y).choose_tau(sel_c, sel_y)
+    T = Triage(feats).fit(fit_c, fit_y).choose_tau(sel_c, sel_y)
     out = {"tau": T.tau, "classes_seen_in_training": [c for c in T.classes_],
            "fit_cases": int(fit_y.notna().sum()), "cal_select_cases": int(sel_y.notna().sum()), "splits": {}}
-    for split in EVAL:
+    for split in splits:
         c, y = triage_cases(M, split, "evaluate")
         keep = y.notna().values
         c, y = c[keep], y[keep].values
         pr = T.predict(c)
-        ans, rules = pr["answer"].values, TRADES.rules_baseline(c)
+        ans, rules = pr["answer"].values, M.domain.rules_baseline(c)
         answered = ans != NOT_SURE
         k, n = int((ans[answered] != y[answered]).sum()), int(answered.sum())
         unseen_cls = ~np.isin(y, T.classes_)
@@ -104,7 +105,7 @@ def triage_report(M: Matcher) -> dict:
         }
         if split == "valid":
             sv = np.abs(T.shap_values(c)).mean(0)
-            out["shap_mean_abs"] = dict(sorted(zip(TRIAGE_FEATURES, sv.round(4).tolist()), key=lambda kv: -kv[1]))
+            out["shap_mean_abs"] = dict(sorted(zip(feats, sv.round(4).tolist()), key=lambda kv: -kv[1]))
             ra = answered & (ans != FALSE_ALARM)
             if ra.any():
                 ex = c[ra].head(5)

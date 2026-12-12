@@ -9,6 +9,7 @@ part: exact rules; exact + tolerance rules; exact + LightGBM with the stated lim
 
 Writes
   results/stage3_<profile>.json              every number below (committed)
+  results/stage3_triage_<profile>.json       triage of the validate part's cases against the rules (committed)
   data/out/<run>/<profile>/matches.csv       } the files the dashboard, the safety net and the
   data/out/<run>/<profile>/status.csv        } learning job read (MASTER_INSTRUCTIONS 4b), for the
   data/out/<run>/<profile>/candidates.csv    } validate part; git-ignored
@@ -28,6 +29,7 @@ REPO = Path(__file__).resolve().parent
 sys.path.insert(0, str(REPO))
 warnings.filterwarnings("ignore")
 
+from run_m2 import triage_report  # noqa: E402
 from src.common.stats import cp_upper  # noqa: E402
 from src.matcher.pipeline import unique_above  # noqa: E402
 from src.matcher.stage3 import ALPHAS, GRID, MAIN, METHODS, fit, predict  # noqa: E402
@@ -75,22 +77,22 @@ def write_outputs(pred: dict, run: str, profile: str) -> Path:
 
 def main(run: str, profile: str) -> None:
     t0 = time.time()
-    print(f"1/4  fitting on run {run!r} (fit, calibrate, select parts) ...")
+    print(f"1/5  fitting on run {run!r} (fit, calibrate, select parts) ...")
     M = fit(run)
     print("     thresholds:", M.fit_report["thresholds"])
 
-    print("2/4  deciding the validate part ...")
+    print("2/5  deciding the validate part ...")
     pred = predict(run, "valid", 0.001, matcher=M)
     st = pred["stage"]
     records = set(st.o["record_id"]) | set(st.t["record_id"])
 
-    print("3/4  scoring the three methods (validate part of the cal split) ...")
+    print("3/5  scoring the three methods (validate part of the cal split) ...")
     methods = {n: score_stage3(m, s, run, "cal", records=records, alpha=0.001) for n, (m, s) in pred["methods"].items()}
     lam = M.thresholds[("lgbm", 0.001)]
     p = pred["candidates"]["score"].to_numpy()
     at_lam = int(unique_above(st.cand, p, lam).sum()) if lam is not None else 0
 
-    print("4/4  writing the output files ...")
+    print("4/5  writing the output files ...")
     out_dir = write_outputs(pred, run, profile)
 
     parts = {PART_OF[s]: {"ours": int(len(M.domain.stage(s).o)), "theirs": int(len(M.domain.stage(s).t)),
@@ -115,6 +117,17 @@ def main(run: str, profile: str) -> None:
     path = REPO / "results" / f"stage3_{profile}.json"
     path.write_text(json.dumps(res, indent=2, default=str), encoding="utf-8")
     print_summary(res, path, out_dir)
+
+    print("\n5/5  triage: name the break type of each case, or say Not sure (fit on calibrate, tau on select) ...")
+    tri = {"note": "SIMULATED data. Cases on the validate part: automatic matches with differences, and unpaired "
+                   "records. The test split is not scored.", "run": run, "profile": profile} | triage_report(M, ["valid"])
+    tri_path = REPO / "results" / f"stage3_triage_{profile}.json"
+    tri_path.write_text(json.dumps(tri, indent=2, default=str), encoding="utf-8")
+    v = tri["splits"]["valid"]
+    print(f"tau {tri['tau']}; {v['cases']} cases ({v['real_breaks']} real breaks); model answers "
+          f"{100 * v['model_answered_share']:.0f}% with {v['model_wrong_answered']} wrong; rules accuracy "
+          f"{100 * v['rules_accuracy']:.0f}%, model if always answering {100 * v['model_accuracy_if_always_answering']:.0f}%; "
+          f"real breaks called false alarm {v['real_break_called_false_alarm']} -> {tri_path.relative_to(REPO)}")
 
 
 def print_summary(r: dict, path: Path, out_dir: Path) -> None:
