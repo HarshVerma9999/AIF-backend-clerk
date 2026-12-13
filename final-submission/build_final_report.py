@@ -65,17 +65,24 @@ def load_results(results_dir: Path = RESULTS) -> dict:
 
 
 def _lookup(path: str, results: dict):
+    """Walk a dotted path. A key that itself holds dots (such as a limit "0.001") is matched longest first."""
     parts = path.split(".")
     node = results.get(parts[0])
     if node is None:
         raise KeyError(path)
-    for p in parts[1:]:
-        if isinstance(node, dict) and p in node:
-            node = node[p]
-        elif isinstance(node, list) and p.isdigit() and int(p) < len(node):
-            node = node[int(p)]
+    i = 1
+    while i < len(parts):
+        for j in range(len(parts), i, -1):
+            key = ".".join(parts[i:j])
+            if isinstance(node, dict) and key in node:
+                node, i = node[key], j
+                break
         else:
-            raise KeyError(path)
+            p = parts[i]
+            if isinstance(node, list) and p.isdigit() and int(p) < len(node):
+                node, i = node[int(p)], i + 1
+            else:
+                raise KeyError(path)
     if isinstance(node, (dict, list)) or node is None:
         raise KeyError(path)
     return node
