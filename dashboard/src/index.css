@@ -1,0 +1,55 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --radius: 0.85rem;
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --muted: 214 32% 95%;
+    --muted-foreground: 215 19% 42%;
+    --border: 214 32% 89%;
+    --input: 214 32% 89%;
+    --ring: 160 84% 39%;
+    --primary: 222 47% 11%;
+    --primary-foreground: 210 40% 98%;
+    --accent: 160 84% 36%;
+    --accent-foreground: 0 0% 100%;
+    --positive: 160 84% 34%;
+    --warning: 32 95% 44%;
+    --danger: 0 74% 48%;
+    --shadow: 222 47% 30%;
+  }
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground antialiased; font-feature-settings: "cv11", "ss01"; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+}
+
+@layer utilities {
+  .tabular { font-variant-numeric: tabular-nums; }
+  .grid-bg {
+    background-image: linear-gradient(to right, hsl(var(--border) / 0.5) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--border) / 0.5) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+  }
+}
+
+/* Landing page (K3 pull request 3): as in dashboard/prototype/landing-hero.html */
+.cf-grid-bg {
+  background-image: linear-gradient(to right, rgba(220, 227, 236, 0.55) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(220, 227, 236, 0.55) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+}
+.cf-chip {
+  position: absolute; z-index: 3; transform: translate(-50%, -100%); white-space: nowrap; pointer-events: none;
+  background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(8px); border: 1px solid hsl(var(--border));
+  border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 500; box-shadow: 0 8px 24px -12px rgba(41, 56, 92, 0.25);
+}
+.cf-chip i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.cf-grad { background: linear-gradient(135deg, hsl(var(--foreground)), hsl(var(--accent))); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
