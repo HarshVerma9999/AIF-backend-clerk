@@ -15,12 +15,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Body, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from src.api.cases import (STATUSES, RecordBook, case_detail, list_cases, load_run, out_dir, parse_case_id,
                            stage3_records)
+from src.api.desk import Desk, default_book
 from src.approval import store
 
 REPO = Path(__file__).resolve().parents[2]
@@ -34,11 +35,14 @@ class Settings:
     results_path: Path | None = None
     db_path: Path = store.DEFAULT_DB
     records: Callable[[str, str], RecordBook] = stage3_records
+    agent_domain: str = "trades"
+    desk: Desk | None = None
 
     @classmethod
     def from_env(cls) -> "Settings":
         return cls(run=os.environ.get("CLERK_RUN", "trial"), profile=os.environ.get("CLERK_PROFILE", "easy"),
-                   db_path=Path(os.environ.get("CLERK_DB", str(store.DEFAULT_DB))))
+                   db_path=Path(os.environ.get("CLERK_DB", str(store.DEFAULT_DB))),
+                   agent_domain=os.environ.get("CLERK_AGENT_DOMAIN", "trades"))
 
     def folder(self) -> Path:
         return self.out_dir or out_dir(self.run, self.profile)
@@ -55,6 +59,12 @@ class FeedbackIn(BaseModel):
     break_type: str = ""
     note: str = ""
     clerk: str
+
+
+class DecisionIn(BaseModel):
+    clerk: str
+    note: str = ""
+    edited_body: str | None = None
 
 
 def earlier_notes(con, records: RecordBook, case_id: str, broker: str, limit: int = 3) -> list[dict]:
@@ -81,6 +91,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                        allow_methods=["*"], allow_headers=["*"])
     cache: dict = {}
+    desk = s.desk or Desk(s.db_path, lambda: default_book(s.agent_domain))
 
     def run_files():
         try:
@@ -117,8 +128,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         counts = {src: {st: int(n) for st, n in g.groupby("status").size().items()} for src, g in rf.status.groupby("source")}
         path = s.results()
         res = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        with closing(store.connect(s.db_path)) as con:
+            fb = store.list_feedback(con)
+            ok, _, n = store.verify_chain(con)
+        status_row = {"pending_approvals": desk.summary()["pending"] if desk.loaded else None,
+                      "verdicts_real": sum(f["clerk"] != "simulated" for f in fb),
+                      "verdicts_simulated": sum(f["clerk"] == "simulated" for f in fb), "chain_ok": ok, "events": n}
         return {"run": s.run, "profile": s.profile, "counts": counts, "validate": res.get("validate"),
-                "limit": res.get("limit"), "model": rf.model, "source_file": path.name}
+                "limit": res.get("limit"), "fit": res.get("fit"), "model": rf.model, "source_file": path.name,
+                "status_row": status_row}
 
     @app.get("/api/cases")
     def cases(status: str = Query("not_sure")):
@@ -153,6 +171,50 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def feedback_list(case_id: str | None = None):
         with closing(store.connect(s.db_path)) as con:
             return store.list_feedback(con, case_id)
+
+    # ---------------------------------------------------------------- approvals: the orchestrator's gate (#14)
+    def open_desk() -> Desk:
+        try:
+            desk.ensure()
+        except FileNotFoundError as e:
+            raise HTTPException(503, f"{e}. Build #14's simulated trade data first (see dashboard/README.md).")
+        return desk
+
+    @app.get("/api/approvals")
+    def approvals():
+        d = open_desk()
+        return {"summary": d.summary(), "pending": d.pending(), "decided": d.decided()}
+
+    def decide(case_id: str, body: DecisionIn, decision: str):
+        d = open_desk()
+        try:
+            return d.decide(case_id, body.clerk, decision, edited_body=body.edited_body, note=body.note)
+        except KeyError:
+            raise HTTPException(404, f"Case {case_id} has no draft waiting for approval.")
+        except PermissionError as e:
+            raise HTTPException(423, str(e))
+        except ValueError as e:
+            raise HTTPException(422, str(e))
+
+    @app.post("/api/approvals/{case_id:path}/approve")
+    def approve(case_id: str, body: DecisionIn = Body(...)):
+        return decide(case_id, body, "approve")
+
+    @app.post("/api/approvals/{case_id:path}/reject")
+    def reject(case_id: str, body: DecisionIn = Body(...)):
+        return decide(case_id, body, "reject")
+
+    # ---------------------------------------------------------------- the audit trail (src/audit/log.py)
+    @app.get("/api/audit-trail")
+    def audit_trail(limit: int = Query(200, ge=1, le=5000)):
+        with closing(store.connect(s.db_path)) as con:
+            return store.list_events(con, limit)
+
+    @app.get("/api/audit-trail/verify")
+    def audit_verify():
+        with closing(store.connect(s.db_path)) as con:
+            ok, bad, n = store.verify_chain(con)
+        return {"ok": ok, "first_bad": bad, "checked": n}
 
     return app
 

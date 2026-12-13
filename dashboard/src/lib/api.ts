@@ -56,3 +56,44 @@ export const api = {
   saveFeedback: (body: FeedbackIn) => call<FeedbackRow>("/api/feedback", { method: "POST", body: JSON.stringify(body) }),
   feedback: () => call<FeedbackRow[]>("/api/feedback"),
 };
+
+export const MAIN_METHOD = "Exact + LightGBM, stated limit";
+export const pct = (x: number, dp = 1) => `${(100 * x).toFixed(dp)}%`;
+
+export interface MethodResult {
+  auto_matches: number; wrong_auto_matches: number; wrong_share_upper95: number; confirmations: number;
+  share_of_confirmations_auto_matched: number; share_sent_to_person: number; share_unpaired_to_break_queue: number;
+}
+export interface LimitEntry {
+  threshold: number | null; grid_floor: number; certified: boolean; binds: boolean; zero_wrong_matches_needed_to_certify: number;
+  loosest_tested: { threshold: number; auto_matches: number; wrong: number; upper95: number; exact_matches: number; model_matches: number };
+}
+export interface Overview {
+  run: string; profile: string; counts: Record<string, Record<string, number>>;
+  validate: Record<string, MethodResult> | null; limit: Record<string, LimitEntry> | null;
+  model: { model_version?: string; alpha?: number }; source_file: string;
+  status_row: { pending_approvals: number | null; verdicts_real: number; verdicts_simulated: number; chain_ok: boolean; events: number };
+}
+export interface DeskDraft {
+  case_id: string; to: string; subject: string; body: string; sha256: string; evidence_ids: string[];
+  finding: { break_type: string | null; cause: string | null; confidence: number | null };
+  verifier: { passed: boolean | null; problems: string[] };
+}
+export interface DeskView {
+  summary: { label: string; loaded: boolean; day?: string; routes?: Record<string, number>; pending?: number; sent?: number; kill_switch?: boolean };
+  pending: DeskDraft[];
+  decided: { seq: number; at: string; actor: string; kind: string; case_id: string; note: string; to: string }[];
+}
+export interface AuditEvent { seq: number; at: string; day: string; actor: string; kind: string; case_id: string; payload: Record<string, unknown>; prev_hash: string; hash: string }
+export interface VerifyResult { ok: boolean; first_bad: number | null; checked: number }
+
+export const api2 = {
+  overview: () => call<Overview>("/api/overview"),
+  desk: () => call<DeskView>("/api/approvals"),
+  approve: (caseId: string, clerk: string, editedBody?: string) =>
+    call<{ sent: boolean }>(`/api/approvals/${caseId}/approve`, { method: "POST", body: JSON.stringify({ clerk, edited_body: editedBody ?? null }) }),
+  reject: (caseId: string, clerk: string, note: string) =>
+    call<{ sent: boolean }>(`/api/approvals/${caseId}/reject`, { method: "POST", body: JSON.stringify({ clerk, note }) }),
+  auditTrail: (limit = 300) => call<AuditEvent[]>(`/api/audit-trail?limit=${limit}`),
+  verify: () => call<VerifyResult>("/api/audit-trail/verify"),
+};
