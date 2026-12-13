@@ -144,6 +144,11 @@ def record_audit_check(con: sqlite3.Connection, ours_id: str, theirs_id: str, pi
     return row
 
 
+def list_audit_checks(con: sqlite3.Connection) -> list[dict]:
+    """Every audit check, oldest first."""
+    return [dict(r) for r in con.execute("SELECT * FROM audit_checks ORDER BY time, rowid")]
+
+
 def audit_check_counts(con: sqlite3.Connection, picked_because: str = "random") -> dict:
     """Checks and wrong matches among the random part of the sample: the part the error bound uses."""
     r = con.execute("SELECT COUNT(*) AS n, SUM(result = 'rejected') AS k FROM audit_checks WHERE picked_because = ?",

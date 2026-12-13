@@ -5,20 +5,22 @@ import Review from "@/pages/Review";
 import Overview from "@/pages/Overview";
 import Approvals from "@/pages/Approvals";
 import AuditTrail from "@/pages/AuditTrail";
-import Placeholder from "@/pages/Placeholder";
+import AuditSample from "@/pages/AuditSample";
+import Learning from "@/pages/Learning";
+import Landing from "@/pages/Landing";
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/app" replace />} />
+      <Route path="/" element={<Landing />} />
       <Route path="/app" element={<ClerkGate><AppShell /></ClerkGate>}>
         <Route index element={<Navigate to="overview" replace />} />
         <Route path="overview" element={<Overview />} />
         <Route path="review" element={<Review />} />
         <Route path="approvals" element={<Approvals />} />
         <Route path="audit-trail" element={<AuditTrail />} />
-        <Route path="audit-sample" element={<Placeholder title="Audit sample" />} />
-        <Route path="learning" element={<Placeholder title="Learning" />} />
+        <Route path="audit-sample" element={<AuditSample />} />
+        <Route path="learning" element={<Learning />} />
       </Route>
     </Routes>
   );

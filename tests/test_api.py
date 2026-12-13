@@ -271,3 +271,69 @@ def test_agent_steps_and_clerk_verdicts_share_one_verified_trail(desk_client):
     assert {"case_opened", "routed", "verdict_saved"} <= kinds
     v = client.get("/api/audit-trail/verify").json()
     assert v["ok"] and v["first_bad"] is None and v["checked"] >= 3
+
+
+# ---------------------------------------------------------------- pull request 3: audit sample, learning, snapshot
+def no_desk():
+    from src.api.desk import Desk
+
+    def missing():
+        raise FileNotFoundError("no case book in this test")
+    return Desk(":memory:", missing)
+
+
+@pytest.fixture
+def pr3_client(tmp_path):
+    from fastapi.testclient import TestClient
+    from src.api.main import Settings, create_app
+    out, res = write_run(tmp_path)
+    s = Settings(run="trial", profile="easy", out_dir=out, results_path=res, db_path=tmp_path / "c.sqlite",
+                 records=lambda run, profile: book(), desk=no_desk(), safety_path=tmp_path / "safety_easy.json",
+                 learning_path=tmp_path / "learning.json")
+    return TestClient(create_app(s)), out, s
+
+
+def test_audit_sample_waits_for_h3(pr3_client):
+    c, _, _ = pr3_client
+    r = c.get("/api/audit-sample").json()
+    assert r["available"] is False and "run_safety.py" in r["command"] and r["checked"] == 0 and r["upper95"] is None
+
+
+def test_audit_check_needs_a_sampled_pair_and_a_name(pr3_client):
+    from src.common.stats import cp_upper
+    c, out, _ = pr3_client
+    pd.DataFrame([{"ours_id": "O1", "theirs_id": "T0", "score": "0.93", "picked_because": "random"}]).to_csv(out / "audit_sample.csv", index=False)
+    assert c.post("/api/audit-sample/check", json={"ours_id": "O9", "theirs_id": "T9", "result": "confirmed", "clerk": "Demo clerk"}).status_code == 404
+    assert c.post("/api/audit-sample/check", json={"ours_id": "O1", "theirs_id": "T0", "result": "confirmed", "clerk": " "}).status_code == 422
+    r = c.post("/api/audit-sample/check", json={"ours_id": "O1", "theirs_id": "T0", "result": "confirmed", "clerk": "Demo clerk"}).json()
+    assert r["checked"] == 1 and r["wrong"] == 0 and r["upper95"] == pytest.approx(cp_upper(0, 1))
+    assert r["rows"][0]["result"] == "confirmed" and r["alarm"] is False
+
+
+def test_learning_keeps_real_and_simulated_apart(pr3_client):
+    c, out, _ = pr3_client
+    assert c.post("/api/feedback", json=verdict()).status_code == 201
+    assert c.post("/api/feedback", json=verdict(clerk="simulated")).status_code == 201
+    (out / "learning_log.jsonl").write_text(json.dumps({"promoted": False, "reason": "wrong-match limit not met"}) + "\n", encoding="utf-8")
+    r = c.get("/api/learning").json()
+    assert (r["verdicts_real"], r["verdicts_simulated"]) == (1, 1)
+    assert r["rounds"][-1]["promoted"] is False and r["curve"] is None and r["held_count"] is None
+    assert "run_learning.py" in r["command"]
+
+
+def test_snapshot_has_every_page_and_no_answer_key(pr3_client):
+    from src.api import snapshot
+    _, _, s = pr3_client
+    snap = snapshot.build(s)
+    assert snapshot.forbidden_keys(snap) == set()
+    routes = snap["routes"]
+    assert f"/api/cases/{CID}" in routes and routes["/api/health"]["mode"] == "demo"
+    assert routes["/api/approvals"]["__error__"] == 503  # demo mode shows the same empty state as live
+    assert snapshot.forbidden_keys({"a": [{"split": "test"}]}) == {"split"}
+
+
+def test_committed_snapshot_has_no_answer_key():
+    from src.api import snapshot
+    if not snapshot.OUT.exists():
+        pytest.skip("no committed snapshot")
+    assert snapshot.forbidden_keys(json.loads(snapshot.OUT.read_text(encoding="utf-8"))) == set()

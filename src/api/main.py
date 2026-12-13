@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
+import pandas as pd
 from fastapi import Body, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -23,6 +24,7 @@ from src.api.cases import (STATUSES, RecordBook, case_detail, list_cases, load_r
                            stage3_records)
 from src.api.desk import Desk, default_book
 from src.approval import store
+from src.common.stats import cp_upper
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -37,6 +39,8 @@ class Settings:
     records: Callable[[str, str], RecordBook] = stage3_records
     agent_domain: str = "trades"
     desk: Desk | None = None
+    safety_path: Path | None = None
+    learning_path: Path | None = None
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -50,6 +54,12 @@ class Settings:
     def results(self) -> Path:
         return self.results_path or REPO / "results" / f"stage3_{self.profile}.json"
 
+    def safety(self) -> Path:
+        return self.safety_path or REPO / "results" / f"safety_{self.profile}.json"
+
+    def learning(self) -> Path:
+        return self.learning_path or REPO / "results" / "learning.json"
+
 
 class FeedbackIn(BaseModel):
     case_id: str
@@ -59,6 +69,20 @@ class FeedbackIn(BaseModel):
     break_type: str = ""
     note: str = ""
     clerk: str
+
+
+class AuditCheckIn(BaseModel):
+    ours_id: str
+    theirs_id: str
+    result: str
+    clerk: str
+
+
+SAMPLE_COLUMNS = ["ours_id", "theirs_id", "score", "picked_because"]
+
+
+def _json(path: Path):
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
 class DecisionIn(BaseModel):
@@ -215,6 +239,70 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         with closing(store.connect(s.db_path)) as con:
             ok, bad, n = store.verify_chain(con)
         return {"ok": ok, "first_bad": bad, "checked": n}
+
+    # ---------------------------------------------------------------- audit sample: H3's Net 1, read only
+    def sample_rows() -> list[dict] | None:
+        f = s.folder() / "audit_sample.csv"
+        if not f.exists():
+            return None
+        df = pd.read_csv(f, dtype=str).fillna("")
+        missing = [c for c in SAMPLE_COLUMNS if c not in df.columns]
+        if missing:
+            raise HTTPException(503, f"{f.name} has no column {', '.join(missing)}. The layout is agreed on #18.")
+        return df[SAMPLE_COLUMNS].to_dict("records")
+
+    def audit_view(rows) -> dict:
+        with closing(store.connect(s.db_path)) as con:
+            counts = store.audit_check_counts(con)
+            done = {(c["ours_id"], c["theirs_id"]): c for c in store.list_audit_checks(con)}
+        model = _json(s.folder() / "model.json") or {}
+        safety = _json(s.safety())
+        k, m = counts["wrong"], counts["checked"]
+        for r in rows or []:
+            c = done.get((r["ours_id"], r["theirs_id"]))
+            r["result"], r["clerk"] = (c["result"], c["clerk"]) if c else ("", "")
+        return {"available": rows is not None, "rows": rows or [], "checked": m, "wrong": k,
+                "upper95": cp_upper(k, m) if m else None, "limit": model.get("alpha"),
+                "alarm": bool(safety.get("alarm")) if isinstance(safety, dict) else False,
+                "safety_file": s.safety().name if safety is not None else None,
+                "command": f"python3 run_safety.py --run {s.run} --profile {s.profile}"}
+
+    @app.get("/api/audit-sample")
+    def audit_sample():
+        return audit_view(sample_rows())
+
+    @app.post("/api/audit-sample/check", status_code=201)
+    def audit_check(body: AuditCheckIn):
+        rows = sample_rows() or []
+        row = next((r for r in rows if r["ours_id"] == body.ours_id and r["theirs_id"] == body.theirs_id), None)
+        if row is None:
+            raise HTTPException(404, "That pair is not in today's audit sample.")
+        picked = row["picked_because"] if row["picked_because"] in ("random", "lowest_score") else "random"
+        with closing(store.connect(s.db_path)) as con:
+            try:
+                store.record_audit_check(con, body.ours_id, body.theirs_id, picked, body.result, body.clerk)
+            except store.StoreError as e:
+                raise HTTPException(422, str(e))
+        return audit_view(sample_rows())
+
+    # ---------------------------------------------------------------- learning: A3's files, read only
+    @app.get("/api/learning")
+    def learning():
+        folder = s.folder()
+        with closing(store.connect(s.db_path)) as con:
+            fb = store.list_feedback(con)
+        log = folder / "learning_log.jsonl"
+        rounds = [json.loads(x) for x in log.read_text(encoding="utf-8").splitlines() if x.strip()] if log.exists() else []
+        held_f = folder / "held_for_second_person.csv"
+        held = pd.read_csv(held_f, dtype=str).fillna("").to_dict("records") if held_f.exists() else None
+        model = _json(folder / "model.json") or {}
+        db = s.db_path.relative_to(REPO) if s.db_path.is_relative_to(REPO) else s.db_path.name
+        return {"verdicts_real": sum(f["clerk"] != "simulated" for f in fb),
+                "verdicts_simulated": sum(f["clerk"] == "simulated" for f in fb),
+                "model_version": model.get("model_version", ""), "verdicts_through": model.get("verdicts_through"),
+                "rounds": rounds, "held": (held or [])[:50], "held_count": None if held is None else len(held),
+                "curve": _json(s.learning()), "curve_file": s.learning().name,
+                "command": f"python3 run_learning.py --run {s.run} --profile {s.profile} --db {db}"}
 
     return app
 

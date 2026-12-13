@@ -3,6 +3,7 @@ import { CheckCheck, FlaskConical, GraduationCap, LayoutDashboard, Link2, ListCh
 import { Badge } from "@/components/ui/badge";
 import { useClerk } from "@/components/clerk";
 import { cn } from "@/lib/utils";
+import { DEMO } from "@/lib/api";
 
 const NAV = [
   { to: "/app/overview", label: "Overview", icon: LayoutDashboard },
@@ -56,6 +57,11 @@ export function AppShell() {
               className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground">{clerk}</button>
           </div>
         </header>
+        {DEMO && (
+          <div role="status" className="border-b border-warning/30 bg-warning/10 px-4 py-2 text-xs text-foreground sm:px-6">
+            <span className="font-medium">Demo mode:</span> a snapshot of the trial run, built by <span className="font-mono">python3 -m src.api.snapshot</span>. Anything you save stays in this browser; nothing is sent or written anywhere.
+          </div>
+        )}
         <main className="min-w-0 flex-1 p-4 sm:p-6"><Outlet /></main>
       </div>
     </div>

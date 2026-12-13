@@ -36,7 +36,14 @@ export interface FeedbackIn {
 
 export class ApiError extends Error {}
 
+// A production build (Vercel) is demo mode unless VITE_DATA_MODE=live; `npm run dev` is live mode.
+export const DEMO = (import.meta.env.VITE_DATA_MODE ?? (import.meta.env.PROD ? "demo" : "live")) === "demo";
+
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
+  if (DEMO) {
+    const { demoCall } = await import("@/lib/demo");
+    try { return (await demoCall(path, init)) as T; } catch (e) { throw new ApiError((e as Error).message); }
+  }
   let r: Response;
   try {
     r = await fetch(path, { headers: { "Content-Type": "application/json" }, ...init });
@@ -96,4 +103,22 @@ export const api2 = {
     call<{ sent: boolean }>(`/api/approvals/${caseId}/reject`, { method: "POST", body: JSON.stringify({ clerk, note }) }),
   auditTrail: (limit = 300) => call<AuditEvent[]>(`/api/audit-trail?limit=${limit}`),
   verify: () => call<VerifyResult>("/api/audit-trail/verify"),
+};
+
+export interface AuditSampleRow { ours_id: string; theirs_id: string; score: string; picked_because: string; result: string; clerk: string }
+export interface AuditSample {
+  available: boolean; rows: AuditSampleRow[]; checked: number; wrong: number; upper95: number | null; limit: number | null;
+  alarm: boolean; safety_file: string | null; command: string;
+}
+export interface Learning {
+  verdicts_real: number; verdicts_simulated: number; model_version: string; verdicts_through: string | null;
+  rounds: Record<string, unknown>[]; held: Record<string, string>[]; held_count: number | null;
+  curve: unknown; curve_file: string; command: string;
+}
+
+export const api3 = {
+  auditSample: () => call<AuditSample>("/api/audit-sample"),
+  check: (ours_id: string, theirs_id: string, result: "confirmed" | "rejected", clerk: string) =>
+    call<AuditSample>("/api/audit-sample/check", { method: "POST", body: JSON.stringify({ ours_id, theirs_id, result, clerk }) }),
+  learning: () => call<Learning>("/api/learning"),
 };
