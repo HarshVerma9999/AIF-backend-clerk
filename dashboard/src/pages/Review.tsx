@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { AlertTriangle, ArrowLeftRight, Check, CircleCheck, Inbox, StickyNote } from "lucide-react";
-import { api, ApiError, BREAK_TYPES, VERDICTS, type CaseDetail, type CaseRow, type CaseStatus, type FeedbackRow, type Verdict } from "@/lib/api";
+import { api, ApiError, BREAK_TYPES, DEMO, VERDICTS, type CaseDetail, type CaseRow, type CaseStatus, type FeedbackRow, type Verdict } from "@/lib/api";
 import { useClerk } from "@/components/clerk";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -83,7 +83,7 @@ export default function Review() {
       const row = await api.saveFeedback({ case_id: detail.case_id, ours_id, theirs_id, verdict, note,
         break_type: verdict === "real_break" ? breakType : "", clerk });
       setDecided((d) => ({ ...d, [detail.case_id]: verdictLabel(row.verdict) }));
-      setMsg({ ok: true, text: `Saved to feedback: ${shortId(row.case_id)}, “${verdictLabel(row.verdict)}” · ${row.time.slice(11, 16)} UTC · model ${row.model_version}` });
+      setMsg({ ok: true, text: `${DEMO ? "Kept in this browser only (demo)" : "Saved to feedback"}: ${shortId(row.case_id)}, “${verdictLabel(row.verdict)}” · ${row.time.slice(11, 16)} UTC · model ${row.model_version}` });
       const next = open.find((c) => c.case_id !== detail.case_id);
       if (next) setTimeout(() => setSelected(next.case_id), 900);
     } catch (e) {
