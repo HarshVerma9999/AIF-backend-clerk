@@ -180,3 +180,94 @@ def test_data_folder_follows_the_profile():
     assert C.data_folder("trial", "hard").name == "trial_hard"
     with pytest.raises(ValueError):
         C.data_folder("trial", "default")
+
+
+# ---------------------------------------------------------------- approvals through the orchestrator (#14)
+from src.api.desk import LABEL, Desk  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def small_book(tmp_path_factory):
+    """A small payouts case book built in a temporary folder, as tests/test_guardrails.py builds it."""
+    import yaml
+    from src.agents.casebook import CaseBook
+    from src.domains.payouts import PayoutDomain
+    from src.payoutsim.__main__ import build
+    from src.payoutsim.config import CONFIG, RunSize, load
+    from src.scorecard import labels
+    import src.scorecard.payouts as sp
+    root = tmp_path_factory.mktemp("payouts")
+    local = root / "l.yaml"
+    local.write_text(yaml.safe_dump({"held_out": {"break_type": "Late", "layouts": ["R4"]}}), encoding="utf-8")
+    cfg = load(CONFIG, local)
+    cfg.runs["small"] = RunSize(days=20, transfers_per_day=150)
+    build(cfg, "small", root)
+    old = labels.PAYOUT_ROOT, sp.PAYOUT_ROOT
+    labels.PAYOUT_ROOT = sp.PAYOUT_ROOT = root
+    try:
+        return CaseBook.build("payouts", "valid", alpha=0.05, adapter=PayoutDomain("small", root=root),
+                              settings={"grid": "wide", "threshold_method": "fixed_sequence"})
+    finally:
+        labels.PAYOUT_ROOT, sp.PAYOUT_ROOT = old
+
+
+@pytest.fixture
+def desk_client(tmp_path, small_book):
+    import copy
+    out, res = write_run(tmp_path)
+
+    def fresh():
+        b = copy.deepcopy(small_book)
+        b.drafts, b.corrections, b.outbox, b.closed = {}, {}, [], {}
+        return b
+    db = tmp_path / "c.sqlite"
+    desk = Desk(db, fresh, n_cases=8, day="2026-12-13")
+    s = Settings(run="trial", profile="easy", out_dir=out, results_path=res, db_path=db,
+                 records=lambda run, profile: book(), desk=desk)
+    return TestClient(create_app(s)), desk
+
+
+def test_overview_reports_approvals_only_once_loaded(desk_client):
+    client, _ = desk_client
+    assert client.get("/api/overview").json()["status_row"]["pending_approvals"] is None
+    v = client.get("/api/approvals").json()
+    assert v["summary"]["label"] == LABEL and v["summary"]["sent"] == 0
+    assert client.get("/api/overview").json()["status_row"]["pending_approvals"] == len(v["pending"]) > 0
+
+
+def test_nothing_is_sent_without_a_named_person(desk_client):
+    client, desk = desk_client
+    pending = client.get("/api/approvals").json()["pending"]
+    first, second = pending[0]["case_id"], pending[1]["case_id"]
+    assert client.post(f"/api/approvals/{first}/approve", json={"clerk": " "}).status_code == 422
+    assert client.post(f"/api/approvals/{first}/reject", json={"clerk": "Demo clerk", "note": ""}).status_code == 422
+    assert desk.orch.book.outbox == []
+    assert client.post(f"/api/approvals/{first}/reject", json={"clerk": "Demo clerk", "note": "Wrong cause"}).status_code == 200
+    r = client.post(f"/api/approvals/{second}/approve", json={"clerk": "Demo clerk"})
+    assert r.status_code == 200 and r.json()["sent"] is True
+    assert len(desk.orch.book.outbox) == 1 and desk.orch.book.outbox[0]["approved_by"] == "Demo clerk"
+    v = client.get("/api/approvals").json()
+    assert {e["kind"] for e in v["decided"]} >= {"rejected", "approved", "sent"} and v["summary"]["sent"] == 1
+
+
+def test_an_edited_draft_is_what_gets_sent(desk_client):
+    client, desk = desk_client
+    cid = client.get("/api/approvals").json()["pending"][0]["case_id"]
+    client.post(f"/api/approvals/{cid}/approve", json={"clerk": "Demo clerk", "edited_body": "Edited by a person."})
+    assert desk.orch.book.outbox[0]["body"] == "Edited by a person."
+
+
+def test_unknown_draft_is_404(desk_client):
+    client, _ = desk_client
+    client.get("/api/approvals")
+    assert client.post("/api/approvals/NOPE/approve", json={"clerk": "Demo clerk"}).status_code == 404
+
+
+def test_agent_steps_and_clerk_verdicts_share_one_verified_trail(desk_client):
+    client, _ = desk_client
+    client.get("/api/approvals")
+    client.post("/api/feedback", json=verdict())
+    kinds = {e["kind"] for e in client.get("/api/audit-trail", params={"limit": 5000}).json()}
+    assert {"case_opened", "routed", "verdict_saved"} <= kinds
+    v = client.get("/api/audit-trail/verify").json()
+    assert v["ok"] and v["first_bad"] is None and v["checked"] >= 3
