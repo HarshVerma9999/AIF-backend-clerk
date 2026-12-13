@@ -95,35 +95,13 @@ def test_a_changed_row_breaks_the_chain(tmp_path):
     assert not ok and bad == 2 and checked == 2
 
 
-def test_no_action_runs_without_approval(tmp_path):
-    con = store.connect(tmp_path / "c.sqlite")
-    a = store.propose_action(con, "broker_query", "Please confirm the quantity for OR-61190.", "triage")
-    assert a["status"] == "pending"
-    assert "action_run" not in [e["kind"] for e in store.list_events(con)]
-    done = store.approve_action(con, a["id"], "Demo clerk")
-    assert done["status"] == "approved" and done["decided_by"] == "Demo clerk"
-    kinds = [e["kind"] for e in store.list_events(con)]
-    assert kinds[:2] == ["action_run", "action_approved"]          # newest first
-    with pytest.raises(store.StoreError, match="already approved"):
-        store.approve_action(con, a["id"], "Demo clerk")
-
-
-def test_approval_needs_a_named_person(tmp_path):
-    con = store.connect(tmp_path / "c.sqlite")
-    a = store.propose_action(con, "close_case", "Close case NS-03 as matched.", "triage")
-    with pytest.raises(store.StoreError, match="named person"):
-        store.approve_action(con, a["id"], " ")
-    assert store.get_action(con, a["id"])["status"] == "pending"
-
-
-def test_rejection_needs_a_reason(tmp_path):
-    con = store.connect(tmp_path / "c.sqlite")
-    a = store.propose_action(con, "close_case", "Close case NS-03 as matched.", "triage")
-    with pytest.raises(store.StoreError, match="reason"):
-        store.reject_action(con, a["id"], "Demo clerk", "")
-    r = store.reject_action(con, a["id"], "Demo clerk", "Quantity differs")
-    assert r["status"] == "rejected" and r["reason"] == "Quantity differs"
-    assert "action_run" not in [e["kind"] for e in store.list_events(con)]
+def test_the_trail_is_src_audit_log(tmp_path):
+    from src.audit.log import AuditLog
+    path = tmp_path / "c.sqlite"
+    con = store.connect(path)
+    save(con)
+    log = AuditLog(path)
+    assert [e["kind"] for e in log.events()] == ["verdict_saved"] and log.verify()["ok"]
 
 
 def test_audit_checks_are_counted(tmp_path):

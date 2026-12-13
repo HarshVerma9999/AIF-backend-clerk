@@ -144,7 +144,7 @@ data/notegen/<run>/ (records via src.ingest.readers.read_stage3)
 
 | Path | What |
 |---|---|
-| `src/approval/store.py` | All database code as plain functions: `connect`, `init_db`, `save_feedback`, `list_feedback`, `propose_action`, `approve_action`, `reject_action`, `append_event`, `verify_chain`, `record_audit_check` |
+| `src/approval/store.py` | The `feedback` table and audit-sample checks as plain functions: `connect`, `save_feedback`, `list_feedback`, `append_event`, `list_events`, `verify_chain`, `record_audit_check`. The audit trail itself is `src/audit/log.py` (#14), in the same SQLite file |
 | `src/approval/__main__.py` | `python3 -m src.approval verify` |
 | `src/api/main.py` | FastAPI app and endpoints (6.4) |
 | `src/api/cases.py` | Builds cases from the 4b files and the records, plus the plain field comparison |
@@ -191,9 +191,9 @@ There is no extra id column; SQLite's own row id is enough. Changing a column ne
 
 ### 6.3 Other tables (K3 only)
 
-- `actions`: id, kind, draft, proposed_by, status (pending / approved / rejected), decided_by, reason, time.
+- Approvals are not a table of ours: they are the orchestrator's approval gate (`src/agents/orchestrator.py`, #14), with its stand-in agents labelled "rule-based stand-in, no model". Team decision, 12 December.
 - `audit_checks`: match pair, picked_because (random / lowest score), result (confirmed / rejected), clerk, time.
-- `events`: the append-only hash-chained log, the same pattern as `src/audit/log.py`. Triggers refuse UPDATE and DELETE, and each row's SHA-256 covers the previous row's hash.
+- `events`: written by `src/audit/log.py` (#14), not by K3 code. Triggers refuse UPDATE and DELETE, and each row's SHA-256 covers the previous row's hash.
 
 ### 6.4 API (FastAPI, `python3 -m uvicorn src.api.main:app`)
 
