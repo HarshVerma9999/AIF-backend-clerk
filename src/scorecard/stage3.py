@@ -2,7 +2,8 @@
 
 Same measures as the trade scorecard (src/scorecard/metrics.py), from the Stage 3 answer key, which
 only the scorecard opens (src/scorecard/labels.py):
-  * wrong automatic matches: count, share and the exact 95% Clopper-Pearson upper bound, against the limit
+  * wrong automatic matches: count, share and the exact 95% Clopper-Pearson upper bound, against the limit,
+    and beside the count, of which interchangeable swaps (src/scorecard/swaps.py; they stay in the count)
   * how much was decided automatically, sent to a person, or left unpaired (break queue)
   * matched clean against matched with differences, and where every planted break ended up
 
@@ -16,6 +17,7 @@ import pandas as pd
 from src.common.stats import cp_upper
 from src.scorecard.labels import label_pairs_stage3, load_stage3_key
 from src.scorecard.metrics import break_outcomes
+from src.scorecard.swaps import interchangeable_swaps
 
 
 def score_stage3(matches: pd.DataFrame, status: pd.DataFrame, run: str, split: str, records=None,
@@ -27,6 +29,7 @@ def score_stage3(matches: pd.DataFrame, status: pd.DataFrame, run: str, split: s
     k, n, nt = int(m["wrong"].sum()), int(len(m)), max(1, len(th))
     out = {
         "auto_matches": n, "wrong_auto_matches": k,
+        "wrong_of_which_interchangeable_swaps": int(interchangeable_swaps(m, m["wrong"], run, split, final).sum()),
         "wrong_share": (k / n) if n else 0.0, "wrong_share_upper95": cp_upper(k, n),
         "within_limit": cp_upper(k, n) <= alpha if n else True,
         "confirmations": int(len(th)),
