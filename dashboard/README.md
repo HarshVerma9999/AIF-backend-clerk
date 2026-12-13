@@ -61,6 +61,9 @@ Audit trail.
 
 ## Demo mode and Vercel
 
+**Live demo:** https://counterfoil-dashboard-three.vercel.app (simulated data; anything you save stays in your browser).
+
+
 Demo mode is a static build that reads `public/snapshot.json`. No back end, and anything the clerk saves stays in the
 browser (a banner says so). `npm run build` builds demo mode unless `VITE_DATA_MODE=live` is set; `npm run dev` stays live.
 
@@ -73,7 +76,7 @@ python3 -m src.api.snapshot --run trial --profile easy
 It uses a scratch database, so no real name or note gets in, and `tests/test_api.py` checks that no answer-key column
 is in it.
 
-To put the demo online (free Hobby plan), Krishna does this once in the browser:
+The demo is deployed from Krishna's Vercel account (free Hobby plan, project `counterfoil-dashboard`). To redeploy after a change, run `vercel deploy --prod` in `dashboard/`. To connect it to GitHub instead, do this once in the browser:
 
 1. Sign in at vercel.com with GitHub.
 2. Choose "Add New Project" and import the repository.
