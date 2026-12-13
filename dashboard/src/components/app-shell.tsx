@@ -49,7 +49,7 @@ export function AppShell() {
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-border bg-background/80 px-4 backdrop-blur-md sm:px-6">
-          <span className="text-sm text-muted-foreground">Trial run · default profile</span>
+          <span className="text-sm text-muted-foreground">Trial run · easy profile</span>
           <div className="flex items-center gap-2">
             <Badge variant="warning"><FlaskConical className="h-3.5 w-3.5" />Simulated data</Badge>
             <button onClick={() => { setClerk(""); window.location.reload(); }} title="Change reviewer"

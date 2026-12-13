@@ -79,10 +79,23 @@ class RecordBook:
         return self._by.get(source, {}).get(str(record_id))
 
 
-def stage3_records(run: str) -> RecordBook:
-    """The records of data/notegen/<run>/, through Yash's reader (which never opens key/)."""
+PROFILES = ("easy", "medium", "hard")
+
+
+def data_folder(run: str, profile: str) -> Path:
+    """Where a run's records live (H2): easy is data/notegen/<run>/, medium and hard are <run>_<profile>/."""
+    if profile not in PROFILES:
+        raise ValueError(f"profile must be one of {', '.join(PROFILES)}, not {profile!r}")
+    return REPO / "data" / "notegen" / (run if profile == "easy" else f"{run}_{profile}")
+
+
+def stage3_records(run: str, profile: str = "easy") -> RecordBook:
+    """The records of one run and profile, through Yash's reader (which never opens key/)."""
     from src.ingest.readers import read_stage3
-    ours, theirs, _, _ = read_stage3(REPO / "data" / "notegen" / run)
+    folder = data_folder(run, profile)
+    if not folder.exists():
+        raise FileNotFoundError(f"No records in {folder}")
+    ours, theirs, _, _ = read_stage3(folder)
     return RecordBook(ours, theirs)
 
 

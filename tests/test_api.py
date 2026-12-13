@@ -6,7 +6,7 @@ import pytest
 
 from src.api import cases as C
 
-CID = "trial/default/theirs/T1"
+CID = "trial/easy/theirs/T1"
 
 
 def write_run(tmp):
@@ -21,7 +21,7 @@ def write_run(tmp):
     pd.DataFrame([{"ours_id": "O2", "theirs_id": "T1", "score": "0.71"},
                   {"ours_id": "O3", "theirs_id": "T1", "score": "0.66"}]).to_csv(out / "candidates.csv", index=False)
     (out / "model.json").write_text(json.dumps({"model_version": "stage3-test"}), encoding="utf-8")
-    res = tmp / "stage3_default.json"
+    res = tmp / "stage3_easy.json"
     res.write_text(json.dumps({"validate": {"Exact rules only": {"auto_matches": 1}}, "limit": {"0.001": {"certified": False}}}), encoding="utf-8")
     return out, res
 
@@ -70,11 +70,11 @@ def test_equal_numbers_are_not_a_difference():
 
 def test_cases_list(tmp_path):
     out, _ = write_run(tmp_path)
-    rows = C.list_cases(C.load_run(out), book(), "trial", "default", "not_sure")
+    rows = C.list_cases(C.load_run(out), book(), "trial", "easy", "not_sure")
     assert [r["case_id"] for r in rows] == [CID]
     assert rows[0]["partner_id"] == "O2" and rows[0]["score"] == 0.71 and rows[0]["n_rivals"] == 1
     assert rows[0]["first_difference"] == "Exec time" and rows[0]["broker"] == "BRK-F"
-    assert [r["record_id"] for r in C.list_cases(C.load_run(out), book(), "trial", "default", "unpaired")] == ["T9"]
+    assert [r["record_id"] for r in C.list_cases(C.load_run(out), book(), "trial", "easy", "unpaired")] == ["T9"]
 
 
 def test_case_detail(tmp_path):
@@ -85,7 +85,7 @@ def test_case_detail(tmp_path):
     assert d["rivals"][0]["record_id"] == "O3" and d["rivals"][0]["record"]["quantity"] == "6300"
     assert d["model_version"] == "stage3-test"
     with pytest.raises(KeyError):
-        C.case_detail(C.load_run(out), book(), "trial/default/theirs/NOPE")
+        C.case_detail(C.load_run(out), book(), "trial/easy/theirs/NOPE")
 
 
 def test_missing_files_name_the_command(tmp_path):
@@ -103,8 +103,8 @@ from src.api.main import Settings, create_app  # noqa: E402
 @pytest.fixture
 def client(tmp_path):
     out, res = write_run(tmp_path)
-    s = Settings(run="trial", profile="default", out_dir=out, results_path=res, db_path=tmp_path / "c.sqlite",
-                 records=lambda run: book())
+    s = Settings(run="trial", profile="easy", out_dir=out, results_path=res, db_path=tmp_path / "c.sqlite",
+                 records=lambda run, profile: book())
     return TestClient(create_app(s))
 
 
@@ -132,7 +132,7 @@ def test_api_lists_and_opens_cases(client):
     d = client.get(f"/api/cases/{CID}").json()
     assert d["theirs"]["record_id"] == "T1" and d["history"] == []
     assert client.get("/api/cases", params={"status": "maybe"}).status_code == 422
-    assert client.get("/api/cases/trial/default/theirs/NOPE").status_code == 404
+    assert client.get("/api/cases/trial/easy/theirs/NOPE").status_code == 404
 
 
 def test_api_saves_verdict_and_note(client):
@@ -158,18 +158,25 @@ def test_api_refuses_real_break_without_type(client):
 
 
 def test_api_refuses_unknown_case(client):
-    assert client.post("/api/feedback", json=verdict(case_id="trial/default/theirs/NOPE")).status_code == 404
+    assert client.post("/api/feedback", json=verdict(case_id="trial/easy/theirs/NOPE")).status_code == 404
 
 
 def test_earlier_note_from_same_broker_is_shown(client):
     client.post("/api/feedback", json=verdict())
-    notes = client.get("/api/cases/trial/default/theirs/T9").json()["notes"]
+    notes = client.get("/api/cases/trial/easy/theirs/T9").json()["notes"]
     assert notes and notes[0]["note"].startswith("Broker F") and notes[0]["clerk"] == "Demo clerk"
 
 
 def test_missing_output_files_say_what_to_run(tmp_path):
     empty = tmp_path / "none"
     empty.mkdir()
-    c = TestClient(create_app(Settings(out_dir=empty, db_path=tmp_path / "c.sqlite", records=lambda run: book())))
+    c = TestClient(create_app(Settings(out_dir=empty, db_path=tmp_path / "c.sqlite", records=lambda run, profile: book())))
     r = c.get("/api/cases")
     assert r.status_code == 503 and "run_stage3.py" in r.json()["detail"]
+
+
+def test_data_folder_follows_the_profile():
+    assert C.data_folder("trial", "easy").name == "trial"
+    assert C.data_folder("trial", "hard").name == "trial_hard"
+    with pytest.raises(ValueError):
+        C.data_folder("trial", "default")

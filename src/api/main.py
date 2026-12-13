@@ -3,7 +3,7 @@
     python3 -m uvicorn src.api.main:app --reload
 
 It reads the matcher's output files (data/out/<run>/<profile>/), the results files and the records, and keeps
-the clerk's verdicts in SQLite (src/approval/store.py). Settings come from CLERK_RUN, CLERK_PROFILE and
+the clerk's verdicts in SQLite (src/approval/store.py). Settings come from CLERK_RUN, CLERK_PROFILE (easy, medium or hard) and
 CLERK_DB. Plain code only: nothing here calls a model or sends anything anywhere.
 """
 from __future__ import annotations
@@ -29,15 +29,15 @@ REPO = Path(__file__).resolve().parents[2]
 @dataclass
 class Settings:
     run: str = "trial"
-    profile: str = "default"
+    profile: str = "easy"
     out_dir: Path | None = None
     results_path: Path | None = None
     db_path: Path = store.DEFAULT_DB
-    records: Callable[[str], RecordBook] = stage3_records
+    records: Callable[[str, str], RecordBook] = stage3_records
 
     @classmethod
     def from_env(cls) -> "Settings":
-        return cls(run=os.environ.get("CLERK_RUN", "trial"), profile=os.environ.get("CLERK_PROFILE", "default"),
+        return cls(run=os.environ.get("CLERK_RUN", "trial"), profile=os.environ.get("CLERK_PROFILE", "easy"),
                    db_path=Path(os.environ.get("CLERK_DB", str(store.DEFAULT_DB))))
 
     def folder(self) -> Path:
@@ -91,9 +91,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def records() -> RecordBook:
         if "records" not in cache:
             try:
-                cache["records"] = s.records(s.run)
+                cache["records"] = s.records(s.run, s.profile)
             except FileNotFoundError as e:
-                raise HTTPException(503, f"{e}. Build the data with: python3 -m src.notegen --run {s.run}")
+                raise HTTPException(503, f"{e}. Build the data with: python3 -m src.notegen --run {s.run} --profile {s.profile}")
         return cache["records"]
 
     def has_case(rf, cid: str) -> bool:
