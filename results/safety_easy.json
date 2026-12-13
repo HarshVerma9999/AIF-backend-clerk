@@ -1,0 +1,552 @@
+{
+  "note": "SIMULATED data. The matches are the matcher's decisions on the validate part (second half of the cal split's days). The test split is not read.",
+  "run": "trial",
+  "profile": "easy",
+  "alarm": false,
+  "settings": {
+    "limit": 0.001,
+    "confidence": 0.95,
+    "audit_share": 0.1,
+    "lowest_per_day": 2,
+    "seed": 0,
+    "floor": 5,
+    "plant_per_kind": 10,
+    "block": [
+      "isin",
+      "side",
+      "currency"
+    ],
+    "details_compared": [
+      "quantity",
+      "price",
+      "gross_amount",
+      "trade_date",
+      "settle_date",
+      "account",
+      "broker_code",
+      "client_ref",
+      "exec_time"
+    ]
+  },
+  "input": {
+    "automatic_matches": 439,
+    "exact_rule_matches": 439,
+    "model_matches": 0,
+    "leftover_records": 58,
+    "model_version": "stage3-3610887259"
+  },
+  "sent_to_a_person": {
+    "audit_sample": 36,
+    "displaced_partner": 0,
+    "second_opinion": 0
+  },
+  "second_opinion_reasons": {},
+  "experiment": {
+    "ran": true,
+    "person": "simulated clerk (Y2), careful: error rate 0",
+    "per_net_meaning": "caught = wrong matches the net sent to a person; missed = wrong matches it did not send; false_alarms = right matches it sent to a person for nothing",
+    "matcher_own_matches": {
+      "automatic_matches": 439,
+      "wrong_matches": 0,
+      "audit_sample": {
+        "caught": 0,
+        "missed": 0,
+        "sent_to_a_person": 36,
+        "false_alarms": 36,
+        "false_alarms_on_matches_already_flagged_with_differences": 0
+      },
+      "displaced_partner": {
+        "caught": 0,
+        "missed": 0,
+        "sent_to_a_person": 0,
+        "false_alarms": 0,
+        "false_alarms_on_matches_already_flagged_with_differences": 0
+      },
+      "second_opinion": {
+        "caught": 0,
+        "missed": 0,
+        "sent_to_a_person": 0,
+        "false_alarms": 0,
+        "false_alarms_on_matches_already_flagged_with_differences": 0
+      },
+      "caught_by_at_least_one_net": 0,
+      "missed_by_every_net": 0,
+      "audit_sample_cost": {
+        "days_with_automatic_matches": 25,
+        "picked_at_random": 36,
+        "picked_as_lowest_score": 0,
+        "checks_a_day_mean": 1.44,
+        "checks_a_day_max": 4,
+        "running_count": {
+          "limit": 0.001,
+          "confidence": 0.95,
+          "checked": 36,
+          "wrong": 0,
+          "share_wrong": 0.0,
+          "upper95": 0.07984650951989439,
+          "state": "not yet shown",
+          "alarm": false,
+          "alarm_day": null,
+          "checks_needed_with_none_wrong": 2995,
+          "days": [
+            {
+              "day": "2026-08-27",
+              "checked_today": 3,
+              "wrong_today": 0,
+              "checked": 3,
+              "wrong": 0,
+              "upper95": 0.6315968501359612,
+              "state": "not yet shown"
+            },
+            {
+              "day": "2026-08-28",
+              "checked_today": 2,
+              "wrong_today": 0,
+              "checked": 5,
+              "wrong": 0,
+              "upper95": 0.450719728346941,
+              "state": "not yet shown"
+            },
+            {
+              "day": "2026-09-01",
+              "checked_today": 1,
+              "wrong_today": 0,
+              "checked": 6,
+              "wrong": 0,
+              "upper95": 0.39303776899708265,
+              "state": "not yet shown"
+            },
+            {
+              "day": "2026-09-02",
+              "checked_today": 1,
+              "wrong_today": 0,
+              "checked": 7,
+              "wrong": 0,
+              "upper95": 0.34816365513116077,
+              "state": "not yet shown"
+            },
+            {
+              "day": "2026-09-03",
+              "checked_today": 2,
+              "wrong_today": 0,
+              "checked": 9,
+              "wrong": 0,
+              "upper95": 0.28312883556311347,
+              "state": "not yet shown"
+            },
+            {
+              "day": "2026-09-04",
+              "checked_today": 1,
+              "wrong_today": 0,
+              "checked": 10,
+              "wrong": 0,
+              "upper95": 0.2588655508930522,
+              "state": "not yet shown"
+            },
+            {
+              "day": "2026-09-07",
+              "checked_today": 2,
+              "wrong_today": 0,
+              "checked": 12,
+              "wrong": 0,
+              "upper95": 0.22092219194555585,
+              "state": "not yet shown"
+            },
+            {
+              "day": "2026-09-08",
+              "checked_today": 4,
+              "wrong_today": 0,
+              "checked": 16,
+              "wrong": 0,
+              "upper95": 0.1707497229824809,
+              "state": "not yet shown"
+            },
+            {
+              "day": "2026-09-09",
+              "checked_today": 3,
+              "wrong_today": 0,
+              "checked": 19,
+              "wrong": 0,
+              "upper95": 0.1458685033122434,
+              "state": "not yet shown"
+            },
+            {
+              "day": "2026-09-11",
+              "checked_today": 3,
+              "wrong_today": 0,
+              "checked": 22,
+              "wrong": 0,
+              "upper95": 0.1273054316548387,
+              "state": "not yet shown"
+            },
+            {
+              "day": "2026-09-15",
+              "checked_today": 1,
+              "wrong_today": 0,
+              "checked": 23,
+              "wrong": 0,
+              "upper95": 0.12212338890652302,
+              "state": "not yet shown"
+            },
+            {
+              "day": "2026-09-16",
+              "checked_today": 2,
+              "wrong_today": 0,
+              "checked": 25,
+              "wrong": 0,
+              "upper95": 0.1129281450068432,
+              "state": "not yet shown"
+            },
+            {
+              "day": "2026-09-17",
+              "checked_today": 1,
+              "wrong_today": 0,
+              "checked": 26,
+              "wrong": 0,
+              "upper95": 0.1088303557607848,
+              "state": "not yet shown"
+            },
+            {
+              "day": "2026-09-18",
+              "checked_today": 1,
+              "wrong_today": 0,
+              "checked": 27,
+              "wrong": 0,
+              "upper95": 0.10501923017634426,
+              "state": "not yet shown"
+            },
+            {
+              "day": "2026-09-21",
+              "checked_today": 3,
+              "wrong_today": 0,
+              "checked": 30,
+              "wrong": 0,
+              "upper95": 0.09503385285530411,
+              "state": "not yet shown"
+            },
+            {
+              "day": "2026-09-22",
+              "checked_today": 2,
+              "wrong_today": 0,
+              "checked": 32,
+              "wrong": 0,
+              "upper95": 0.08936819898626475,
+              "state": "not yet shown"
+            },
+            {
+              "day": "2026-09-23",
+              "checked_today": 1,
+              "wrong_today": 0,
+              "checked": 33,
+              "wrong": 0,
+              "upper95": 0.08678118929147494,
+              "state": "not yet shown"
+            },
+            {
+              "day": "2026-09-24",
+              "checked_today": 1,
+              "wrong_today": 0,
+              "checked": 34,
+              "wrong": 0,
+              "upper95": 0.08433964335062537,
+              "state": "not yet shown"
+            },
+            {
+              "day": "2026-09-25",
+              "checked_today": 1,
+              "wrong_today": 0,
+              "checked": 35,
+              "wrong": 0,
+              "upper95": 0.08203163585667045,
+              "state": "not yet shown"
+            },
+            {
+              "day": "2026-09-28",
+              "checked_today": 1,
+              "wrong_today": 0,
+              "checked": 36,
+              "wrong": 0,
+              "upper95": 0.07984650951989439,
+              "state": "not yet shown"
+            }
+          ]
+        }
+      }
+    },
+    "planted_wrong_matches": {
+      "what_this_is": "Wrong matches made on purpose by this experiment, by re-pairing records the matcher had matched correctly. They are not the matcher's errors.",
+      "automatic_matches": 419,
+      "planted_wrong_matches": 40,
+      "planted_pairs_the_person_called_right": 0,
+      "details_agreeing_in_planted_pairs": {
+        "of": 9,
+        "min": 7,
+        "median": 7.0,
+        "max": 7
+      },
+      "by_kind": {
+        "swap": {
+          "meaning": "two matches swap partners: two wrong matches, nothing left over",
+          "wrong_matches": 20,
+          "audit_sample": {
+            "caught": 3,
+            "missed": 17
+          },
+          "displaced_partner": {
+            "caught": 0,
+            "missed": 20
+          },
+          "second_opinion": {
+            "caught": 20,
+            "missed": 0
+          },
+          "caught_by_at_least_one_net": 20,
+          "missed_by_every_net": 0
+        },
+        "partner_left_over": {
+          "meaning": "one record is paired with another trade's partner; both real partners are left over",
+          "wrong_matches": 10,
+          "audit_sample": {
+            "caught": 1,
+            "missed": 9
+          },
+          "displaced_partner": {
+            "caught": 10,
+            "missed": 0
+          },
+          "second_opinion": {
+            "caught": 10,
+            "missed": 0
+          },
+          "caught_by_at_least_one_net": 10,
+          "missed_by_every_net": 0
+        },
+        "both_partners_missing": {
+          "meaning": "the same, but both real partners are taken out of the data: no trace is left",
+          "wrong_matches": 10,
+          "audit_sample": {
+            "caught": 0,
+            "missed": 10
+          },
+          "displaced_partner": {
+            "caught": 0,
+            "missed": 10
+          },
+          "second_opinion": {
+            "caught": 0,
+            "missed": 10
+          },
+          "caught_by_at_least_one_net": 0,
+          "missed_by_every_net": 10
+        }
+      },
+      "all_kinds": {
+        "wrong_matches": 40,
+        "audit_sample": {
+          "caught": 4,
+          "missed": 36
+        },
+        "displaced_partner": {
+          "caught": 10,
+          "missed": 30
+        },
+        "second_opinion": {
+          "caught": 30,
+          "missed": 10
+        },
+        "caught_by_at_least_one_net": 30,
+        "missed_by_every_net": 10
+      },
+      "false_alarms": {
+        "audit_sample": 30,
+        "displaced_partner": 0,
+        "second_opinion": 0
+      },
+      "audit_sample_cost": {
+        "days_with_automatic_matches": 25,
+        "picked_at_random": 34,
+        "picked_as_lowest_score": 0,
+        "checks_a_day_mean": 1.36,
+        "checks_a_day_max": 4,
+        "running_count": {
+          "limit": 0.001,
+          "confidence": 0.95,
+          "checked": 34,
+          "wrong": 4,
+          "share_wrong": 0.11764705882352941,
+          "upper95": 0.24930485598035296,
+          "state": "alarm",
+          "alarm": true,
+          "alarm_day": "2026-09-08",
+          "checks_needed_with_none_wrong": 2995,
+          "days": [
+            {
+              "day": "2026-08-27",
+              "checked_today": 3,
+              "wrong_today": 0,
+              "checked": 3,
+              "wrong": 0,
+              "upper95": 0.6315968501359612,
+              "state": "not yet shown"
+            },
+            {
+              "day": "2026-08-28",
+              "checked_today": 2,
+              "wrong_today": 0,
+              "checked": 5,
+              "wrong": 0,
+              "upper95": 0.450719728346941,
+              "state": "not yet shown"
+            },
+            {
+              "day": "2026-09-01",
+              "checked_today": 1,
+              "wrong_today": 0,
+              "checked": 6,
+              "wrong": 0,
+              "upper95": 0.39303776899708265,
+              "state": "not yet shown"
+            },
+            {
+              "day": "2026-09-02",
+              "checked_today": 1,
+              "wrong_today": 0,
+              "checked": 7,
+              "wrong": 0,
+              "upper95": 0.34816365513116077,
+              "state": "not yet shown"
+            },
+            {
+              "day": "2026-09-03",
+              "checked_today": 2,
+              "wrong_today": 0,
+              "checked": 9,
+              "wrong": 0,
+              "upper95": 0.28312883556311347,
+              "state": "not yet shown"
+            },
+            {
+              "day": "2026-09-04",
+              "checked_today": 1,
+              "wrong_today": 0,
+              "checked": 10,
+              "wrong": 0,
+              "upper95": 0.2588655508930522,
+              "state": "not yet shown"
+            },
+            {
+              "day": "2026-09-07",
+              "checked_today": 2,
+              "wrong_today": 0,
+              "checked": 12,
+              "wrong": 0,
+              "upper95": 0.22092219194555585,
+              "state": "not yet shown"
+            },
+            {
+              "day": "2026-09-08",
+              "checked_today": 3,
+              "wrong_today": 1,
+              "checked": 15,
+              "wrong": 1,
+              "upper95": 0.2793961936128765,
+              "state": "alarm"
+            },
+            {
+              "day": "2026-09-09",
+              "checked_today": 4,
+              "wrong_today": 2,
+              "checked": 19,
+              "wrong": 3,
+              "upper95": 0.35942564964037305,
+              "state": "alarm"
+            },
+            {
+              "day": "2026-09-11",
+              "checked_today": 3,
+              "wrong_today": 0,
+              "checked": 22,
+              "wrong": 3,
+              "upper95": 0.3159128080222453,
+              "state": "alarm"
+            },
+            {
+              "day": "2026-09-15",
+              "checked_today": 1,
+              "wrong_today": 0,
+              "checked": 23,
+              "wrong": 3,
+              "upper95": 0.30363770155746167,
+              "state": "alarm"
+            },
+            {
+              "day": "2026-09-16",
+              "checked_today": 2,
+              "wrong_today": 0,
+              "checked": 25,
+              "wrong": 3,
+              "upper95": 0.28172250797771403,
+              "state": "alarm"
+            },
+            {
+              "day": "2026-09-17",
+              "checked_today": 1,
+              "wrong_today": 0,
+              "checked": 26,
+              "wrong": 3,
+              "upper95": 0.27190195515553406,
+              "state": "alarm"
+            },
+            {
+              "day": "2026-09-18",
+              "checked_today": 2,
+              "wrong_today": 1,
+              "checked": 28,
+              "wrong": 4,
+              "upper95": 0.2976906419408023,
+              "state": "alarm"
+            },
+            {
+              "day": "2026-09-21",
+              "checked_today": 3,
+              "wrong_today": 0,
+              "checked": 31,
+              "wrong": 4,
+              "upper95": 0.2713711815575147,
+              "state": "alarm"
+            },
+            {
+              "day": "2026-09-23",
+              "checked_today": 1,
+              "wrong_today": 0,
+              "checked": 32,
+              "wrong": 4,
+              "upper95": 0.2635965976097443,
+              "state": "alarm"
+            },
+            {
+              "day": "2026-09-24",
+              "checked_today": 1,
+              "wrong_today": 0,
+              "checked": 33,
+              "wrong": 4,
+              "upper95": 0.25625269182611793,
+              "state": "alarm"
+            },
+            {
+              "day": "2026-09-25",
+              "checked_today": 1,
+              "wrong_today": 0,
+              "checked": 34,
+              "wrong": 4,
+              "upper95": 0.24930485598035296,
+              "state": "alarm"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "alarm_source": "simulated clerk's checks of the random audit picks, the matcher's own matches",
+  "cannot_catch": "A wrong match where both real partners are missing and the audit sample did not pick it. Net 2 needs a leftover record to point at the match. Net 3 needs a better-fitting record in the data, or too few agreeing details. If neither is there, only the random audit pick can find it, and that is a matter of chance. Later events (a settlement that fails, a cash statement that does not add up) would be a fourth net; it is named here but not built."
+}
