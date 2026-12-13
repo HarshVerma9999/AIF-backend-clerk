@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Counterfoil hero prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F8FAFC;--fg:#0F172A;--mf:#56657A;--bd:#DCE3EC;--acc:#0F9F6E;--warn:#B45F06}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,system-ui,sans-serif;font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased}
+  .mono{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+  .hero{position:relative;min-height:720px;overflow:hidden}
+  .grid-bg{position:absolute;inset:0;background-image:linear-gradient(to right,rgba(220,227,236,.55) 1px,transparent 1px),linear-gradient(to bottom,rgba(220,227,236,.55) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 40%,transparent 100%);mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 40%,transparent 100%)}
+  nav{position:relative;display:flex;align-items:center;gap:20px;padding:18px 40px;z-index:2}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;letter-spacing:-.01em}
+  .brand b{color:var(--acc);font-weight:600}
+  nav a{font-size:13px;color:var(--mf);text-decoration:none}
+  .cta-s{margin-left:auto;font-size:13px;font-weight:500;background:var(--acc);color:#fff;border-radius:10px;padding:8px 14px}
+  .copy{position:relative;z-index:2;max-width:600px;padding:64px 48px 0}
+  .badge{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(15,159,110,.3);background:rgba(15,159,110,.1);color:var(--acc);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:500}
+  h1{font-size:56px;line-height:1.04;letter-spacing:-.035em;font-weight:600;margin:18px 0 18px}
+  h1 .g{background:linear-gradient(135deg,var(--fg),var(--acc));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .sub{font-size:16px;line-height:1.6;color:var(--mf);max-width:470px}
+  .sub em{font-style:normal;color:var(--warn);font-weight:500}
+  .btns{display:flex;gap:10px;margin-top:26px}
+  .b1{background:var(--acc);color:#fff;border:none;border-radius:10px;padding:12px 18px;font:500 14px Inter,sans-serif;box-shadow:0 8px 30px -8px rgba(15,159,110,.45)}
+  .b2{background:#fff;color:var(--fg);border:1px solid var(--bd);border-radius:10px;padding:12px 18px;font:500 14px Inter,sans-serif}
+  .trust{display:flex;gap:18px;margin-top:22px;font-size:12px;color:var(--mf)}
+  .trust span::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:6px;vertical-align:1px}
+  #stage{position:absolute;right:0;top:64px;width:64%;bottom:0;z-index:1}
+  .chip{position:absolute;z-index:3;transform:translate(-50%,-100%);background:rgba(255,255,255,.85);backdrop-filter:blur(8px);border:1px solid var(--bd);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:500;white-space:nowrap;box-shadow:0 8px 24px -12px rgba(41,56,92,.25);pointer-events:none;transition:opacity .3s}
+  .chip i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+  .counter{position:relative;z-index:3;display:flex;gap:32px;margin-top:34px;padding-top:22px;border-top:1px solid var(--bd);max-width:520px}
+  .counter div{font-size:12px;color:var(--mf)}
+  .counter b{display:block;font:600 22px 'JetBrains Mono',monospace;color:var(--fg);margin-top:2px}
+  .card{position:absolute;z-index:5;right:28px;bottom:28px;width:330px;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;box-shadow:0 18px 50px -20px rgba(41,56,92,.35);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .22s,transform .22s}
+  .card.show{opacity:1;transform:none;pointer-events:auto}
+  .card .x{position:absolute;right:10px;top:8px;border:none;background:none;font-size:18px;line-height:1;color:var(--mf);cursor:pointer;padding:4px}
+  .card h4{margin:0 0 2px;font-size:14px;font-weight:600}
+  .card .sub{font-size:12px;color:var(--mf);margin-bottom:8px}
+  .card table{width:100%;border-collapse:collapse;font-size:12px}
+  .card td{padding:4px 0;border-top:1px solid #EEF2F6}
+  .card td:first-child{color:var(--mf);width:44%}
+  .card td.d{color:var(--warn);font-weight:600}
+  .card .acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .card .acts a,.card .acts span{font-size:12px;font-weight:500;border-radius:8px;padding:6px 10px;text-decoration:none}
+  .clickhint{position:absolute;z-index:3;right:28px;top:78px;font-size:12px;color:var(--mf);background:rgba(255,255,255,.8);border:1px solid var(--bd);border-radius:999px;padding:5px 11px;backdrop-filter:blur(8px);transition:opacity .3s}
+  @media (max-width:1180px){#stage{position:relative;top:0;width:100%;height:440px}.copy{padding:24px 28px 0;max-width:none}h1{font-size:40px}.trust{flex-wrap:wrap}}
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<section class="hero">
+  <div class="grid-bg"></div>
+  <nav>
+    <div class="brand"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0F9F6E"/><stop offset="1" stop-color="#0B8BC9"/></linearGradient></defs><rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="url(#g1)" opacity=".14"/><rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="none" stroke="url(#g1)" stroke-width="1.5"/><rect x="7" y="10" width="18" height="12" rx="2.5" fill="none" stroke="url(#g1)" stroke-width="2"/><line x1="18.5" y1="10" x2="18.5" y2="22" stroke="url(#g1)" stroke-width="2" stroke-dasharray="2 1.6"/></svg>Counter<b>foil</b></div>
+    <a href="#">How it decides</a><a href="#">Results</a><a href="#">Report</a>
+    <span class="cta-s">Open dashboard</span>
+  </nav>
+  <div class="copy">
+    <span class="badge">● Trade reconciliation · stated error limit</span>
+    <h1>Every trade matched, or <span class="g">honestly marked not sure.</span></h1>
+    <p class="sub">Counterfoil pairs each broker confirmation with your own booking, keeps wrong automatic matches under <span class="mono">1 in 1,000</span>, and sends every <em>doubtful case</em> to a person.</p>
+    <div class="btns"><button class="b1">Open the dashboard →</button><button class="b2">See how it decides</button></div>
+    <div class="trust"><span>Simulated data</span><span>0 wrong automatic matches</span><span>A person approves every action</span></div>
+    <div class="counter">
+    <div>Matched by itself<b id="nM">439</b></div>
+    <div>Not sure, for a person<b id="nS" style="color:#B45F06">27</b></div>
+    <div>Wrong automatic matches<b style="color:#0E9668">0</b></div>
+  </div>
+  </div>
+  <div id="stage"></div>
+  <div class="chip" id="chipM"><i style="background:#0F9F6E"></i>Matched · joined halves</div>
+  <div class="chip" id="chipS"><i style="background:#E59A2E"></i>Not sure · goes to a person</div>
+  <div class="clickhint" id="clickhint">Click a slip or the stack</div>
+  <div class="card" id="card" role="dialog" aria-label="Details" aria-live="polite"><button class="x" id="cardX" aria-label="Close details">×</button><div id="cardBody"></div></div>
+</section>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+await Promise.all([document.fonts.load('600 40px "JetBrains Mono"'), document.fonts.load('500 40px "JetBrains Mono"'), document.fonts.load('600 40px Inter'), document.fonts.load('500 40px Inter')]);
+
+const stage = document.getElementById('stage');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W = stage.clientWidth, H = stage.clientHeight;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(W, H);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.18;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(24, W / H, 0.1, 100);
+const camBase = new THREE.Vector3(2.9, 3.8, 8.7);
+const lookAt = new THREE.Vector3(0.6, 0.85, -0.35);
+camera.position.copy(camBase); camera.lookAt(lookAt);
+
+const key = new THREE.DirectionalLight(0xfff8ef, 1.5);
+key.position.set(-1.6, 9, 3.2);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.radius = 10;
+key.shadow.bias = -0.0004;
+Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 20 });
+scene.add(key);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xdfe6ee, 0.35));
+
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.075 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+
+// soft contact shadow under the stack
+function radialTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(128, 128, 10, 128, 128, 128);
+  gr.addColorStop(0, 'rgba(30,41,59,0.28)'); gr.addColorStop(1, 'rgba(30,41,59,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c);
+}
+const contact = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 2.2), new THREE.MeshBasicMaterial({ map: radialTex(), transparent: true, depthWrite: false }));
+contact.rotation.x = -Math.PI / 2; contact.position.set(-0.35, 0.002, 0.05); scene.add(contact);
+
+// ---------- paper textures ----------
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const grain = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); const im = g.createImageData(256, 256);
+  for (let i = 0; i < im.data.length; i += 4) { const v = 200 + Math.random() * 55; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+  g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 2); return t;
+})();
+
+const TRADES = [
+  { isin: 'GB00B7Q2M914', side: 'BUY', qty: '3,600', px: '412.50', t: '10:42:17', ref: 'OR-58213', brk: 'BROKER F' },
+  { isin: 'GB00C3KD7R21', side: 'SELL', qty: '500', px: '98.10', t: '11:05:44', ref: 'OR-60742', brk: 'BROKER N' },
+  { isin: 'GB00D9PL2X47', side: 'BUY', qty: '1,250', px: '230.40', t: '12:18:03', ref: 'OR-61190', brk: 'BROKER C' },
+  { isin: 'GB00F1TR8M06', side: 'SELL', qty: '2,400', px: '176.04', t: '13:27:51', ref: 'OR-61873', brk: 'BROKER H' },
+];
+
+function slipTexture(kind, tr, opts = {}) {
+  const w = 1024, h = 640; const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  g.fillStyle = kind === 'ours' ? '#FCFCFA' : '#FFFEF9'; g.fillRect(0, 0, w, h);
+  // header band
+  const ours = kind === 'ours';
+  g.fillStyle = ours ? '#0F172A' : '#F1F5F9'; g.fillRect(0, 0, w, 96);
+  g.fillStyle = ours ? '#34D399' : '#0B8BC9'; g.fillRect(40, 38, 22, 22);
+  g.fillStyle = ours ? '#F8FAFC' : '#0F172A'; g.font = '600 34px Inter'; g.fillText(ours ? 'OUR BOOKING' : 'TRADE CONFIRMATION', 80, 60);
+  g.font = '500 26px "JetBrains Mono"'; g.fillStyle = ours ? '#94A3B8' : '#56657A'; g.textAlign = 'right';
+  g.fillText(ours ? 'DESK LDN-EQ-2' : tr.brk, w - 40, 60); g.textAlign = 'left';
+  // fields
+  const F = [['TRADE DATE', '11 DEC 2026'], ['SETTLES', '14 DEC 2026 · T+1'], ['ISIN', tr.isin], ['SIDE', tr.side], ['QUANTITY', opts.qty || tr.qty], ['PRICE GBP', opts.px || tr.px], ['EXEC TIME', opts.t || tr.t], ['ORDER REF', opts.ref || tr.ref]];
+  F.forEach((f, i) => {
+    const col = i % 2, row = Math.floor(i / 2); const x = 40 + col * 480, y = 150 + row * 92;
+    g.fillStyle = '#8A97A8'; g.font = '600 22px Inter'; g.fillText(f[0], x, y);
+    const diff = opts.diff && opts.diff === f[0];
+    if (diff) { g.fillStyle = 'rgba(229,154,46,.22)'; g.fillRect(x - 8, y + 10, 400, 46); }
+    g.fillStyle = diff ? '#B45F06' : '#0F172A'; g.font = '600 36px "JetBrains Mono"'; g.fillText(f[1], x, y + 46);
+  });
+  // barcode
+  let x = 40; g.fillStyle = '#1E293B'; while (x < 420) { const bw = 2 + Math.floor(rnd() * 5); if (rnd() > 0.35) g.fillRect(x, 560, bw, 50); x += bw + 2; }
+  g.fillStyle = '#94A3B8'; g.font = '500 20px "JetBrains Mono"'; g.fillText(ours ? 'BK-' + tr.ref.slice(3) + '-A' : 'CF-' + tr.ref.slice(3) + '-B', 450, 600);
+  // perforation on the joining edge
+  const px = ours ? w - 14 : 14; g.fillStyle = '#E2E8F0';
+  for (let y = 18; y < h; y += 30) { g.beginPath(); g.arc(px, y, 6, 0, Math.PI * 2); g.fill(); }
+  g.strokeStyle = '#CBD5E1'; g.setLineDash([2, 10]); g.lineWidth = 2; g.beginPath(); g.moveTo(ours ? w - 30 : 30, 0); g.lineTo(ours ? w - 30 : 30, h); g.stroke(); g.setLineDash([]);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t;
+}
+
+function stampTexture() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 200; const g = c.getContext('2d');
+  g.strokeStyle = 'rgba(15,159,110,.85)'; g.lineWidth = 10; g.strokeRect(14, 14, 484, 172);
+  g.lineWidth = 3; g.strokeRect(30, 30, 452, 140);
+  g.fillStyle = 'rgba(15,159,110,.88)'; g.font = '600 74px Inter'; g.textAlign = 'center'; g.fillText('MATCHED', 256, 118);
+  g.font = '500 24px "JetBrains Mono"'; g.fillText('0 WRONG · LIMIT 1/1000', 256, 156);
+  // ink wear
+  g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(0,0,0,${Math.random() * 0.6})`; g.fillRect(Math.random() * 512, Math.random() * 200, 2, 2); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+const SW = 1.6, SD = 1.0, ST = 0.012; // slip width, depth, thickness
+const slipGeo = new THREE.BoxGeometry(SW, ST, SD);
+const edgeMat = new THREE.MeshStandardMaterial({ color: 0xf1f1ee, roughness: 0.9 });
+function slipMesh(tex) {
+  const top = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.82, bumpMap: grain, bumpScale: 0.6 });
+  const m = new THREE.Mesh(slipGeo, [edgeMat, edgeMat, top, edgeMat, edgeMat, edgeMat]);
+  m.castShadow = true; m.receiveShadow = true; return m;
+}
+// a joined pair: ours on the left, broker on the right, touching at the perforation
+function pairGroup(tr, opts = {}) {
+  const grp = new THREE.Group();
+  const a = slipMesh(slipTexture('ours', tr)); const b = slipMesh(slipTexture('broker', tr, opts));
+  a.position.x = -SW / 2; b.position.x = SW / 2; grp.add(a, b); grp.userData = { a, b }; return grp;
+}
+
+// ---------- the matched stack ----------
+const stack = new THREE.Group(); stack.position.set(-0.35, 0, 0.05); scene.add(stack);
+const plainTex = { ours: slipTexture('ours', TRADES[0]), broker: slipTexture('broker', TRADES[0]) };
+const NSTACK = 22;
+for (let i = 0; i < NSTACK; i++) {
+  const grp = new THREE.Group();
+  const a = slipMesh(plainTex.ours), b = slipMesh(plainTex.broker);
+  a.position.x = -SW / 2; b.position.x = SW / 2; grp.add(a, b);
+  grp.position.set((rnd() - 0.5) * 0.05, ST / 2 + i * (ST + 0.001), (rnd() - 0.5) * 0.04);
+  grp.rotation.y = (rnd() - 0.5) * 0.035; stack.add(grp);
+}
+let stackTop = ST / 2 + NSTACK * (ST + 0.001);
+const topPair = pairGroup(TRADES[0]); topPair.position.set(0, stackTop, 0); topPair.rotation.y = 0.012; stack.add(topPair); stackTop += ST + 0.001;
+const stamp = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.43), new THREE.MeshStandardMaterial({ map: stampTexture(), transparent: true, roughness: 0.9, depthWrite: false }));
+stamp.rotation.x = -Math.PI / 2; stamp.rotation.z = 0.12; stamp.position.set(0.85, stackTop + 0.002, 0.18); stack.add(stamp);
+
+// ---------- the not-sure pair, lifted off ----------
+const ns = pairGroup(TRADES[2], { qty: '1,520', diff: 'QUANTITY' });
+const nsBase = new THREE.Vector3(1.75, 1.0, -1.6);
+ns.position.copy(nsBase); ns.rotation.set(0.36, -0.28, 0.04); scene.add(ns);
+ns.userData.a.position.x = -SW / 2 - 0.16; ns.userData.b.position.x = SW / 2 + 0.16; // a visible gap: the halves don't quite fit
+// amber tab clipped to the broker half
+const tab = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.02, 0.16), new THREE.MeshPhysicalMaterial({ color: 0xf2a33a, roughness: 0.35, clearcoat: 0.6 }));
+tab.position.set(SW / 2 + 0.16 + 0.45, 0.012, -SD / 2 - 0.02); tab.castShadow = true; ns.add(tab);
+
+// ---------- incoming pair, loops: two halves glide in and join on the stack ----------
+const inc = pairGroup(TRADES[3]); scene.add(inc);
+let cycle = 0, cycleStart = 0, matched = 439;
+const nM = document.getElementById('nM');
+const easeIO = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function placeIncoming(t) {
+  // 0..0.45 glide in apart; 0.45..0.6 join; 0.6..0.85 drop onto stack; 0.85..1 rest (hidden into stack)
+  const above = new THREE.Vector3(stack.position.x, stackTop + 0.6, stack.position.z + 0.05);
+  const { a, b } = inc.userData;
+  if (t < 0.45) {
+    const k = easeIO(t / 0.45);
+    inc.position.lerpVectors(new THREE.Vector3(-0.2, 2.0, 1.4), above, k);
+    const gap = THREE.MathUtils.lerp(2.4, 0.22, k); a.position.x = -SW / 2 - gap; b.position.x = SW / 2 + gap;
+    inc.rotation.set(THREE.MathUtils.lerp(0.5, 0.1, k), THREE.MathUtils.lerp(-0.25, 0, k), 0);
+  } else if (t < 0.6) {
+    const k = easeIO((t - 0.45) / 0.15); inc.position.copy(above);
+    const gap = THREE.MathUtils.lerp(0.22, 0, k); a.position.x = -SW / 2 - gap; b.position.x = SW / 2 + gap; inc.rotation.set(0.1 * (1 - k), 0, 0);
+  } else if (t < 0.85) {
+    const k = easeIO((t - 0.6) / 0.25); a.position.x = -SW / 2; b.position.x = SW / 2;
+    inc.position.lerpVectors(above, new THREE.Vector3(stack.position.x + 0.01, stackTop + ST / 2 + 0.003, stack.position.z), k); inc.rotation.set(0, 0.01, 0);
+  } else { inc.position.set(stack.position.x + 0.01, stackTop + ST / 2 + 0.003, stack.position.z); }
+}
+
+// ---------- click and hover ----------
+const clickables = [];
+const tagMesh = (m, info) => { m.userData.info = info; clickables.push(m); };
+const INFO = {
+  ours: { kind: 'slip', ours: true, tr: TRADES[0] }, broker: { kind: 'slip', ours: false, tr: TRADES[0] },
+  stack: { kind: 'stack' }, ns: { kind: 'ns' }, inc: { kind: 'inc', tr: TRADES[3] },
+};
+stack.children.forEach(grp => { if (grp === topPair || !grp.isGroup) return; grp.children.forEach(m => tagMesh(m, INFO.stack)); });
+tagMesh(topPair.userData.a, INFO.ours); tagMesh(topPair.userData.b, INFO.broker);
+tagMesh(ns.userData.a, INFO.ns); tagMesh(ns.userData.b, INFO.ns);
+tagMesh(inc.userData.a, INFO.inc); tagMesh(inc.userData.b, INFO.inc);
+
+const card = document.getElementById('card'), cardBody = document.getElementById('cardBody'), clickhint = document.getElementById('clickhint');
+const row = (k, val, d) => `<tr><td>${k}</td><td class="mono${d ? ' d' : ''}">${val}</td></tr>`;
+function infoHTML(info) {
+  if (info.kind === 'slip') { const tr = info.tr, o = info.ours;
+    return `<h4>${o ? 'Our booking' : 'Broker confirmation'} <span class="mono" style="font-weight:500;color:#56657A">${o ? 'BK' : 'CF'}-${tr.ref.slice(3)}-${o ? 'A' : 'B'}</span></h4>
+      <div class="sub">${o ? 'From desk LDN-EQ-2' : 'From Broker F'} · simulated</div>
+      <table>${row('Instrument', tr.isin)}${row('Side', tr.side)}${row('Quantity', tr.qty)}${row('Price GBp', tr.px)}${row('Exec time', tr.t)}${row('Order ref', tr.ref)}${row('Settles', '14 Dec 2026, T+1')}</table>
+      <div class="acts"><span style="background:rgba(15,159,110,.1);color:#0F9F6E">Matched by exact rules · every field equal</span></div>`; }
+  if (info.kind === 'ns') return `<h4>Case NS-11 <span class="mono" style="font-weight:500;color:#B45F06">Not sure</span></h4>
+      <div class="sub">Score 0.52, below the threshold · Broker C · simulated</div>
+      <table>${row('Quantity, our booking', '1,250')}${row('Quantity, broker', '1,520', 1)}${row('Why it differs', 'two digits swapped')}${row('Other fields', 'all equal')}</table>
+      <div class="acts"><a href="#" style="background:#0F172A;color:#fff">Open in review queue →</a><span style="background:#FDF3E1;color:#B45F06">Waiting for a person</span></div>`;
+  if (info.kind === 'inc') { const tr = info.tr;
+    return `<h4>Joining now <span class="mono" style="font-weight:500;color:#56657A">OR-${tr.ref.slice(3)}</span></h4>
+      <div class="sub">Our booking BK-${tr.ref.slice(3)}-A meets confirmation CF-${tr.ref.slice(3)}-B</div>
+      <table>${row('Instrument', tr.isin)}${row('Side', tr.side)}${row('Quantity', tr.qty)}${row('Price GBp', tr.px)}${row('Exec time', tr.t)}</table>
+      <div class="acts"><span style="background:rgba(15,159,110,.1);color:#0F9F6E">Exact rules pair it · goes on the stack</span></div>`; }
+  return `<h4>Matched stack</h4><div class="sub">Trial run · validation days · simulated data</div>
+      <table>${row('Matched by itself', '439 of 470')}${row('Wrong automatic matches', '0')}${row('95% upper bound', '0.68%')}${row('Stated limit', '1 in 1,000')}${row('Limit certified?', 'not yet: 416 of 2,995')}</table>
+      <div class="acts"><a href="#" style="background:#0F9F6E;color:#fff">See all results →</a></div>`;
+}
+let hovered = null, selected = null;
+const ray = new THREE.Raycaster(), m2 = new THREE.Vector2();
+function pick(e) { const r = stage.getBoundingClientRect(); m2.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(m2, camera); const hit = ray.intersectObjects(clickables, false)[0]; return hit ? hit.object.userData.info : null; }
+stage.addEventListener('pointermove', e => { hovered = pick(e); stage.style.cursor = hovered ? 'pointer' : 'default'; });
+stage.addEventListener('pointerleave', () => { hovered = null; stage.style.cursor = 'default'; });
+stage.addEventListener('click', e => { const info = pick(e); if (info) open(info); else closeCard(); });
+function open(info) { selected = info; cardBody.innerHTML = infoHTML(info); card.classList.add('show'); clickhint.style.opacity = 0; }
+function closeCard() { selected = null; card.classList.remove('show'); }
+document.getElementById('cardX').onclick = closeCard;
+addEventListener('keydown', e => { if (e.key === 'Escape') closeCard(); });
+const glowState = new Map();
+function updateHighlights() {
+  clickables.forEach(m => { const info = m.userData.info; const want = (info === hovered ? 1 : 0) + (info === selected ? 0.8 : 0);
+    const g = (glowState.get(m) || 0) + (Math.min(want, 1) - (glowState.get(m) || 0)) * 0.18; glowState.set(m, g);
+    const amber = info.kind === 'ns'; m.material[2].emissive.setRGB((amber ? 0.2 : 0.03) * g, (amber ? 0.12 : 0.07) * g, (amber ? 0.02 : 0.12) * g); });
+  return Math.max(glowState.get(ns.userData.a) || 0, glowState.get(ns.userData.b) || 0);
+}
+window.__cf = { camera, stage, clickables, open, closeCard, ns, stack };
+
+// ---------- labels ----------
+const chipM = document.getElementById('chipM'), chipS = document.getElementById('chipS');
+const v = new THREE.Vector3();
+function placeChip(el, world) {
+  v.copy(world).project(camera);
+  const r = stage.getBoundingClientRect(), hr = stage.parentElement.getBoundingClientRect();
+  el.style.left = (r.left - hr.left + (v.x + 1) / 2 * r.width) + 'px';
+  el.style.top = (r.top - hr.top + (1 - v.y) / 2 * r.height) + 'px';
+}
+
+const ptr = { x: 0, y: 0 };
+addEventListener('pointermove', e => { ptr.x = e.clientX / innerWidth * 2 - 1; ptr.y = e.clientY / innerHeight * 2 - 1; });
+const clock = new THREE.Clock();
+function frame() {
+  const t = clock.getElapsedTime();
+  const nsLift = updateHighlights();
+  if (!reduce) {
+    camera.position.x += (camBase.x + ptr.x * 0.35 - camera.position.x) * 0.04;
+    camera.position.y += (camBase.y - ptr.y * 0.2 - camera.position.y) * 0.04;
+    camera.lookAt(lookAt);
+    ns.position.y = nsBase.y + Math.sin(t * 1.1) * 0.05 + nsLift * 0.08; ns.rotation.z = 0.04 + Math.sin(t * 0.8) * 0.02;
+    const dur = 3.6; const ct = ((t - cycleStart) / dur);
+    if (ct >= 1) { cycleStart = t; }
+    placeIncoming(Math.min(ct, 1));
+  } else { inc.visible = false; }
+  placeChip(chipM, new THREE.Vector3(stack.position.x - 1.0, 0.02, stack.position.z + 0.75));
+  placeChip(chipS, new THREE.Vector3(nsBase.x + 0.3, nsBase.y + 0.7, nsBase.z - 0.2));
+  renderer.render(scene, camera); requestAnimationFrame(frame);
+}
+frame();
+addEventListener('resize', () => { W = stage.clientWidth; H = stage.clientHeight; renderer.setSize(W, H); camera.aspect = W / H; camera.updateProjectionMatrix(); });
+</script>
+</body>
+</html>
