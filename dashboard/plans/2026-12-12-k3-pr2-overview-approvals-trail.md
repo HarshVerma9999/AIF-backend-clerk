@@ -16,6 +16,11 @@
 
 **Spec:** `dashboard/SPEC.md`, sections 3.3, 3.6 and 3.8. **Branch:** `krishna/k3-pr2-pages`, cut from `krishna/k3-pr1-review`. After #42 merges, rebase it onto `main` with `git rebase --onto origin/main krishna/k3-pr1-review`. **Pull request:** `[K3] Overview, Approvals and Audit trail`, first line `Part of #22`, with "Merge after #42" until #42 is in.
 
+> **Changed during execution (13 December).** After this plan was written, the team decided (#39, `DECISIONS.md`) that K3 reuses `src/audit/log.py` and the approval logic in `src/agents/orchestrator.py` from #14. So, unlike Tasks 1 and 4 below:
+> - The audit trail is #14's `AuditLog`, in the same SQLite file. This change is in #42.
+> - Approvals are not template actions of our own. `src/api/desk.py` runs a day of #14's cases through the orchestrator (rule-based stand-ins, labelled "rule-based stand-in, no model") and serves its approval gate. `POST /api/approvals/{case_id}/approve|reject` call `Orchestrator.decide`, and rejecting needs a reason.
+> - `src/api/actions.py` was not built. The tests cover the gate instead: nothing is sent without a named person, an edited draft is what gets sent, and clerk verdicts and agent steps share one verified trail.
+
 ## Global constraints
 
 - Everything in pull request 1's Global constraints still holds: free tools, no model, no matcher import, the exact feedback columns and verdict codes, Krishna's lane only, the "Simulated data" badge, plain English, light theme.
