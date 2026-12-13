@@ -62,3 +62,21 @@ PENDING numbers; citations with no reference; references never cited; missing fi
 ```
 python3 -m pytest -q tests/test_final_report.py
 ```
+
+## Hand-in check (K4, 13 December 2026)
+
+Built with `python3 final-submission/build_final_report.py --strict`. Result: 0 PENDING numbers, 0 citations without a reference, 0 references never cited, 0 missing figures, 0 empty sections. The built files are `AI-Back-Office-Clerk_Final_Report.docx` and `.pdf` (22 pages, PDF made with LibreOffice) in this folder.
+
+| Rubric line | Check | Note |
+|---|---|---|
+| Header | ✓ | Title, course (MAIB AI 217), faculty, school, four names and the date on the title page. No student IDs |
+| Abstract | ✓ | Written last, from the final numbers. Every number is a placeholder filled from `results/` |
+| Introduction | ✓ (draft) | Drafted by K4 from the proposal, README and DECISIONS.md, because the file on `main` was empty at 23:00. **Harsh to check** |
+| Literature survey | ✓ | K1 (#37): eight strands, 66 APA references |
+| Formulation and data | ✓ (data from Yash's branch; formulation draft) | Data: Yash's section, taken from `yash/y-tasks` because it was not on `main`. Formulation: drafted by K4 from `src/matcher/stage3.py`, the model card and MASTER_INSTRUCTIONS. **Atharva to check** |
+| Results | ✓ (draft) | Drafted by K4. Every number is a placeholder from `results/stage3_*.json`, `stage3_triage_*.json` and `agent_bench_stub.json`. **Atharva to check** |
+| Conclusions | ✓ (draft) | Drafted by K4. Answers RQ2 and the class question on catching a wrong automatic match. **Harsh to check** |
+| References in APA | ✓ | The build's citation check passes in both directions |
+| Two-numbers rule | ✓ | No real platform file was read. Section 5 and the abstract say all results are on simulated data |
+| Cuts stated | ✓ | Section 1 (scope) and Section 5.5: the H3 safety-net experiment, the A3 learning curve, RQ5 stress scenarios, the Y5 local-model run and real files have no results files, and the report says so |
+| One voice, plain English | To do (Krishna) | The drafted sections use the project's words: break, case, not sure, approval gate. Krishna reads the whole PDF once before handing it in |

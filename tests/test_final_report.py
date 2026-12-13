@@ -101,3 +101,12 @@ def test_build_writes_docx_with_every_heading(tmp_path):
     assert "5-results.md" not in r["empty"] and "1-introduction.md" in r["empty"]
     text = "\n".join(p.text for p in Document(str(out)).paragraphs)
     assert "50.0%" in text and "13 December 2026" in text
+
+
+def test_placeholder_key_with_a_dot():
+    from importlib import util
+    import pathlib
+    spec = util.spec_from_file_location("bfr", pathlib.Path(__file__).resolve().parents[1] / "final-submission" / "build_final_report.py")
+    m = util.module_from_spec(spec); spec.loader.exec_module(m)
+    res = {"s": {"limit": {"0.001": {"need": 2995}}, "rows": [{"v": 1}]}}
+    assert m._lookup("s.limit.0.001.need", res) == 2995 and m._lookup("s.rows.0.v", res) == 1
