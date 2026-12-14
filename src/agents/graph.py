@@ -35,7 +35,7 @@ class CaseState(TypedDict, total=False):
 def counterparty_name(book, case_id: str) -> str:
     rid = book.case_records(case_id)[-1]
     rec = book.records[rid]
-    if book.domain == "trades":
+    if book.domain != "payouts":                 # trades and stage3
         with open(REPO / "data" / "reference" / "brokers.csv", encoding="utf-8") as fh:
             names = {r["broker_code"]: r["legal_name"] for r in csv.DictReader(fh)}
         return names.get(rec.get("broker_code"), rec.get("broker_code", "the broker"))

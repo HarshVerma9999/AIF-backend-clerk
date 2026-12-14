@@ -31,7 +31,17 @@ def load_config(path: Path = CONFIG) -> dict:
     return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
+def domain_settings(name: str, cfg: dict | None = None) -> dict:
+    """A domain's settings: the eval domains first, then the agent-only ones (stage3)."""
+    cfg = cfg or load_config()
+    return cfg["domains"].get(name) or cfg.get("agent_domains", {})[name]
+
+
 def domain_adapter(name: str, settings: dict):
+    if name == "stage3":
+        from src.domains.stage3 import Stage3Domain
+        from src.matcher.stage3 import data_run
+        return Stage3Domain(data_run(settings.get("run", "trial"), settings.get("profile", "easy")))
     if name == "trades":
         from src.domains.trades import TRADES
         return TRADES

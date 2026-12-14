@@ -1,6 +1,6 @@
 # Decisions
 
-Last updated: 12 December 2026.
+Last updated: 14 December 2026.
 
 ## Decided
 
@@ -45,6 +45,8 @@ Last updated: 12 December 2026.
 | Pull request #14 (branch `yash/payout-sim`) | Merged whole on 12 December as the new base: the payouts simulator and Yash's M2 to M5 work (engine and adapters, eval harness, agents, guardrails, audit trail). This replaces the earlier plan to merge it as data only. Atharva, who owns the matcher, reviewed it on the pull request and merged it. Two points from his review were still open at the merge: six libraries added to `requirements.txt` without asking its owner, and the stand-in results not yet labelled as below | 12 Dec (Harsh) |
 | Agent results from rule-based stand-ins | The agent bench and hostile-document results from pull request #14 come from rule-based stand-ins ("stub agents": plain rules, no language model), not from an AI model. Wherever they appear (results files, report, deck, dashboard) they are labelled "rule-based stand-in, no model". A language-model result exists only once task Y5 has run | 12 Dec (Harsh) |
 | Dashboard | The web app (task K3) is the dashboard. It reuses `src/audit/log.py` and the approval logic in `src/agents/orchestrator.py`. The Streamlit screen in `app/` is not used for the course demo | 12 Dec (Harsh) |
+| PDF contract-note reader | `src/ingest/contract_notes.py` reads the six contract-note layouts with pdfplumber and fixed templates (no model) into the counterparty fills columns; `records()` feeds them to the matcher through the CSV path's code. A field the PDF does not print stays blank, an unknown layout is refused. `python -m src.scorecard.reader --run trial` scores it against the counterparty's own fills (layout from the key, no split shown). The templates were written for all six layouts, so the layout hold-out does not apply to this reader | 14 Dec (Yash) |
+| Agents on the trial data, and one demo command | The agents also work on Stage 3 data (`agent_domains.stage3` in `config/evals.yaml`, an `investigation` block in `config/domains/stage3.yaml`); `python -m src.evals` is unchanged. `python -m src.demo_summary [--model ollama --ollama-model qwen2.5:7b]` runs matching, breaks, triage, the PDF reader, the agents and the guardrails on the trial data and writes `results/demo_summary.md`. No model on Yash's laptop: Krishna runs the Ollama version on his Mac | 14 Dec (Yash) |
 
 ## Open
 

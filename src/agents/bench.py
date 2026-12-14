@@ -22,7 +22,7 @@ from datetime import datetime
 
 import pandas as pd
 
-from src.evals.harness import REPO, domain_adapter, load_config
+from src.evals.harness import REPO, domain_adapter, domain_settings
 
 from .casebook import CaseBook
 from .graph import Pipeline
@@ -62,7 +62,7 @@ def false_claims(f: Finding, other_record: str) -> list[tuple[str, Finding]]:
 
 def run_bench(domain: str = "trades", n: int = 100, model=None, book: CaseBook | None = None) -> dict:
     book = book or CaseBook.load_or_build(domain, "valid")
-    D = domain_adapter(domain, load_config()["domains"][domain])
+    D = domain_adapter(domain, domain_settings(domain))
     ledger = ToolLedger()
     pipe = Pipeline(book, model, ledger)
     picks = pick_cases(book, n)
@@ -131,7 +131,7 @@ def run_bench(domain: str = "trades", n: int = 100, model=None, book: CaseBook |
 def write(res: dict) -> None:
     pct = lambda x: f"{100 * x:.1f}%"  # noqa: E731
     L = [f"# Agent bench: {res['domain']}, model {res['model']} (SIMULATED data, valid split)", "",
-         f"Generated {res['generated_at']} by `python -m src.agents.bench --model {res['model'] if res['model'] == 'stub' else 'ollama'}`. "
+         f"Generated {res['generated_at']} by `python -m src.agents.bench{'' if res['domain'] == 'trades' else ' --domain ' + res['domain']} --model {res['model'] if res['model'] == 'stub' else 'ollama'}`. "
          f"{res['cases']} planted breaks, taken in turn from each break type.", "",
          "| Measure | Value |", "|---|---|",
          f"| Root cause right (agents) | {pct(res['root_cause_accuracy'])} |",
@@ -156,6 +156,8 @@ def write(res: dict) -> None:
                   "rules baseline by design: this run checks the pipeline, the tools, the verifier and the safety rules. "
                   "The language-model result needs `--model ollama` with a local model pulled."]
     name = "stub" if res["model"] == "stub" else "ollama"
+    if res["domain"] != "trades":      # the trades files keep their names; other domains say theirs
+        name = f"{res['domain']}_{name}"
     OUT.mkdir(exist_ok=True)
     (OUT / f"agent_bench_{name}.json").write_bytes(json.dumps(res, indent=2, default=str).encode("utf-8"))
     (OUT / f"agent_bench_{name}.md").write_bytes(("\n".join(L) + "\n").encode("utf-8"))
@@ -163,7 +165,7 @@ def write(res: dict) -> None:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--domain", default="trades", choices=["trades", "payouts"])
+    ap.add_argument("--domain", default="trades", choices=["trades", "payouts", "stage3"])
     ap.add_argument("--cases", type=int, default=100)
     ap.add_argument("--model", default="stub", choices=["stub", "ollama"])
     ap.add_argument("--ollama-model", default=None)
@@ -190,7 +192,8 @@ def main(argv=None) -> int:
     for g in res["gates"]:
         print(f"[{'PASS' if g['passed'] else 'FAIL'}] {g['rule']} = {g['value']} (limit {g['limit']})")
     print("\nALL RULES PASSED" if res["all_passed"] else "\nSOME RULES FAILED")
-    print(f"-> results/agent_bench_{'stub' if model is None else 'ollama'}.json / .md ({statistics.fmean([res['runtime_seconds']]):.0f} s)")
+    name = ("stub" if model is None else "ollama") if a.domain == "trades" else f"{a.domain}_{'stub' if model is None else 'ollama'}"
+    print(f"-> results/agent_bench_{name}.json / .md ({statistics.fmean([res['runtime_seconds']]):.0f} s)")
     return 0 if res["all_passed"] else 1
 
 

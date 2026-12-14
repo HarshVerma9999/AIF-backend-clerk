@@ -14,6 +14,15 @@ domains:
     threshold_method: fixed_sequence  # see DECISIONS.md (M2): Bonferroni cannot certify 1 in 1,000 on this run
     grid: wide                        # 0.10-1.00, step 0.005
 
+# Domains the agents (src/agents/) can also work on, outside the eval table above. stage3 is the
+# confirmation-note data (data/notegen/<run>, profile easy), matched as run_stage3.py matches it.
+agent_domains:
+  stage3:
+    run: trial
+    profile: easy
+    threshold_method: fixed_sequence
+    grid: wide
+
 # Pass rules. Each is checked per domain on the main method (LightGBM with the stated limit), seen senders.
 pass_rules:
   limit_upper95_max: 0.001            # the 95% upper bound on wrong automatic matches stays within the limit

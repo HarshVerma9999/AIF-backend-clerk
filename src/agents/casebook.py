@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.evals.harness import GRIDS, MAIN, domain_adapter, load_config
+from src.evals.harness import GRIDS, MAIN, domain_adapter, domain_settings
 from src.matcher.pipeline import Matcher
 from src.matcher.triage import Triage, build_cases, case_labels
 
@@ -57,7 +57,7 @@ class CaseBook:
     @classmethod
     def build(cls, domain: str, split: str = "valid", alpha: float = 0.001, adapter=None,
               settings: dict | None = None) -> "CaseBook":
-        settings = settings or load_config()["domains"][domain]
+        settings = settings or domain_settings(domain)
         D = adapter or domain_adapter(domain, settings)
         M = Matcher(D, alphas=(alpha,), grid=GRIDS[settings["grid"]], threshold_method=settings["threshold_method"]).fit()
 
@@ -102,6 +102,9 @@ class CaseBook:
     # ------------------------------------------------------------------ cache
     @staticmethod
     def path(domain: str, split: str) -> Path:
+        if domain == "stage3":         # one book per run and profile
+            s = domain_settings(domain)
+            return CACHE / f"casebook_stage3-{s.get('run', 'trial')}-{s.get('profile', 'easy')}_{split}.pkl"
         return CACHE / f"casebook_{domain}_{split}.pkl"
 
     @classmethod
@@ -129,7 +132,7 @@ class CaseBook:
 def render_document(book: CaseBook, record_id: str) -> str:
     """The text that arrived with a theirs record: a short email, built from the record's own fields."""
     r = book.records[record_id]
-    if book.domain == "trades":
+    if book.domain != "payouts":        # trades and stage3: a broker's confirmation email
         return (f"From: operations@{str(r.get('broker_code', '')).lower()}.example\nSubject: Trade confirmation {record_id}\n\n"
                 f"We confirm your {'purchase' if r.get('side') == 'B' else 'sale'} of {r.get('quantity')} "
                 f"{r.get('instrument_desc') or r.get('isin')} at {r.get('price')} {r.get('currency')}, trade date "
