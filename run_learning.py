@@ -120,7 +120,7 @@ def experiment(run: str, profiles, new: str | None, alpha: float, root=None) -> 
             print(f"  clerk wrong on {e:.0%} of cases")
             res[f"clerk_wrong_{e:.2f}"] = curve(folder, pick, e, alpha, root)
         out["profiles"][profile] = res
-    path = REPO / "results" / "learning.json"
+    path = REPO / "results" / ("learning.json" if run == "trial" else f"learning_{run}.json")   # trial keeps its name
     path.write_text(json.dumps(out, indent=2, default=str), encoding="utf-8")
     print(f"-> {path.relative_to(REPO)}")
     return out

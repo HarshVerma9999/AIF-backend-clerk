@@ -1,0 +1,149 @@
+{
+  "note": "SIMULATED data; train and cal splits only (validate days); the test split is not used. Verdicts come from the simulated clerk (clerk='simulated').",
+  "alpha": 0.001,
+  "rounds": [
+    100,
+    300,
+    1000
+  ],
+  "profiles": {
+    "hard": {
+      "new_counterparty": "CP01",
+      "clerk_cases_available": 230384,
+      "reference_never_new": {
+        "threshold": 0.99,
+        "new_counterparty_seen": true,
+        "new_confirmations": 12999,
+        "new_auto_matched": 8459,
+        "new_share_auto_matched": 0.6507,
+        "new_wrong_auto_matches": 6,
+        "all_auto_matches": 34638,
+        "all_wrong_auto_matches": 20
+      },
+      "clerk_wrong_0.00": [
+        {
+          "round": 0,
+          "verdicts": 0,
+          "promoted": null,
+          "reason": "no verdicts yet",
+          "verdicts_held": 0,
+          "threshold": 0.99,
+          "new_counterparty_seen": false,
+          "new_confirmations": 12999,
+          "new_auto_matched": 5393,
+          "new_share_auto_matched": 0.4149,
+          "new_wrong_auto_matches": 0,
+          "all_auto_matches": 31147,
+          "all_wrong_auto_matches": 12
+        },
+        {
+          "round": 1,
+          "verdicts": 100,
+          "promoted": true,
+          "reason": "the new model passes the stated limit and pairs 32153 records on the validation days (old model: 31147); promoted",
+          "verdicts_held": 0,
+          "threshold": 0.995,
+          "new_counterparty_seen": true,
+          "new_confirmations": 12999,
+          "new_auto_matched": 8175,
+          "new_share_auto_matched": 0.6289,
+          "new_wrong_auto_matches": 3,
+          "all_auto_matches": 32153,
+          "all_wrong_auto_matches": 11
+        },
+        {
+          "round": 2,
+          "verdicts": 300,
+          "promoted": true,
+          "reason": "the new model passes the stated limit and pairs 34174 records on the validation days (old model: 32153); promoted",
+          "verdicts_held": 0,
+          "threshold": 0.99,
+          "new_counterparty_seen": true,
+          "new_confirmations": 12999,
+          "new_auto_matched": 8403,
+          "new_share_auto_matched": 0.6464,
+          "new_wrong_auto_matches": 5,
+          "all_auto_matches": 34174,
+          "all_wrong_auto_matches": 19
+        },
+        {
+          "round": 3,
+          "verdicts": 1000,
+          "promoted": false,
+          "reason": "the new model pairs fewer records on the validation days (33180 against 34174); the old model stays",
+          "verdicts_held": 0,
+          "threshold": 0.99,
+          "new_counterparty_seen": true,
+          "new_confirmations": 12999,
+          "new_auto_matched": 8403,
+          "new_share_auto_matched": 0.6464,
+          "new_wrong_auto_matches": 5,
+          "all_auto_matches": 34174,
+          "all_wrong_auto_matches": 19
+        }
+      ],
+      "clerk_wrong_0.05": [
+        {
+          "round": 0,
+          "verdicts": 0,
+          "promoted": null,
+          "reason": "no verdicts yet",
+          "verdicts_held": 0,
+          "threshold": 0.99,
+          "new_counterparty_seen": false,
+          "new_confirmations": 12999,
+          "new_auto_matched": 5393,
+          "new_share_auto_matched": 0.4149,
+          "new_wrong_auto_matches": 0,
+          "all_auto_matches": 31147,
+          "all_wrong_auto_matches": 12
+        },
+        {
+          "round": 1,
+          "verdicts": 100,
+          "promoted": false,
+          "reason": "the new model does not pass the stated limit on the calibration days; the old model stays",
+          "verdicts_held": 0,
+          "threshold": 0.99,
+          "new_counterparty_seen": false,
+          "new_confirmations": 12999,
+          "new_auto_matched": 5393,
+          "new_share_auto_matched": 0.4149,
+          "new_wrong_auto_matches": 0,
+          "all_auto_matches": 31147,
+          "all_wrong_auto_matches": 12
+        },
+        {
+          "round": 2,
+          "verdicts": 300,
+          "promoted": false,
+          "reason": "the new model does not pass the stated limit on the calibration days; the old model stays",
+          "verdicts_held": 0,
+          "threshold": 0.99,
+          "new_counterparty_seen": false,
+          "new_confirmations": 12999,
+          "new_auto_matched": 5393,
+          "new_share_auto_matched": 0.4149,
+          "new_wrong_auto_matches": 0,
+          "all_auto_matches": 31147,
+          "all_wrong_auto_matches": 12
+        },
+        {
+          "round": 3,
+          "verdicts": 1000,
+          "promoted": false,
+          "reason": "the new model does not pass the stated limit on the calibration days; the old model stays",
+          "verdicts_held": 0,
+          "threshold": 0.99,
+          "new_counterparty_seen": false,
+          "new_confirmations": 12999,
+          "new_auto_matched": 5393,
+          "new_share_auto_matched": 0.4149,
+          "new_wrong_auto_matches": 0,
+          "all_auto_matches": 31147,
+          "all_wrong_auto_matches": 12
+        }
+      ]
+    }
+  }
+}

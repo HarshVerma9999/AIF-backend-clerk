@@ -8,7 +8,10 @@ Reads only the two sides' records. It never opens the answer key and never impor
 """
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
+
+from src.common.calendar import holidays
 
 from .features import apply_abs, one_feature, pair_features, prescore
 from .spec import DomainSpec, KeySpec
@@ -16,7 +19,9 @@ from .spec import DomainSpec, KeySpec
 
 def key_text(d: pd.DataFrame, k: KeySpec) -> pd.Series:
     """The fields of a key joined as text, then each rounded number."""
-    out = d[k.fields].astype(str).agg("|".join, axis=1)
+    out = d[k.fields[0]].astype(str)
+    for field in k.fields[1:]:          # column-wise, not row by row: the same text, far faster
+        out = out + "|" + d[field].astype(str)
     for field, dp in k.rounded:
         out = out + "|" + d[field].round(dp).astype(str)
     return out
@@ -43,7 +48,7 @@ def _block(o: pd.DataFrame, t: pd.DataFrame, keys: list[str], keep: list[str], s
     for k in keys:
         if tt[k].dtype == object:
             tt = tt[tt[k] != ""]
-    p = o[keep].merge(tt[keep], on=keys, suffixes=("_o", "_t"))
+    p = _join_in_window(o[keep], tt[keep], keys, spec)
     for k in keys:              # keys are not suffixed by the merge; features may still read them per side
         p[f"{k}_o"] = p[k]
         p[f"{k}_t"] = p[k]
@@ -57,6 +62,36 @@ def _block(o: pd.DataFrame, t: pd.DataFrame, keys: list[str], keep: list[str], s
     if w.max is not None:
         ok &= p[w.feature] <= w.max
     return p[ok].copy()
+
+
+def _join_in_window(o: pd.DataFrame, t: pd.DataFrame, keys: list[str], spec: DomainSpec) -> pd.DataFrame:
+    """Join on the keys, keeping only pairs the window can accept. For a day or business-day window the date
+    goes into the join: one join per allowed offset on a day number, where business days are counted with
+    np.busday_count (additive, so the number gap equals bday_diff exactly). The old join paired every record
+    with every record of the same keys across the whole run and ran out of memory on the full pack (#26).
+    Rows come back in the order of the plain join (left row, then right row), so ties in the pre-score rank
+    break as before. Any other window falls back to the plain join; _block filters exactly either way."""
+    w = spec.blocking.window
+    f = spec.feature(w.feature)
+    lo = -w.max_abs if w.max_abs is not None else w.min
+    hi = w.max_abs if w.max_abs is not None else w.max
+    if f.kind not in ("bday_diff", "day_diff") or lo is None or hi is None:
+        return o.merge(t, on=keys, suffixes=("_o", "_t"))
+    fo, ft = f.sides()
+
+    def day_number(dates: pd.Series) -> np.ndarray:
+        d = np.asarray(dates, dtype="datetime64[D]")
+        if f.kind == "day_diff":
+            return d.astype("int64")
+        hol = np.array(holidays(f.params.get("calendar", "UK")), dtype="datetime64[D]")
+        return np.busday_count(np.datetime64("1970-01-01"), d, holidays=hol)
+
+    oo = o.assign(_n=day_number(o[fo]), _io=np.arange(len(o)))
+    tt = t.assign(_n=day_number(t[ft]), _it=np.arange(len(t)))
+    parts = [oo.assign(_n=oo["_n"] + k).merge(tt, on=keys + ["_n"], suffixes=("_o", "_t"))
+             for k in range(int(np.ceil(lo)), int(np.floor(hi)) + 1)]
+    p = pd.concat(parts, ignore_index=True).sort_values(["_io", "_it"], kind="stable")
+    return p.drop(columns=["_n", "_io", "_it"]).reset_index(drop=True)
 
 
 def candidate_pairs(o: pd.DataFrame, t: pd.DataFrame, spec: DomainSpec) -> pd.DataFrame:

@@ -1,0 +1,148 @@
+{
+  "note": "SIMULATED data. Cases on the validate part: automatic matches with differences, and unpaired records. The test split is not scored.",
+  "run": "full",
+  "profile": "hard",
+  "tau": 0.3,
+  "classes_seen_in_training": [
+    "Account",
+    "Date",
+    "Fee",
+    "Missing",
+    "Quantity",
+    "false_alarm"
+  ],
+  "fit_cases": 6014,
+  "cal_select_cases": 3379,
+  "splits": {
+    "valid": {
+      "cases": 3395,
+      "real_breaks": 982,
+      "model_answered_share": 0.9988217967599411,
+      "model_wrong_answered": 22,
+      "model_error_answered": 0.006487761722205839,
+      "model_error_upper95": 0.009251304777877951,
+      "model_accuracy_if_always_answering": 0.993519882179676,
+      "rules_accuracy": 0.8450662739322533,
+      "real_break_called_false_alarm": 0,
+      "unseen_type_cases": 1,
+      "unseen_type_sent_to_person": 0,
+      "by_class": {
+        "Account": {
+          "Account": 242,
+          "Date": 0,
+          "Fee": 0,
+          "Missing": 0,
+          "Quantity": 0,
+          "false_alarm": 0,
+          "not_sure": 1
+        },
+        "Date": {
+          "Account": 0,
+          "Date": 163,
+          "Fee": 0,
+          "Missing": 4,
+          "Quantity": 0,
+          "false_alarm": 0,
+          "not_sure": 3
+        },
+        "Duplicate": {
+          "Account": 0,
+          "Date": 0,
+          "Fee": 0,
+          "Missing": 1,
+          "Quantity": 0,
+          "false_alarm": 0,
+          "not_sure": 0
+        },
+        "Fee": {
+          "Account": 0,
+          "Date": 0,
+          "Fee": 112,
+          "Missing": 7,
+          "Quantity": 0,
+          "false_alarm": 0,
+          "not_sure": 0
+        },
+        "Missing": {
+          "Account": 0,
+          "Date": 0,
+          "Fee": 0,
+          "Missing": 349,
+          "Quantity": 0,
+          "false_alarm": 0,
+          "not_sure": 0
+        },
+        "Quantity": {
+          "Account": 0,
+          "Date": 0,
+          "Fee": 0,
+          "Missing": 4,
+          "Quantity": 96,
+          "false_alarm": 0,
+          "not_sure": 0
+        },
+        "false_alarm": {
+          "Account": 0,
+          "Date": 0,
+          "Fee": 0,
+          "Missing": 6,
+          "Quantity": 0,
+          "false_alarm": 2407,
+          "not_sure": 0
+        }
+      }
+    }
+  },
+  "shap_mean_abs": {
+    "ref_equal": 1.6672,
+    "px_rel": 1.3241,
+    "n_cand": 1.0567,
+    "ref_both": 0.94,
+    "comm_rel": 0.887,
+    "kind": 0.8549,
+    "cmp_settle_date": 0.5552,
+    "qty_rel": 0.5183,
+    "acct_equal": 0.3756,
+    "cmp_place_of_settlement": 0.3514,
+    "td_diff": 0.2994,
+    "cmp_receiver": 0.2985,
+    "cmp_deliverer": 0.2543,
+    "sd_diff": 0.1611,
+    "same_side_twins": 0.0559,
+    "cmp_quantity": 0.0113,
+    "cmp_commission": 0.0025,
+    "qty_log_ratio": 0.0,
+    "px_rel_unit": 0.0,
+    "gross_rel": 0.0,
+    "comm_theirs_zero": 0.0,
+    "inst_score": 0.0,
+    "cmp_price": 0.0,
+    "cmp_gross": 0.0,
+    "cmp_trade_date": 0.0,
+    "cmp_account": 0.0,
+    "cmp_settlement_currency": 0.0,
+    "cmp_venue_fee": 0.0
+  },
+  "example_reasons": [
+    {
+      "answer": "Fee",
+      "fields": "comm_rel, qty_rel, n_cand"
+    },
+    {
+      "answer": "Fee",
+      "fields": "comm_rel, qty_rel, n_cand"
+    },
+    {
+      "answer": "Fee",
+      "fields": "comm_rel, qty_rel, n_cand"
+    },
+    {
+      "answer": "Fee",
+      "fields": "comm_rel, qty_rel, n_cand"
+    },
+    {
+      "answer": "Fee",
+      "fields": "comm_rel, qty_rel, n_cand"
+    }
+  ]
+}
