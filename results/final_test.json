@@ -1,0 +1,264 @@
+{
+  "note": "SIMULATED data.",
+  "tag": "matcher-frozen",
+  "commit": "df00402ed2f2ccf4457d70d9d55f125414eebe3b",
+  "alpha": 0.001,
+  "delta": 0.05,
+  "threshold": 0.99,
+  "run": "full_hard",
+  "methods": {
+    "exact": {
+      "auto_matches": 49376,
+      "wrong_auto_matches": 0,
+      "wrong_of_which_interchangeable_swaps": 0,
+      "wrong_share": 0.0,
+      "wrong_share_upper95": 6.066998941008593e-05,
+      "within_limit": true,
+      "confirmations": 121855,
+      "share_of_confirmations_auto_matched": 0.4052029050921177,
+      "share_matched_by_exact_rules": 0.4052029050921177,
+      "share_sent_to_person": 0.5943949776373558,
+      "share_unpaired_to_break_queue": 0.0004021172705264454,
+      "wrong_by_stage": {
+        "exact": 0
+      },
+      "matched_clean": 49030,
+      "matched_with_differences": 346,
+      "share_matched_clean": 0.40236346477370644,
+      "share_matched_with_differences": 0.0028394403184112266,
+      "planted_breaks": 1927,
+      "planted_breaks_passed_as_clean": 0,
+      "trades_without_break_flagged": 49,
+      "break_outcomes_by_type": {
+        "Account": {
+          "matched_with_differences": 89,
+          "sent_to_person": 282,
+          "break_queue": 0,
+          "passed_as_clean": 0,
+          "total": 371
+        },
+        "Date": {
+          "matched_with_differences": 0,
+          "sent_to_person": 372,
+          "break_queue": 0,
+          "passed_as_clean": 0,
+          "total": 372
+        },
+        "Duplicate": {
+          "matched_with_differences": 0,
+          "sent_to_person": 111,
+          "break_queue": 0,
+          "passed_as_clean": 0,
+          "total": 111
+        },
+        "Fee": {
+          "matched_with_differences": 97,
+          "sent_to_person": 142,
+          "break_queue": 0,
+          "passed_as_clean": 0,
+          "total": 239
+        },
+        "Missing": {
+          "matched_with_differences": 0,
+          "sent_to_person": 217,
+          "break_queue": 45,
+          "passed_as_clean": 0,
+          "total": 262
+        },
+        "Price": {
+          "matched_with_differences": 0,
+          "sent_to_person": 320,
+          "break_queue": 0,
+          "passed_as_clean": 0,
+          "total": 320
+        },
+        "Quantity": {
+          "matched_with_differences": 0,
+          "sent_to_person": 252,
+          "break_queue": 0,
+          "passed_as_clean": 0,
+          "total": 252
+        }
+      }
+    },
+    "tolerance": {
+      "auto_matches": 100529,
+      "wrong_auto_matches": 1,
+      "wrong_of_which_interchangeable_swaps": 0,
+      "wrong_share": 9.947378368431e-06,
+      "wrong_share_upper95": 4.718813660399091e-05,
+      "within_limit": true,
+      "confirmations": 121855,
+      "share_of_confirmations_auto_matched": 0.8249887160970005,
+      "share_matched_by_exact_rules": 0.4052029050921177,
+      "share_sent_to_person": 0.17460916663247303,
+      "share_unpaired_to_break_queue": 0.0004021172705264454,
+      "wrong_by_stage": {
+        "exact": 0,
+        "tolerance rule": 1
+      },
+      "matched_clean": 98880,
+      "matched_with_differences": 1649,
+      "share_matched_clean": 0.8114562389725494,
+      "share_matched_with_differences": 0.013532477124451192,
+      "planted_breaks": 1927,
+      "planted_breaks_passed_as_clean": 0,
+      "trades_without_break_flagged": 203,
+      "break_outcomes_by_type": {
+        "Account": {
+          "matched_with_differences": 203,
+          "sent_to_person": 168,
+          "break_queue": 0,
+          "passed_as_clean": 0,
+          "total": 371
+        },
+        "Date": {
+          "matched_with_differences": 225,
+          "sent_to_person": 147,
+          "break_queue": 0,
+          "passed_as_clean": 0,
+          "total": 372
+        },
+        "Duplicate": {
+          "matched_with_differences": 0,
+          "sent_to_person": 111,
+          "break_queue": 0,
+          "passed_as_clean": 0,
+          "total": 111
+        },
+        "Fee": {
+          "matched_with_differences": 217,
+          "sent_to_person": 22,
+          "break_queue": 0,
+          "passed_as_clean": 0,
+          "total": 239
+        },
+        "Missing": {
+          "matched_with_differences": 1,
+          "sent_to_person": 216,
+          "break_queue": 45,
+          "passed_as_clean": 0,
+          "total": 262
+        },
+        "Price": {
+          "matched_with_differences": 247,
+          "sent_to_person": 73,
+          "break_queue": 0,
+          "passed_as_clean": 0,
+          "total": 320
+        },
+        "Quantity": {
+          "matched_with_differences": 1,
+          "sent_to_person": 251,
+          "break_queue": 0,
+          "passed_as_clean": 0,
+          "total": 252
+        }
+      }
+    },
+    "model": {
+      "auto_matches": 69175,
+      "wrong_auto_matches": 25,
+      "wrong_of_which_interchangeable_swaps": 21,
+      "wrong_share": 0.0003614022406938923,
+      "wrong_share_upper95": 0.0005047138056800071,
+      "within_limit": true,
+      "confirmations": 121855,
+      "share_of_confirmations_auto_matched": 0.5676829018095277,
+      "share_matched_by_exact_rules": 0.4052029050921177,
+      "share_sent_to_person": 0.42899347585244757,
+      "share_unpaired_to_break_queue": 0.0033236223380247016,
+      "wrong_by_stage": {
+        "exact": 0,
+        "lgbm": 25
+      },
+      "matched_clean": 68166,
+      "matched_with_differences": 1009,
+      "share_matched_clean": 0.5594025686266464,
+      "share_matched_with_differences": 0.008280333182881293,
+      "planted_breaks": 1927,
+      "planted_breaks_passed_as_clean": 0,
+      "trades_without_break_flagged": 106,
+      "break_outcomes_by_type": {
+        "Account": {
+          "matched_with_differences": 221,
+          "sent_to_person": 150,
+          "break_queue": 0,
+          "passed_as_clean": 0,
+          "total": 371
+        },
+        "Date": {
+          "matched_with_differences": 175,
+          "sent_to_person": 197,
+          "break_queue": 0,
+          "passed_as_clean": 0,
+          "total": 372
+        },
+        "Duplicate": {
+          "matched_with_differences": 0,
+          "sent_to_person": 111,
+          "break_queue": 0,
+          "passed_as_clean": 0,
+          "total": 111
+        },
+        "Fee": {
+          "matched_with_differences": 138,
+          "sent_to_person": 101,
+          "break_queue": 0,
+          "passed_as_clean": 0,
+          "total": 239
+        },
+        "Missing": {
+          "matched_with_differences": 0,
+          "sent_to_person": 0,
+          "break_queue": 262,
+          "passed_as_clean": 0,
+          "total": 262
+        },
+        "Price": {
+          "matched_with_differences": 23,
+          "sent_to_person": 244,
+          "break_queue": 53,
+          "passed_as_clean": 0,
+          "total": 320
+        },
+        "Quantity": {
+          "matched_with_differences": 88,
+          "sent_to_person": 164,
+          "break_queue": 0,
+          "passed_as_clean": 0,
+          "total": 252
+        }
+      }
+    }
+  },
+  "passed": true,
+  "verdict": "25 wrong in 69175 automatic matches (of which 21 interchangeable swaps, still counted); upper bound 0.00050; limit 0.001: within",
+  "held_out": {
+    "counterparties": {
+      "confirmations": 9548,
+      "auto_matches": 4005,
+      "wrong_auto_matches": 0,
+      "wrong_of_which_interchangeable_swaps": 0,
+      "wrong_share_upper95": 0.0007477183899809548,
+      "sent_to_person": 5501,
+      "unpaired": 42
+    },
+    "layouts": {
+      "confirmations": 20268,
+      "auto_matches": 9853,
+      "wrong_auto_matches": 5,
+      "wrong_of_which_interchangeable_swaps": 3,
+      "wrong_share_upper95": 0.0010666897348620417,
+      "sent_to_person": 10315,
+      "unpaired": 100
+    },
+    "break_type": {
+      "matched_with_differences": 31,
+      "sent_to_person": 407,
+      "break_queue": 53,
+      "passed_as_clean": 0,
+      "total": 491
+    }
+  }
+}
