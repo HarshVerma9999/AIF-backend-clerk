@@ -1,0 +1,226 @@
+{
+  "generated": "2026-12-14T05:44:34+00:00",
+  "run": "trial",
+  "path": "templates",
+  "data": "simulated",
+  "notes": 50,
+  "rejected_notes": 0,
+  "truth_lines": 147,
+  "lines_read": 147,
+  "lines_paired": 147,
+  "fields": {
+    "note_id": {
+      "rows": 147,
+      "read": 147,
+      "correct": 147,
+      "accuracy": 1.0,
+      "precision": 1.0
+    },
+    "counterparty_id": {
+      "rows": 147,
+      "read": 147,
+      "correct": 147,
+      "accuracy": 1.0,
+      "precision": 1.0
+    },
+    "account_ref": {
+      "rows": 147,
+      "read": 147,
+      "correct": 147,
+      "accuracy": 1.0,
+      "precision": 1.0
+    },
+    "trade_date": {
+      "rows": 147,
+      "read": 147,
+      "correct": 147,
+      "accuracy": 1.0,
+      "precision": 1.0
+    },
+    "order_id": {
+      "rows": 147,
+      "read": 147,
+      "correct": 147,
+      "accuracy": 1.0,
+      "precision": 1.0
+    },
+    "venue_trade_id": {
+      "rows": 147,
+      "read": 147,
+      "correct": 147,
+      "accuracy": 1.0,
+      "precision": 1.0
+    },
+    "execution_time_utc": {
+      "rows": 147,
+      "read": 147,
+      "correct": 147,
+      "accuracy": 1.0,
+      "precision": 1.0
+    },
+    "venue_mic": {
+      "rows": 147,
+      "read": 147,
+      "correct": 147,
+      "accuracy": 1.0,
+      "precision": 1.0
+    },
+    "isin": {
+      "rows": 147,
+      "read": 147,
+      "correct": 147,
+      "accuracy": 1.0,
+      "precision": 1.0
+    },
+    "side": {
+      "rows": 147,
+      "read": 147,
+      "correct": 147,
+      "accuracy": 1.0,
+      "precision": 1.0
+    },
+    "quantity": {
+      "rows": 147,
+      "read": 147,
+      "correct": 147,
+      "accuracy": 1.0,
+      "precision": 1.0
+    },
+    "price": {
+      "rows": 147,
+      "read": 147,
+      "correct": 147,
+      "accuracy": 1.0,
+      "precision": 1.0
+    },
+    "gross_consideration_signed": {
+      "rows": 147,
+      "read": 147,
+      "correct": 147,
+      "accuracy": 1.0,
+      "precision": 1.0
+    },
+    "commission_amount": {
+      "rows": 147,
+      "read": 110,
+      "correct": 110,
+      "accuracy": 0.7483,
+      "precision": 1.0
+    },
+    "settlement_currency": {
+      "rows": 147,
+      "read": 147,
+      "correct": 147,
+      "accuracy": 1.0,
+      "precision": 1.0
+    },
+    "intended_settlement_date": {
+      "rows": 147,
+      "read": 147,
+      "correct": 147,
+      "accuracy": 1.0,
+      "precision": 1.0
+    },
+    "order_type": {
+      "rows": 147,
+      "read": 11,
+      "correct": 11,
+      "accuracy": 0.0748,
+      "precision": 1.0
+    },
+    "place_of_settlement": {
+      "rows": 147,
+      "read": 147,
+      "correct": 147,
+      "accuracy": 1.0,
+      "precision": 1.0
+    },
+    "deliverer_participant_id": {
+      "rows": 147,
+      "read": 147,
+      "correct": 147,
+      "accuracy": 1.0,
+      "precision": 1.0
+    },
+    "receiver_participant_id": {
+      "rows": 147,
+      "read": 147,
+      "correct": 147,
+      "accuracy": 1.0,
+      "precision": 1.0
+    },
+    "trading_capacity": {
+      "rows": 147,
+      "read": 147,
+      "correct": 147,
+      "accuracy": 1.0,
+      "precision": 1.0
+    },
+    "own_group_counterparty": {
+      "rows": 147,
+      "read": 147,
+      "correct": 147,
+      "accuracy": 1.0,
+      "precision": 1.0
+    }
+  },
+  "by_layout": {
+    "L1": {
+      "notes": 14,
+      "lines": 47,
+      "cells": 1034,
+      "correct": 987,
+      "wrong": 0,
+      "accuracy": 0.9545
+    },
+    "L2": {
+      "notes": 8,
+      "lines": 24,
+      "cells": 528,
+      "correct": 503,
+      "wrong": 0,
+      "accuracy": 0.9527
+    },
+    "L3": {
+      "notes": 11,
+      "lines": 25,
+      "cells": 550,
+      "correct": 518,
+      "wrong": 0,
+      "accuracy": 0.9418
+    },
+    "L4": {
+      "notes": 7,
+      "lines": 20,
+      "cells": 440,
+      "correct": 406,
+      "wrong": 0,
+      "accuracy": 0.9227
+    },
+    "L5": {
+      "notes": 6,
+      "lines": 15,
+      "cells": 330,
+      "correct": 322,
+      "wrong": 0,
+      "accuracy": 0.9758
+    },
+    "L6": {
+      "notes": 4,
+      "lines": 16,
+      "cells": 352,
+      "correct": 325,
+      "wrong": 0,
+      "accuracy": 0.9233
+    }
+  },
+  "overall_printed_fields": {
+    "rows": 3234,
+    "read": 3061,
+    "correct": 3061,
+    "accuracy": 0.9465,
+    "precision": 1.0
+  },
+  "never_read": [],
+  "seconds": 3.4629390000000058
+}
