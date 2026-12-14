@@ -47,7 +47,7 @@ def inputs(ours: list[dict], theirs: list[dict], matches: list[tuple], stage="ex
 
 def person_who_knows(right: set):
     """A stand-in clerk: `right` holds the pairs that are the same trade."""
-    return lambda pairs: pd.DataFrame({"verdict": ["same_trade" if p in right else "system_was_wrong"
+    return lambda pairs: pd.DataFrame({"verdict": ["same_trade" if p in right else "system_wrong"
                                                    for p in pairs_of(pairs)]})
 
 

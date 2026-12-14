@@ -40,8 +40,8 @@ def test_right_answers_for_pairs():
     broken = one(pairs(("Ib", "Cb"), differences="price"))
     assert (broken.verdict, broken.break_type) == ("real_break", "Price")
     other = one(pairs(("I0", "C1")))
-    assert (other.verdict, other.case_id, other.ours_id, other.theirs_id) == ("partner_is_other", "I0|C1", "I0", "C0")
-    assert one(pairs(("I0", "C1"), stage="model")).verdict == "system_was_wrong"
+    assert (other.verdict, other.case_id, other.ours_id, other.theirs_id) == ("partner_is_other_record", "I0|C1", "I0", "C0")
+    assert one(pairs(("I0", "C1"), stage="model")).verdict == "system_wrong"
     assert one(pairs(("Im", "C1"))).theirs_id == "C1"      # ours has no partner, theirs does
     assert one(pairs(("Im", "C1"))).ours_id == "I1"
 
@@ -51,7 +51,7 @@ def test_right_answers_for_single_records():
     assert (missing.verdict, missing.break_type, missing.ours_id, missing.theirs_id) == \
         ("real_break", "Missing", "Im", "")
     left_over = one(["C3"])
-    assert (left_over.verdict, left_over.ours_id, left_over.theirs_id) == ("partner_is_other", "I3", "C3")
+    assert (left_over.verdict, left_over.ours_id, left_over.theirs_id) == ("partner_is_other_record", "I3", "C3")
     status = pd.DataFrame([dict(record_id="I3", source="ours", status="unpaired", reason="")])
     assert one(status).theirs_id == "C3"
 

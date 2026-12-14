@@ -8,7 +8,7 @@ dashboard's feedback table, with clerk="simulated" so they are never mistaken fo
   verdict(list of record ids, or df with record_id)                     -> one row per record
 
 case_id is "ours|theirs" (or the record id) as the case was shown. When the verdict is
-partner_is_other, ours_id and theirs_id hold the right pair, so the two can differ from case_id.
+partner_is_other_record, ours_id and theirs_id hold the right pair, so the two can differ from case_id.
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ import pandas as pd
 
 from .labels import load_stage3_key
 
-VERDICTS = ("same_trade", "not_same_trade", "partner_is_other", "real_break", "false_alarm", "system_was_wrong")
+VERDICTS = ("same_trade", "not_same_trade", "partner_is_other_record", "real_break", "false_alarm", "system_wrong")
 FEEDBACK_COLUMNS = ["case_id", "ours_id", "theirs_id", "verdict", "break_type", "note", "clerk", "time",
                     "model_version"]
 
@@ -43,11 +43,11 @@ def _careful(ours: str, theirs: str, row: dict, partners: dict, breaks: dict):
             return "real_break", ours, theirs, break_type
         return ("false_alarm" if row.get("differences") else "same_trade"), ours, theirs, ""
     if row.get("stage") or row.get("status") == "matched":      # the system matched it by itself
-        return "system_was_wrong", ours, theirs, ""
+        return "system_wrong", ours, theirs, ""
     if partners[ours]:
-        return "partner_is_other", ours, min(partners[ours]), ""
+        return "partner_is_other_record", ours, min(partners[ours]), ""
     if partners[theirs]:
-        return "partner_is_other", min(partners[theirs]), theirs, ""
+        return "partner_is_other_record", min(partners[theirs]), theirs, ""
     return "not_same_trade", ours, theirs, ""
 
 
@@ -82,7 +82,7 @@ def verdict(pairs_or_records, run: str, split: str, error_rate: float = 0.0, see
             ours, theirs = (rid, other) if source[rid] == "internal" else (other, rid)
             break_type = breaks.get(rid, "")
             if other:
-                answer, break_type = "partner_is_other", ""
+                answer, break_type = "partner_is_other_record", ""
                 if wrong:
                     answer, break_type = "real_break", "Missing"
                     ours, theirs = (rid, "") if source[rid] == "internal" else ("", rid)

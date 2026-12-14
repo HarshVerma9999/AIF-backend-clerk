@@ -86,7 +86,7 @@ def learn_round(domain, make: Callable[[object], Matcher], feedback: pd.DataFram
         pairs, held = labels(fb)
         rows = st.cand.merge(pairs, on=PAIR)          # the model scores only candidate pairs
         M = make(domain)
-        M.fit(extra=rows[M.features + ["y"]])
+        M.fit(extra=rows[M.features + [domain.spec.segment_field, "y"]])   # the sender marks it as seen
         clerks = fb["clerk"].eq("simulated")
         M.fit_report |= {"clerk_verdicts_used": int(len(fb)), "verdicts_through": fb["time"].max() if len(fb) else None}
         return M, {"verdicts": int(len(fb)), "simulated_clerk": int(clerks.sum()), "real_clerk": int((~clerks).sum()),
