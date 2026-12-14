@@ -12,6 +12,19 @@ The simulator takes these public facts into the data: UK bank holidays (GOV.UK),
 
 The generator creates parent trades in cash equities on three venues (XLON, XPAR, XETR), in pounds and euros, filled in one to eight pieces. It writes our own records and, for each of eight invented counterparties, their records and confirmation notes, with a sample of the notes also as PDF files in six layouts. The matcher reads the CSV files. The full set has 250,000 parent trades over 250 UK trading days, plus a separate set of 10,000 around the move to T+1. A fixed random seed rebuilds the same files byte for byte.
 
+The six sets built for the final results are below. The counts come from each set's files and from the check report the generator writes with it. The checks cover, among other things, the answer key, the planted breaks, the PDF notes and a same-seed rebuild.
+
+| Set | Profile | Parent trades | Our records | Counterparty records | Confirmation notes | PDF notes | Data checks passed |
+|---|---|---:|---:|---:|---:|---:|---|
+| Full, hard | hard | 250,000 | 608,936 | 609,703 | 231,180 | 5,000 | 52 of 52 |
+| Full, medium | medium | 250,000 | 609,021 | 609,805 | 240,753 | 5,000 | 52 of 52 |
+| Full, easy | easy | 250,000 | 609,268 | 610,073 | 245,341 | 5,000 | 34 of 35 |
+| T+1 slice, hard | hard | 10,000 | 24,170 | 24,228 | 9,299 | 500 | 52 of 52 |
+| T+1 slice, medium | medium | 10,000 | 24,333 | 24,411 | 9,707 | 500 | 52 of 52 |
+| T+1 slice, easy | easy | 10,000 | 24,288 | 24,329 | 9,911 | 500 | 35 of 35 |
+
+The easy sets have fewer checks because the checks on the medium and hard switches do not apply to them. The main results use the full hard set. Split by date, it has 366,130 of our records and 366,463 of the counterparty's on the training days, 121,176 and 121,385 on the calibration days, and 121,630 and 121,855 on the test days. 12,595 of its 250,000 parent trades (5.0%) carry a planted break. We do not give the count per break type: one type is planted only on the test days, so the counts would show which type is held out.
+
 ## Breaks and harmless differences
 
 A break is planted in 5% of parent trades. The rate and the mix are our choice, not measured from any firm.
@@ -45,7 +58,7 @@ In the first version of the data, both sides of a true pair carried the same ven
 | Price breaks of only one or two ticks | 30% of Price breaks | 60% of Price breaks |
 | Quantity breaks with two digits swapped | Up to 25% of Quantity breaks | Up to 50% of Quantity breaks |
 
-The first six rows are more harmless differences: the pair is still the same trade, and the answer key lists each one on the record it touched. The equal pieces and repeated trades are look-alikes, true trades that are hard to tell apart. A matcher that swaps two look-alikes has made a wrong automatic match, and it counts as one. Beside that count we report how many of the wrong matches were interchangeable swaps: the confused records are equal on every field that moves money (size, price, side, instrument, value date, counterparty, account, amounts and fees), so the swap moves no money. We fixed this rule on 12 December, before the locked test was scored. On medium and hard a Price break is always large enough to change the printed price and the gross amount, so no break is hidden by the counterparty's rounding. The easy profile is kept exactly as it was, so a few of its Price breaks show only in the gross amount, not in the printed price. A planned switch where one counterparty line confirms several of our fills was not built. The main results use the hard profile; the stress test also uses medium and easy.
+The first six rows are more harmless differences: the pair is still the same trade, and the answer key lists each one on the record it touched. The equal pieces and repeated trades are look-alikes, true trades that are hard to tell apart. A matcher that swaps two look-alikes has made a wrong automatic match, and it counts as one. Beside that count we report how many of the wrong matches were interchangeable swaps: the confused records are equal on every field that moves money (size, price, side, instrument, value date, counterparty, account, amounts and fees), so the swap moves no money. We fixed this rule on 12 December, before the locked test was scored. On medium and hard a Price break is always large enough to change the printed price and the gross amount, so no break is hidden by the counterparty's rounding. The easy profile is kept exactly as it was, so a few of its Price breaks show only in the gross amount, not in the printed price. This is why the full easy set passes 34 of its 35 data checks: the check "every planted break changed the field the key names" finds 4 Price breaks where the counterparty's printed rounding hides the price change. We keep these 4 as they are rather than rebuild the set, because easy is used only in the stress test and should stay the data the Stage 3 data report described. They are still scored as breaks: if the matcher passes one as clean, it counts against the matcher. The stress result file for easy lists the failed check (`data_checks_failed`), and the locked-test script refuses to score any hard set that fails a check. A planned switch where one counterparty line confirms several of our fills was not built. The main results use the hard profile; the stress test also uses medium and easy.
 
 ## Splits, hold-outs and the answer key
 

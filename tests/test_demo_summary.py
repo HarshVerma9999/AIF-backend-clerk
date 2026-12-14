@@ -18,8 +18,25 @@ def test_stage3_is_an_agent_domain_but_not_an_eval_domain():
     cfg = load_config()
     assert "stage3" not in cfg["domains"]                  # python -m src.evals is unchanged
     assert domain_settings("stage3")["run"] == "trial"
+    from src.evals.harness import domain_adapter
     from src.matcher.spec import load_spec
-    assert load_spec("stage3").investigation.break_types == load_spec("trades").investigation.break_types
+    D = domain_adapter("stage3", domain_settings("stage3"))
+    assert D.spec.investigation.break_types == load_spec("trades").investigation.break_types
+    assert load_spec("stage3").investigation is None          # the matcher's own spec is untouched
+
+
+def test_nothing_new_inside_the_frozen_folders():
+    """run_final_test.py refuses to run if these folders differ from the tag matcher-frozen, so the reader and
+    the agents' Stage 3 rules must live elsewhere."""
+    import subprocess
+    from run_final_test import FROZEN
+    for path in ("src/docreader/contract_notes.py", "config/agents/stage3_investigation.yaml", "src/demo_summary.py"):
+        assert not any(path.startswith(f + "/") for f in FROZEN), path
+    base = subprocess.run(["git", "merge-base", "HEAD", "origin/main"], cwd=REPO, capture_output=True, text=True)
+    if base.returncode == 0:
+        changed = subprocess.run(["git", "diff", "--name-only", base.stdout.strip(), "--", *FROZEN], cwd=REPO,
+                                 capture_output=True, text=True).stdout.split()
+        assert changed == [], changed
 
 
 @pytest.mark.slow

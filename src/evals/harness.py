@@ -40,8 +40,12 @@ def domain_settings(name: str, cfg: dict | None = None) -> dict:
 def domain_adapter(name: str, settings: dict):
     if name == "stage3":
         from src.domains.stage3 import Stage3Domain
+        from src.matcher.spec import Investigation
         from src.matcher.stage3 import data_run
-        return Stage3Domain(data_run(settings.get("run", "trial"), settings.get("profile", "easy")))
+        D = Stage3Domain(data_run(settings.get("run", "trial"), settings.get("profile", "easy")))
+        inv = yaml.safe_load((REPO / "config" / "agents" / "stage3_investigation.yaml").read_text(encoding="utf-8"))
+        D.spec = D.spec.model_copy(update={"investigation": Investigation.model_validate(inv)})   # this object only
+        return D
     if name == "trades":
         from src.domains.trades import TRADES
         return TRADES

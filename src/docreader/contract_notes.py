@@ -1,7 +1,7 @@
 """PDF contract-note reader: a broker's confirmation PDF in, Stage 3 counterparty fills out. Owner: Yash Petkar.
 
-    python -m src.ingest.contract_notes data/notegen/trial/pdf            # read every PDF, print a summary
-    python -m src.ingest.contract_notes data/notegen/trial/pdf --out x.csv
+    python -m src.docreader.contract_notes data/notegen/trial/pdf            # read every PDF, print a summary
+    python -m src.docreader.contract_notes data/notegen/trial/pdf --out x.csv
 
 Path 1, templates (this file): plain code, no model. pdfplumber gives every word with its position; the
 note's title says which of the six known layouts it is (language, date format, thousands and decimal
@@ -15,7 +15,8 @@ shows major units, and any settlement field the note lists for several lines at 
 not one of the six layouts raises UnknownLayout: that note goes to a person (or to the model path).
 
 The templates were written from the six layouts the generator draws, so this reader cannot be tested on
-an unseen layout: the layout hold-out does not apply to it. It never opens key/ or imports the generator.
+an unseen layout: the layout hold-out does not apply to it. It never opens key/ or imports the generator. It lives outside src/ingest/ because run_final_test.py
+requires src/ingest/ to be exactly as tagged matcher-frozen; the matcher does not use this module.
 """
 from __future__ import annotations
 

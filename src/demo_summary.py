@@ -91,7 +91,7 @@ def eval_rules(m: dict, agents: dict) -> list[dict]:
 def reader(run_dir: Path, folder: str, M) -> dict:
     """Accuracy, then the matcher on PDF-read lines in place of the CSV lines of the same notes."""
     from src.domains.stage3 import Stage3Domain
-    from src.ingest.contract_notes import read_folder, records
+    from src.docreader.contract_notes import read_folder, records
     from src.scorecard.reader import pair_rows, score
     fills, report = read_folder(run_dir / "pdf")
     acc = score(run_dir, fills, report)

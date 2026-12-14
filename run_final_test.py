@@ -111,6 +111,8 @@ def main(argv=None) -> int:
         result = {"rehearsal": True, "run": r, "hard": score(M, r, "valid", r, "cal", False),
                   "t1": score(M, f"{r}_t1", "test", r, "t1_slice", False)}
         save(REPO / "data" / "out" / "rehearsal_final_test.json", result)
+        for part in ("hard", "t1"):            # the rehearsal has no top-level verdict: print both parts
+            print(f"  rehearsal {part}: {result[part]['verdict']}")
         return 0
 
     commit = frozen_commit()

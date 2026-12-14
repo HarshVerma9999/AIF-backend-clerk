@@ -1,4 +1,4 @@
-"""The PDF contract-note reader (src/ingest/contract_notes.py) and its scorer (src/scorecard/reader.py).
+"""The PDF contract-note reader (src/docreader/contract_notes.py) and its scorer (src/scorecard/reader.py).
 
 The fast tests draw one small note in each of the six layouts with the generator's own drawing code, in a
 temporary folder, and read it back: no generated data needed. The last test reads the trial run's PDFs when
@@ -12,7 +12,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from src.ingest import contract_notes as cn
+from src.docreader import contract_notes as cn
 from src.notegen.layouts import LAYOUTS, render
 
 REPO = Path(__file__).resolve().parents[1]
@@ -114,7 +114,7 @@ def test_records_feed_the_shared_format(tmp_path):
 
 def test_reader_never_opens_the_key():
     import ast
-    tree = ast.parse((REPO / "src" / "ingest" / "contract_notes.py").read_text(encoding="utf-8"))
+    tree = ast.parse((REPO / "src" / "docreader" / "contract_notes.py").read_text(encoding="utf-8"))
     mods = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
     mods |= {n.module or "" for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
     assert not any(m.startswith(("src.notegen", "src.scorecard")) for m in mods), mods

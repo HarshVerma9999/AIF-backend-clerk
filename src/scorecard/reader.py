@@ -151,7 +151,7 @@ def table(res: dict) -> str:
 
 
 def main(run: str) -> dict:
-    from src.ingest.contract_notes import read_folder
+    from src.docreader.contract_notes import read_folder
     run_dir = REPO / "data" / "notegen" / run
     t0 = time.perf_counter()
     fills, report = read_folder(run_dir / "pdf")

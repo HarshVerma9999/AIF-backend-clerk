@@ -1,0 +1,15 @@
+# What the agents (M4) know about Stage 3 data, as the `investigation` block in config/domains/trades.yaml:
+# the stub investigator's first check that holds names the break; the model investigator gets the same list.
+# Kept here, not in config/domains/stage3.yaml: run_final_test.py requires config/domains/ to be exactly as
+# tagged matcher-frozen. Attached to the Stage 3 spec by src/evals/harness.domain_adapter, for the agents only.
+break_types: [Price, Quantity, Fee, Date, Account, Missing, Duplicate]
+checks:
+  - {when: [[px_rel_unit, ">", 0.0005]], break_type: Price, field: price}
+  - {when: [[qty_rel, ">", 0]], break_type: Quantity, field: quantity}
+  - {when: [[td_diff, ">", 0]], break_type: Date, field: trade_date}
+  - {when: [[sd_diff, ">", 0]], break_type: Date, field: settle_date}
+  - {when: [[acct_equal, "==", 0]], break_type: Account, field: account}
+  - {when: [[comm_rel, ">", 0.01]], break_type: Fee, field: commission}
+money_field: gross_amount
+reference_field: client_ref
+counterparty: broker
