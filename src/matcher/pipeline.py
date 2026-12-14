@@ -218,6 +218,8 @@ class Matcher:
             X_tr = pd.concat([X_tr, extra[self.features]], ignore_index=True)
             y_tr = pd.concat([pd.Series(np.asarray(y)), extra["y"].astype(int)], ignore_index=True)
         self.seen_segments = set(tr.t[seg])
+        if extra is not None and seg in extra:      # a sender the clerk has given verdicts on is no longer new
+            self.seen_segments |= set(extra[seg])
         cf = d.stage("cal_fit")
         y_cf = d.label_pairs(cf.cand, "cal_fit", purpose="train")
         cs = d.stage("cal_select")
