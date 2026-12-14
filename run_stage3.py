@@ -8,7 +8,7 @@ Trains on the run's fit and calibrate parts, chooses the stated-limit threshold 
 part: exact rules; exact + tolerance rules; exact + LightGBM with the stated limit and the doubt rule.
 
 Writes
-  results/stage3_<profile>.json              every number below (committed)
+  results/stage3_<profile>.json              every number below (committed; stage3_<run>_<profile> for a run other than trial)
   results/stage3_triage_<profile>.json       triage of the validate part's cases against the rules (committed)
   data/out/<run>/<profile>/matches.csv       } the files the dashboard, the safety net and the
   data/out/<run>/<profile>/status.csv        } learning job read (MASTER_INSTRUCTIONS 4b), for the
@@ -115,14 +115,15 @@ def main(run: str, profile: str) -> None:
         "seconds": round(time.time() - t0, 1),
     }
     (REPO / "results").mkdir(exist_ok=True)
-    path = REPO / "results" / f"stage3_{profile}.json"
+    tag = profile if run == "trial" else f"{run}_{profile}"     # trial keeps its old names
+    path = REPO / "results" / f"stage3_{tag}.json"
     path.write_text(json.dumps(res, indent=2, default=str), encoding="utf-8")
     print_summary(res, path, out_dir)
 
     print("\n5/5  triage: name the break type of each case, or say Not sure (fit on calibrate, tau on select) ...")
     tri = {"note": "SIMULATED data. Cases on the validate part: automatic matches with differences, and unpaired "
                    "records. The test split is not scored.", "run": run, "profile": profile} | triage_report(M, ["valid"])
-    tri_path = REPO / "results" / f"stage3_triage_{profile}.json"
+    tri_path = REPO / "results" / f"stage3_triage_{tag}.json"
     tri_path.write_text(json.dumps(tri, indent=2, default=str), encoding="utf-8")
     v = tri["splits"]["valid"]
     pct = lambda x: "-" if x is None else f"{100 * x:.0f}%"  # noqa: E731  (None: no case)
