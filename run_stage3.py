@@ -68,7 +68,9 @@ def write_outputs(pred: dict, run: str, profile: str) -> Path:
     """The 4b files the dashboard, the safety net and the learning job read."""
     out_dir = REPO / "data" / "out" / run / profile
     out_dir.mkdir(parents=True, exist_ok=True)
-    pred["matches"][["ours_id", "theirs_id", "stage", "score", "differences"]].to_csv(out_dir / "matches.csv", index=False)
+    m = pred["matches"][["ours_id", "theirs_id", "stage", "score", "differences"]]
+    m = m.assign(stage=m["stage"].where(m["stage"] == "exact", "model"))   # 4b: exact or model (the safety net reads it)
+    m.to_csv(out_dir / "matches.csv", index=False)
     pred["status"][["record_id", "source", "status", "reason"]].to_csv(out_dir / "status.csv", index=False)
     pred["candidates"].to_csv(out_dir / "candidates.csv", index=False)
     (out_dir / "model.json").write_text(json.dumps(pred["model"], indent=2), encoding="utf-8")
