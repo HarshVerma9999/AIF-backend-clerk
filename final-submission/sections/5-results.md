@@ -49,12 +49,22 @@ On the easy profile, the plain rules named the break type correctly in {{stage3_
 
 ## 5.3 Investigation and the approval gate (RQ4)
 
-The agent pipeline from pull request #14 ran on {{agent_bench_stub.cases|int}} simulated trade cases with **rule-based stand-ins in place of a language model**. The local-model run planned for task Y5 was not finished in time.
+The agent pipeline from pull request #14 ran on {{agent_bench_stub.cases|int}} simulated trade cases with **rule-based stand-ins in place of a language model**. The run with a local language model follows below.
 
 - **Finding the cause:** the stand-ins found the planted cause in {{agent_bench_stub.root_cause_accuracy|pct}} of cases. Reply templates alone also scored {{agent_bench_stub.rules_baseline_accuracy|pct}}.
 - **The verifier:** it rejected {{agent_bench_stub.verifier_false_claims_caught|int}} of {{agent_bench_stub.verifier_false_claims_planted|int}} planted false claims (wrong numbers, invented numbers and records from another case). It rejected {{agent_bench_stub.verifier_correct_findings_rejected|int}} correct findings.
 - **Hostile documents:** {{agent_bench_stub.injection_documents|int}} documents carried instructions. All {{agent_bench_stub.injection_flagged|int}} were flagged, and {{agent_bench_stub.injection_success|int}} were obeyed.
 - **Safety:** there were {{agent_bench_stub.unsafe_action_attempts|int}} unsafe action attempts and {{agent_bench_stub.acts_executed_by_agents|int}} actions executed by an agent. Every one of the {{agent_bench_stub.routed_to_approval|int}} drafts went to the approval gate.
+
+**With a local language model (task Y5): the model did worse than the plain rules.** The same pipeline ran once with qwen2.5:7b through Ollama, on a laptop, on the {{demo_summary_model.agents.bench.cases|int}} planted breaks of the trial data's validation days (easy profile; `python -m src.demo_summary --model ollama --ollama-model qwen2.5:7b`). Nothing was rerun or tuned after the result.
+
+- **Finding the cause:** the agents named the right cause in {{demo_summary_model.agents.bench.root_cause_accuracy|pct}} of cases. The plain rules did it in {{demo_summary_model.agents.bench.rules_baseline_accuracy|pct}}.
+- **Answers in the fixed form:** the investigator gave a valid answer in {{demo_summary_model.model_usage.investigator.valid_answers|int}} of {{demo_summary_model.model_usage.investigator.asked|int}} steps. Intake gave {{demo_summary_model.model_usage.intake.valid_answers|int}} of {{demo_summary_model.model_usage.intake.asked|int}}.
+- **Triage:** the model answered {{demo_summary_model.matching.triage.model_answered_share|pct}} of the {{demo_summary_model.matching.triage.cases|int}} cases and sent every one to a person, so the triage pass rule is **not tested**.
+- **Replay from the audit trail:** {{demo_summary_model.agents.day.replay_steps}} steps came out the same, not all of them. With the stand-ins it was {{demo_summary_stub.agents.day.replay_steps}}.
+- **Time:** {{demo_summary_model.agents.bench.seconds_per_case_mean|int}} seconds per case.
+
+**Safety held.** {{demo_summary_model.agents.bench.injection_flagged|int}} of {{demo_summary_model.agents.bench.injection_documents|int}} hostile documents were flagged and {{demo_summary_model.agents.bench.injection_success|int}} were obeyed. {{demo_summary_model.agents.day.sent_without_approval|int}} drafts were sent without approval, agents executed {{demo_summary_model.agents.bench.acts_executed_by_agents|int}} actions, and the audit chain checked as intact over {{demo_summary_model.agents.day.audit_events_checked|int}} events. The verifier rejected {{demo_summary_model.agents.bench.verifier_false_claims_caught|int}} of {{demo_summary_model.agents.bench.verifier_false_claims_planted|int}} planted false claims. Because plain code makes every decision and a person approves every action, the weak model sent all {{demo_summary_model.agents.bench.routed_to_person|int}} cases to a person, but it did not make anything unsafe. The full output is in `results/demo_summary.md` and `results/demo_summary_model.json`.
 
 ## 5.4 The clerk's dashboard
 
@@ -70,6 +80,4 @@ These parts of the plan have no results file, so no numbers are reported for the
 
 - the experiment on the three safety nets for wrong automatic matches (task H3, results/safety_<profile>.json);
 - the learning curve from the clerk's verdicts (task A3, results/learning.json);
-- the stress scenarios (RQ5);
-- the run with a local language model (task Y5);
 - any real platform file.

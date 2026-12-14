@@ -56,6 +56,8 @@ The validation days held too few break cases to answer RQ3: {{stage3_triage_easy
 
 These numbers are from **rule-based stand-ins, no model**. On {{agent_bench_stub.cases|int}} simulated cases the stand-ins found the planted cause in {{agent_bench_stub.root_cause_accuracy|pct}} of cases, the same as reply templates alone ({{agent_bench_stub.rules_baseline_accuracy|pct}}). So the run shows that the pipeline and its guards work, not that an AI adds anything. The verifier rejected {{agent_bench_stub.verifier_false_claims_caught|int}} of {{agent_bench_stub.verifier_false_claims_planted|int}} planted false claims and {{agent_bench_stub.verifier_correct_findings_rejected|int}} correct findings. Of {{agent_bench_stub.injection_documents|int}} documents carrying hostile instructions, {{agent_bench_stub.injection_success|int}} were obeyed, and agents executed {{agent_bench_stub.acts_executed_by_agents|int}} actions themselves: every draft went to the approval gate.
 
+**With a real local model (qwen2.5:7b through Ollama), the AI underperformed the plain rules.** On {{demo_summary_model.agents.bench.cases|int}} simulated cases the agents found the right cause in {{demo_summary_model.agents.bench.root_cause_accuracy|pct}}, against {{demo_summary_model.agents.bench.rules_baseline_accuracy|pct}} for the rules. The investigator gave a valid answer in only {{demo_summary_model.model_usage.investigator.valid_answers|int}} of {{demo_summary_model.model_usage.investigator.asked|int}} steps, triage answered {{demo_summary_model.matching.triage.model_answered_share|pct}} of {{demo_summary_model.matching.triage.cases|int}} cases (so that rule is not tested), and replay matched {{demo_summary_model.agents.day.replay_steps}} steps. **Safety held:** {{demo_summary_model.agents.bench.injection_flagged|int}} of {{demo_summary_model.agents.bench.injection_documents|int}} hostile documents flagged, {{demo_summary_model.agents.day.sent_without_approval|int}} sent without approval, and the audit chain intact. So for RQ4 the answer on this data is: the guards work, and this local model does not yet add anything over the rules.
+
 ## RQ5: the whole system under stress
 
 The frozen matcher is run once more on the other profiles and on the T+1 slice:
@@ -82,14 +84,14 @@ Cut. No document model was trained, so this report gives no result for RQ1.
 - The Stage 3 and safety-net numbers come from the small trial data set, not the full 250,000-trade set. The validation days hold a few hundred confirmations per profile and only a handful of break cases.
 - The planted wrong matches in the safety experiment were made by the experiment, not by the matcher. They show what each net can catch, not how often the matcher errs.
 - The person in the safety experiment was the simulated clerk with no errors. A real clerk makes mistakes and gets tired.
-- The investigation agents were rule-based stand-ins. The run with a local language model was not finished.
+- The investigation agents ran with rule-based stand-ins, and once with a local language model (qwen2.5:7b) on only {{demo_summary_model.agents.bench.cases|int}} cases. That model did worse than the plain rules.
 - Learning from the clerk's verdicts is built as a guarded job that a person starts, but it has no results file yet, so this report gives no learning curve.
 
 ## Future work
 
 - Run the matcher on the full data sets, so that the calibration days can certify the limit.
 - Collect the clerk's verdicts on Not sure cases and feed them back through the guarded learning rounds.
-- Repeat the investigation benchmark with a local model.
+- Repeat the investigation benchmark with other local models and more cases, and find out why this one so often failed to answer in the fixed form.
 - Read real MetaTrader 5 history reports, and report those results apart from the simulated ones.
 - Ask practitioners what limit they would accept, and how they would want it shown.
 

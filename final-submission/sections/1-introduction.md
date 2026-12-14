@@ -40,7 +40,7 @@ In the last two days the team reduced the scope and recorded the cuts in DECISIO
 - **RQ2** is run in full on three difficulty profiles of simulated data: easy, medium and hard. The hard profile removes the shortcuts that made the first data set too easy, such as an order reference and an execution time shared by both sides.
 - **Wrong automatic matches:** the three safety nets are built and tested on the same three profiles.
 - **RQ3** is run on the same data, but the validation days hold too few break cases to answer it.
-- **RQ4** is run with rule-based stand-ins in place of a language model.
+- **RQ4** is run with rule-based stand-ins, and once with a local language model (qwen2.5:7b) on {{demo_summary_model.agents.bench.cases|int}} cases, where the model did worse than the plain rules.
 - **RQ5** is reduced from twelve stress scenarios to six.
 - **RQ1** is cut to a note: no document model was trained.
 - **Learning from the clerk:** the clerk's verdicts and notes are stored, and a guarded retraining job that a person starts is built.
